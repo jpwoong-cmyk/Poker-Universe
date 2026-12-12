@@ -1,0 +1,643 @@
+/* =========================================
+   POKER UNIVERSE - INDIVIDUAL UNIVERSE PAGES
+   ========================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body.universe-page {
+    margin: 0;
+    min-height: 100vh;
+    font: 16px/1.6 Arial, sans-serif;
+}
+
+body.universe-page a {
+    text-decoration: none;
+    color: inherit;
+}
+
+body.universe-page h1,
+body.universe-page h2,
+body.universe-page h3,
+body.universe-page p {
+    margin: 0;
+}
+
+.universe-shell {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 6%;
+}
+
+.universe-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 22px 0;
+}
+
+.universe-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font: 12px/1.4 monospace;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    opacity: .85;
+    transition: opacity .2s ease, transform .2s ease;
+}
+
+.universe-back:hover {
+    opacity: 1;
+    transform: translateX(-2px);
+}
+
+.universe-code {
+    font: 11px/1.4 monospace;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    opacity: .75;
+}
+
+.universe-hero {
+    padding: 36px 0 42px;
+    border-top: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+}
+
+.universe-hero-grid {
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    gap: 40px;
+    align-items: center;
+}
+
+.universe-eyebrow {
+    font: 11px/1.5 monospace;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    opacity: .75;
+}
+
+.universe-title {
+    font-family: Georgia, serif;
+    font-size: clamp(48px, 8vw, 110px);
+    line-height: .9;
+    letter-spacing: -.06em;
+    font-weight: normal;
+    margin-bottom: 16px;
+}
+
+.universe-subtitle {
+    font-size: clamp(16px, 2vw, 22px);
+    max-width: 680px;
+    opacity: .88;
+}
+
+.universe-side-panel {
+    min-height: 240px;
+    border: 1px solid currentColor;
+    padding: 22px;
+}
+
+.universe-side-title {
+    font: 11px/1.5 monospace;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    opacity: .75;
+}
+
+.universe-main {
+    padding: 36px 0 70px;
+    display: grid;
+    gap: 26px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.stat-box {
+    border: 1px solid currentColor;
+    padding: 18px 16px;
+    min-height: 110px;
+}
+
+.stat-label {
+    font: 11px/1.5 monospace;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    opacity: .72;
+    margin-bottom: 10px;
+}
+
+.stat-value {
+    font-family: Georgia, serif;
+    font-size: clamp(24px, 3vw, 42px);
+    line-height: 1;
+    margin-bottom: 8px;
+}
+
+.stat-note {
+    font-size: 14px;
+    opacity: .82;
+}
+
+.content-grid {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 20px;
+}
+
+.panel {
+    border: 1px solid currentColor;
+    padding: 22px;
+    min-height: 220px;
+}
+
+.panel h2 {
+    font: 11px/1.5 monospace;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    opacity: .75;
+}
+
+.panel h3 {
+    font-family: Georgia, serif;
+    font-size: clamp(28px, 3vw, 44px);
+    line-height: 1;
+    letter-spacing: -.04em;
+    margin-bottom: 16px;
+}
+
+.panel p {
+    opacity: .88;
+    margin-bottom: 12px;
+}
+
+.panel ul {
+    margin: 14px 0 0;
+    padding-left: 18px;
+}
+
+.panel li {
+    margin: 8px 0;
+}
+
+.mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.mini-table th,
+.mini-table td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid currentColor;
+}
+
+.mini-table th {
+    font: 11px/1.5 monospace;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    opacity: .72;
+}
+
+.chart-bars {
+    display: grid;
+    gap: 14px;
+    margin-top: 8px;
+}
+
+.chart-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 60px;
+    gap: 12px;
+    align-items: center;
+    font-size: 14px;
+}
+
+.chart-row span:first-child {
+    font: 11px/1.5 monospace;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    opacity: .76;
+}
+
+.bar-track {
+    height: 10px;
+    position: relative;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+}
+
+.rules-list {
+    display: grid;
+    gap: 12px;
+}
+
+.rule-item {
+    padding: 14px 0;
+    border-top: 1px solid currentColor;
+}
+
+.rule-item:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.rule-head {
+    font: 11px/1.5 monospace;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    opacity: .75;
+}
+
+.universe-footer-note {
+    font: 11px/1.5 monospace;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    opacity: .65;
+    padding-top: 10px;
+}
+
+/* =========================================
+   CAPITALISM
+   ========================================= */
+
+body.capitalism-page {
+    background:
+        linear-gradient(180deg, #edf2f5 0%, #e4eaee 100%);
+    color: #1e2a32;
+}
+
+.capitalism-page .universe-topbar,
+.capitalism-page .universe-hero,
+.capitalism-page .stat-box,
+.capitalism-page .panel,
+.capitalism-page .universe-side-panel {
+    border-color: #b9c5cf;
+}
+
+.capitalism-page .universe-back,
+.capitalism-page .universe-code,
+.capitalism-page .universe-eyebrow,
+.capitalism-page .stat-label,
+.capitalism-page .panel h2,
+.capitalism-page .universe-side-title,
+.capitalism-page .universe-footer-note {
+    color: #536674;
+}
+
+.capitalism-page .universe-title {
+    color: #16232d;
+}
+
+.capitalism-page .universe-subtitle,
+.capitalism-page .stat-note,
+.capitalism-page .panel p {
+    color: #435563;
+}
+
+.capitalism-page .panel,
+.capitalism-page .stat-box,
+.capitalism-page .universe-side-panel {
+    background: rgba(255,255,255,.6);
+    box-shadow: 0 10px 30px rgba(17, 29, 37, .05);
+}
+
+.capitalism-page .bar-track {
+    background: #d7dfe5;
+}
+
+.capitalism-page .bar-fill {
+    background: linear-gradient(90deg, #506c82 0%, #88a1b5 100%);
+}
+
+.capitalism-page .corporate-board {
+    display: grid;
+    gap: 14px;
+}
+
+.capitalism-page .board-row {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 14px;
+    align-items: start;
+    padding: 10px 0;
+    border-top: 1px solid #c9d4dc;
+}
+
+.capitalism-page .board-row:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.capitalism-page .board-row strong {
+    font: 11px/1.5 monospace;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: #5b7080;
+}
+
+.capitalism-page .mini-table th,
+.capitalism-page .mini-table td {
+    border-color: #c9d4dc;
+}
+
+/* =========================================
+   WAR
+   ========================================= */
+
+body.war-page {
+    background:
+        radial-gradient(circle at top, rgba(150,117,74,.18), transparent 38%),
+        linear-gradient(180deg, #241f1b 0%, #171310 100%);
+    color: #e1d3bd;
+}
+
+.war-page .universe-shell {
+    position: relative;
+}
+
+.war-page .universe-shell::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 20% 18%, rgba(255,255,255,.03), transparent 18%),
+        radial-gradient(circle at 82% 30%, rgba(255,255,255,.02), transparent 16%),
+        radial-gradient(circle at 70% 85%, rgba(255,255,255,.02), transparent 20%);
+    mix-blend-mode: screen;
+    opacity: .65;
+}
+
+.war-page .universe-topbar,
+.war-page .universe-hero,
+.war-page .stat-box,
+.war-page .panel,
+.war-page .universe-side-panel {
+    border-color: #695746;
+}
+
+.war-page .universe-back,
+.war-page .universe-code,
+.war-page .universe-eyebrow,
+.war-page .stat-label,
+.war-page .panel h2,
+.war-page .universe-side-title,
+.war-page .universe-footer-note {
+    color: #b89b72;
+}
+
+.war-page .universe-title {
+    color: #f0e1c8;
+    text-shadow: 0 1px 0 #000;
+}
+
+.war-page .universe-subtitle,
+.war-page .stat-note,
+.war-page .panel p {
+    color: #cdbda3;
+}
+
+.war-page .panel,
+.war-page .stat-box,
+.war-page .universe-side-panel {
+    background:
+        linear-gradient(180deg, rgba(255,255,255,.02), rgba(0,0,0,.1)),
+        #201a16;
+    box-shadow: 0 8px 26px rgba(0,0,0,.28);
+    position: relative;
+}
+
+.war-page .panel::before,
+.war-page .stat-box::before,
+.war-page .universe-side-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(135deg, transparent 0 49%, rgba(255,255,255,.03) 50%, transparent 51%),
+        linear-gradient(25deg, transparent 0 66%, rgba(0,0,0,.14) 67%, transparent 68%);
+    opacity: .4;
+}
+
+.war-page .panel::after,
+.war-page .stat-box::after,
+.war-page .universe-side-panel::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    right: 18px;
+    width: 46px;
+    height: 12px;
+    background: #171310;
+    clip-path: polygon(0 0, 100% 0, 84% 100%, 12% 100%);
+    border-left: 1px solid #695746;
+    border-right: 1px solid #695746;
+}
+
+.war-page .bar-track {
+    background: #493e34;
+}
+
+.war-page .bar-fill {
+    background: linear-gradient(90deg, #7c5d3c 0%, #c39b62 100%);
+}
+
+.war-page .fractured-title {
+    display: inline-block;
+    position: relative;
+}
+
+.war-page .fractured-title::after {
+    content: "";
+    position: absolute;
+    left: 4%;
+    right: 6%;
+    top: 46%;
+    height: 1px;
+    background: rgba(255,255,255,.14);
+    transform: rotate(-5deg);
+}
+
+.war-page .dust-words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin-top: 12px;
+}
+
+.war-page .dust-words span {
+    font: 11px/1.5 monospace;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: #ad8b61;
+    opacity: .82;
+}
+
+.war-page .mini-table th,
+.war-page .mini-table td {
+    border-color: #5a4a3b;
+}
+
+/* =========================================
+   BLACK OR RED
+   ========================================= */
+
+body.blackred-page {
+    background:
+        linear-gradient(180deg, #111 0%, #090909 100%);
+    color: #f2ece7;
+}
+
+.blackred-page .universe-topbar,
+.blackred-page .universe-hero,
+.blackred-page .stat-box,
+.blackred-page .panel,
+.blackred-page .universe-side-panel {
+    border-color: #302424;
+}
+
+.blackred-page .universe-back,
+.blackred-page .universe-code,
+.blackred-page .universe-eyebrow,
+.blackred-page .stat-label,
+.blackred-page .panel h2,
+.blackred-page .universe-side-title,
+.blackred-page .universe-footer-note {
+    color: #bc9b9b;
+}
+
+.blackred-page .universe-subtitle,
+.blackred-page .stat-note,
+.blackred-page .panel p {
+    color: #d6c8c8;
+}
+
+.blackred-page .panel,
+.blackred-page .stat-box,
+.blackred-page .universe-side-panel {
+    background:
+        linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.005)),
+        #121212;
+    box-shadow: 0 12px 34px rgba(0,0,0,.28);
+}
+
+.blackred-page .bar-track {
+    background: #2a1f1f;
+}
+
+.blackred-page .bar-fill {
+    background: linear-gradient(90deg, #3f0d0d 0%, #c33a3a 100%);
+}
+
+.blackred-page .bor-title .word-black {
+    color: #050505;
+    -webkit-text-stroke: 1px #f0e6e6;
+    text-stroke: 1px #f0e6e6;
+}
+
+.blackred-page .bor-title .word-or {
+    background: linear-gradient(90deg, #111 0%, #d63d3d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding: 0 .08em;
+}
+
+.blackred-page .bor-title .word-red {
+    color: #d63d3d;
+}
+
+.blackred-page .split-indicator {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: center;
+    margin-top: 14px;
+}
+
+.blackred-page .split-indicator .left-line,
+.blackred-page .split-indicator .right-line {
+    height: 1px;
+}
+
+.blackred-page .split-indicator .left-line {
+    background: linear-gradient(90deg, transparent 0%, #111 100%);
+    border-top: 1px solid #444;
+}
+
+.blackred-page .split-indicator .right-line {
+    background: linear-gradient(90deg, #8b1b1b 0%, transparent 100%);
+    border-top: 1px solid #6b1a1a;
+}
+
+.blackred-page .split-indicator span {
+    font: 11px/1.5 monospace;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: #cfa4a4;
+}
+
+.blackred-page .mini-table th,
+.blackred-page .mini-table td {
+    border-color: #302424;
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 900px) {
+    .universe-hero-grid,
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .universe-topbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .universe-main {
+        padding: 28px 0 50px;
+    }
+
+    .mini-table {
+        font-size: 13px;
+    }
+
+    .chart-row {
+        grid-template-columns: 82px 1fr 44px;
+    }
+}

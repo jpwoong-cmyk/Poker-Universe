@@ -1,1 +1,177 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BLACK OR RED | Poker Universe</title><link rel="stylesheet" href="../../css/site.css"></head><body><header><a class="brand" href="../../index.html">♠ POKER UNIVERSE</a><a href="../../index.html#universes">Return to gateway</a></header><main><section class="detail"><p class="eyebrow">ECONOMIC TERRITORY CONTROL / IN DEVELOPMENT</p><h1>BLACK OR RED</h1><p class="tagline">Everything has a price.</p><h2>Game concept</h2><ul><li>Control independent red and black economies.</li><li>Claim earning, rent, draw and lease territories.</li><li>Build lease pots using modified Blackjack valuation.</li><li>Manage wealth until deck exhaustion.</li></ul><p>Playable engine not yet implemented. Rules remain subject to refinement.</p><a class="cta" href="../../index.html#universes">Return to universes</a></section></main></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Black or Red · Poker Universe</title>
+    <link rel="stylesheet" href="../../css/universe-pages.css" />
+</head>
+<body class="universe-page blackred-page">
+    <div class="universe-shell">
+        <div class="universe-topbar">
+            <a class="universe-back" href="../../index.html#universes">← Back to Gateway</a>
+            <div class="universe-code">Universe 03 · BLACK OR RED</div>
+        </div>
+
+        <section class="universe-hero">
+            <div class="universe-hero-grid">
+                <div>
+                    <div class="universe-eyebrow">Economic Territory Control · Rent · Lease · Attrition</div>
+                    <h1 class="universe-title bor-title">
+                        <span class="word-black">BLACK</span>
+                        <span class="word-or">OR</span>
+                        <span class="word-red">RED</span>
+                    </h1>
+                    <p class="universe-subtitle">
+                        Build wealth, drain your opponent and fight over territory using two separate colour economies.
+                        Every choice affects red, black, income, risk and long-term control.
+                    </p>
+
+                    <div class="split-indicator">
+                        <div class="left-line"></div>
+                        <span>Dual Economies</span>
+                        <div class="right-line"></div>
+                    </div>
+                </div>
+
+                <div class="universe-side-panel">
+                    <div class="universe-side-title">Territory Brief</div>
+                    <table class="mini-table">
+                        <thead>
+                            <tr>
+                                <th>Slot Type</th>
+                                <th>Effect</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Earning</td>
+                                <td>Gain recurring points</td>
+                            </tr>
+                            <tr>
+                                <td>Rent</td>
+                                <td>Drain opponent points</td>
+                            </tr>
+                            <tr>
+                                <td>Lease</td>
+                                <td>Build pot and cash out</td>
+                            </tr>
+                            <tr>
+                                <td>Draw</td>
+                                <td>Increase card flow</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <main class="universe-main">
+            <section class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Current Focus</div>
+                    <div class="stat-value">Control</div>
+                    <div class="stat-note">Who owns the economy’s most valuable spaces?</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Primary Tension</div>
+                    <div class="stat-value">Decay</div>
+                    <div class="stat-note">Rent keeps eating your score unless you break it.</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Core Asset</div>
+                    <div class="stat-value">Territory</div>
+                    <div class="stat-note">Map control creates recurring pressure and payout opportunities.</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Victory Path</div>
+                    <div class="stat-value">Dominate</div>
+                    <div class="stat-note">Win through stronger red and black positions.</div>
+                </div>
+            </section>
+
+            <section class="content-grid">
+                <article class="panel">
+                    <h2>Economic Structure</h2>
+                    <h3>Two colours, one board</h3>
+                    <p>
+                        BLACK OR RED is not a standard card game. It is a territory economy.
+                        Red and black are scored independently, and each slot on the board creates a different kind of pressure.
+                    </p>
+                    <p>
+                        You are not just scoring points — you are shaping how points continue to grow, shrink or become vulnerable.
+                    </p>
+                </article>
+
+                <article class="panel">
+                    <h2>Pressure Reading</h2>
+                    <h3>Strategic weight</h3>
+                    <div class="chart-bars">
+                        <div class="chart-row">
+                            <span>Territory</span>
+                            <div class="bar-track"><div class="bar-fill" style="width:89%"></div></div>
+                            <strong>89</strong>
+                        </div>
+                        <div class="chart-row">
+                            <span>Attrition</span>
+                            <div class="bar-track"><div class="bar-fill" style="width:84%"></div></div>
+                            <strong>84</strong>
+                        </div>
+                        <div class="chart-row">
+                            <span>Timing</span>
+                            <div class="bar-track"><div class="bar-fill" style="width:79%"></div></div>
+                            <strong>79</strong>
+                        </div>
+                        <div class="chart-row">
+                            <span>Greed</span>
+                            <div class="bar-track"><div class="bar-fill" style="width:73%"></div></div>
+                            <strong>73</strong>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <section class="content-grid">
+                <article class="panel">
+                    <h2>Lease Logic</h2>
+                    <h3>Build, cash out, risk everything</h3>
+                    <ul>
+                        <li>Lease slots use your custom blackjack-style valuation.</li>
+                        <li>Each player’s lease contribution is calculated independently.</li>
+                        <li>Winning or upgrading a lease pays out the current pot.</li>
+                        <li>Previously earned points remain yours even after losing control.</li>
+                        <li>Rent can continue destroying your active score regardless of earlier gains.</li>
+                    </ul>
+                </article>
+
+                <article class="panel">
+                    <h2>Rules Snapshot</h2>
+                    <h3>Board pressure</h3>
+                    <div class="rules-list">
+                        <div class="rule-item">
+                            <div class="rule-head">Earning</div>
+                            <div>Recurring point generation. No blackjack valuation.</div>
+                        </div>
+                        <div class="rule-item">
+                            <div class="rule-head">Rent</div>
+                            <div>Recurring score reduction against the opponent. No blackjack valuation.</div>
+                        </div>
+                        <div class="rule-item">
+                            <div class="rule-head">Draw</div>
+                            <div>Card-flow advantage through contested draw slots.</div>
+                        </div>
+                        <div class="rule-item">
+                            <div class="rule-head">Lease</div>
+                            <div>High-risk economic engine with payout timing and takeover pressure.</div>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <div class="universe-footer-note">
+                Poker Universe · Universe 03 · territory build in progress
+            </div>
+        </main>
+    </div>
+</body>
+</html>
