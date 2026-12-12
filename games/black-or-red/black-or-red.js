@@ -1,85 +1,39 @@
 import {createCard,destroyCard} from '../../cards/shared/card-core.js';
 import {CARD_BY_ID} from '../../cards/shared/deck.js';
+import {createLLMClient} from '../../AI/llm.js';
+import {setupGameModes} from '../../core/game-modes.js';
+import {newMatch,play,legalActions,territorySummary,COLORS} from './bor-engine.js';
+import {chooseMove} from './bor-ai.js';
 
-// Interactive layout preview only. No scoring, ownership or AI decisions here.
-const $=id=>document.getElementById(id);
-const board=$('casino-game'), hand=$('sample-hand'), entry=$('take-seat');
+const $=id=>document.getElementById(id), board=$('casino-game'),hand=$('sample-hand'),entry=$('take-seat');
 const pockets=[...board.querySelectorAll('.pocket')];
-const sampleIds=['AS','JH','8D','KC'];
-const placements=new Map();
-const descriptions={earning:'Earning generates recurring points for the controlling colour.',rent:'Rent reduces your rival’s points in the controlling colour.',draw:'Draw territories provide additional card flow.',lease:'Lease territories build a pot and pay out on successful capture or upgrade.'};
-let selected=null, drag=null;
+let state=null,client=null,selected=null,drag=null,busy=false,failed=false,errorText='',generation=0,controller=null,inspectId=null;
+const positions=new Map();
 const say=text=>{$('table-message').textContent=text;};
 const motion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
-function name(id){return CARD_BY_ID.get(id).name;}
-function showCard(root,id){
-  root.querySelectorAll('.pu-card').forEach(destroyCard);root.replaceChildren();
-  const info=CARD_BY_ID.get(id),fallback=document.createElement('span');
-  fallback.className='sample-fallback'+(info.color==='red'?' red':'');fallback.textContent=`${info.rank} ${info.symbol}`;root.append(fallback);
-  createCard(id,{width:'100%'}).then(card=>{if(fallback.isConnected)fallback.replaceWith(card);else destroyCard(card);}).catch(()=>{/* Text fallback stays readable. */});
-}
-function render(){
-  for(const pocket of pockets){
-    const placement=placements.get(pocket.dataset.id), id=placement?.id, target=pocket.querySelector('.pocket-card');
-    pocket.classList.toggle('occupied',Boolean(id));
-    target.style.setProperty('--drop-x',`${placement?.x??0}%`);
-    target.style.setProperty('--drop-y',`${placement?.y??0}%`);
-    if(id&&target.dataset.card!==id){target.dataset.card=id;showCard(target,id);}
-    if(!id&&target.dataset.card){target.querySelectorAll('.pu-card').forEach(destroyCard);target.replaceChildren();delete target.dataset.card;}
-    const title=pocket.dataset.type==='lease'?`Lease ${Number(pocket.dataset.id.split('-')[1])}`:pocket.dataset.type;
-    pocket.setAttribute('aria-label',`${title}${id?`, ${name(id)} placed, activate to return card`:''}`);
-  }
-  for(const button of hand.querySelectorAll('.sample-card')){
-    const used=[...placements.values()].some(p=>p.id===button.dataset.card);
-    button.hidden=used;button.setAttribute('aria-pressed',String(selected===button.dataset.card&&!used));
-  }
-}
-function place(id,pocket,point=null){
-  if(!sampleIds.includes(id))return;
-  for(const [key,value] of placements)if(value.id===id)placements.delete(key);
-  const rect=pocket.getBoundingClientRect();
-  // Preserve the actual dropped centre relative to the spot; keyboard placement is centred.
-  const x=point?(point.x-rect.left-rect.width/2)/rect.width*100:0;
-  const y=point?(point.y-rect.top-rect.height/2)/rect.height*100:0;
-  placements.set(pocket.dataset.id,{id,x,y});selected=null;render();say(`${name(id)} placed. ${descriptions[pocket.dataset.type]} (Layout preview only.)`);
-}
-function reset(){cancelDrag();placements.clear();selected=null;render();say('Select any spot to inspect it, or drag a sample card onto the table.');}
-function choose(id){selected=selected===id?null:id;render();say(selected?`${name(selected)} selected. Choose a spot.`:'Selection cleared.');}
-function dropTarget(e){
-  const center=document.elementFromPoint(e.clientX+drag.dx,e.clientY+drag.dy)?.closest('.pocket');
-  return center || document.elementFromPoint(e.clientX,e.clientY)?.closest('.pocket');
-}
-function cancelDrag(){if(drag?.ghost)drag.ghost.remove();drag=null;pockets.forEach(p=>p.classList.remove('drop-target'));}
-for(const id of sampleIds){
-  const button=document.createElement('button');button.type='button';button.className='sample-card';button.dataset.card=id;button.setAttribute('aria-label',name(id));button.setAttribute('aria-pressed','false');hand.append(button);showCard(button,id);
-  // Click/keyboard is an accessible alternative; pointer dragging starts after a movement threshold.
-  let suppressClick=false;
-  button.addEventListener('click',()=>{if(!suppressClick)choose(id);suppressClick=false;});
-  button.addEventListener('pointerdown',e=>{if(e.button!==0||drag)return;suppressClick=false;const rect=button.getBoundingClientRect();drag={pointer:e.pointerId,id,source:button,x:e.clientX,y:e.clientY,dx:rect.left+rect.width/2-e.clientX,dy:rect.top+rect.height/2-e.clientY,ghost:null};button.setPointerCapture?.(e.pointerId);});
-  button.addEventListener('pointermove',e=>{
-    if(!drag||drag.pointer!==e.pointerId)return;
-    if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){
-      const ghost=document.createElement('div');ghost.className='drag-ghost';ghost.setAttribute('aria-hidden','true');ghost.style.width=`${button.getBoundingClientRect().width}px`;ghost.append(...[...button.children].map(n=>n.cloneNode(true)));document.body.append(ghost);drag.ghost=ghost;
-    }
-    if(!drag.ghost)return;
-    drag.ghost.style.left=`${e.clientX+drag.dx}px`;drag.ghost.style.top=`${e.clientY+drag.dy}px`;
-    const target=dropTarget(e);pockets.forEach(p=>p.classList.toggle('drop-target',p===target));
-  });
-  button.addEventListener('pointerup',e=>{
-    if(!drag||drag.pointer!==e.pointerId)return;
-    const moved=Boolean(drag.ghost),target=moved?dropTarget(e):null,point={x:e.clientX+drag.dx,y:e.clientY+drag.dy};
-    cancelDrag();if(moved){suppressClick=true;if(target&&pockets.includes(target))place(id,target,point);}
-  });
-  button.addEventListener('pointercancel',cancelDrag);button.addEventListener('lostpointercapture',cancelDrag);
-}
-for(const pocket of pockets)pocket.addEventListener('click',()=>{
-  const existing=placements.get(pocket.dataset.id)?.id;
-  if(selected){place(selected,pocket);return;}
-  if(existing){placements.delete(pocket.dataset.id);render();say(`${name(existing)} returned to your sample hand.`);return;}
-  say(descriptions[pocket.dataset.type]+' Both colours can contest this single spot.');
-});
-entry.addEventListener('click',()=>{board.hidden=false;entry.setAttribute('aria-expanded','true');$('game-title').focus({preventScroll:true});board.scrollIntoView({behavior:motion(),block:'start'});});
-$('leave-seat').addEventListener('click',()=>{reset();board.hidden=true;entry.setAttribute('aria-expanded','false');entry.focus({preventScroll:true});entry.scrollIntoView({behavior:motion(),block:'center'});});
-$('clear-table').addEventListener('click',reset);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!board.hidden){cancelDrag();selected=null;render();say('Selection cleared.');}});
-render();
+const canPlay=()=>state&&!state.ended&&state.turn===0&&!busy;
+const name=id=>CARD_BY_ID.get(id).name;
+const spotName=id=>id.startsWith('lease-')?`Lease ${id.split('-')[1]}`:id[0].toUpperCase()+id.slice(1);
+const whoName=i=>i===0?'You':i===1?'Opponent':'Uncontrolled';
+function node(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
+function clear(root){root.querySelectorAll('.pu-card').forEach(destroyCard);root.replaceChildren();}
+function showCard(root,id){const info=CARD_BY_ID.get(id),f=node('span','sample-fallback'+(info.color==='red'?' red':''),`${info.rank} ${info.symbol}`);root.append(f);createCard(id,{width:'100%'}).then(card=>{if(f.isConnected)f.replaceWith(card);else destroyCard(card);}).catch(()=>{});}
+function cancelDrag(){if(drag?.ghost){clear(drag.ghost);drag.ghost.remove();}drag=null;pockets.forEach(p=>p.classList.remove('drop-target'));}
+function inspect(){if(!state||!inspectId)return;const root=$('inspect-content');root.replaceChildren();$('inspect-title').textContent=`${spotName(inspectId)} · territory details`;for(const c of COLORS){const t=territorySummary(state,inspectId,c),p=node('p');const cards=state.spots[inspectId][c].stacks.map(a=>a.map(x=>x.card).join(', ')||'none');p.textContent=`${c.toUpperCase()}: ${whoName(t.holder)}${t.card?` (${t.card})`:''}. ${t.pot!=null?`Pot ${t.pot} · your contribution ${t.contributions[0]} · opponent ${t.contributions[1]}`:`Effect value ${t.value}`}. Your plays: ${cards[0]}; opponent: ${cards[1]}.`;root.append(p);}}
+function renderTable(){for(const pocket of pockets){const id=pocket.dataset.id,target=pocket.querySelector('.pocket-card');clear(target);const layers=COLORS.map(c=>{return state.spots[id][c].last;}).filter(Boolean).sort((a,b)=>a.move-b.move);pocket.classList.toggle('occupied',layers.length>0);for(let i=0;i<layers.length;i++){const e=layers[i],pos=positions.get(e.move)||{x:layers.length>1?(i?15:-15):0,y:layers.length>1?(i?8:-8):0};const layer=node('span','placed-card'+(e.move===state.move?' just-played':''));layer.style.left=`${50+pos.x}%`;layer.style.top=`${50+pos.y}%`;layer.style.zIndex=String(i+1);showCard(layer,e.card);target.append(layer);}pocket.setAttribute('aria-label',`${spotName(id)}. ${COLORS.map(c=>{const t=territorySummary(state,id,c);return `${c}: ${whoName(t.holder)}${t.card?' '+t.card:''}${t.pot!=null?', pot '+t.pot:''}`;}).join('. ')}`);}}
+function render(){if(!state)return;for(const [i,seat,counts] of [[0,'.player-seat','your-reserves'],[1,'.opponent-seat','enemy-reserves']]){const p=state.players[i];for(const c of COLORS)board.querySelector(`${seat} .${c}-score b`).textContent=p.score[c];$(counts).textContent=`${p.hand.length} hand · ${p.deck.length} deck`;}
+  $('move-count').textContent=`MOVE ${String(state.ended?state.move:state.move+1).padStart(2,'0')}`;$('turn-status').textContent=state.ended?'FINAL SCORES':failed?'OPPONENT CONNECTION FAILED':state.turn===0?'YOUR TURN':'OPPONENT TURN';$('retry-ai').hidden=!failed;
+  renderTable();clear(hand);for(const id of state.players[0].hand){const b=node('button','sample-card');b.type='button';b.dataset.card=id;b.disabled=!canPlay();b.setAttribute('aria-label',name(id));b.setAttribute('aria-pressed',String(selected===id));showCard(b,id);hand.append(b);bindCard(b,id);}
+  const log=$('table-log');log.replaceChildren(...state.log.slice(-20).map(t=>node('li','',t)));inspect();
+  say(state.ended?(state.winner==='draw'?'The table ends in a draw.':state.winner===0?'You win the table.':'Your opponent wins the table.'):failed?`Opponent failed: ${errorText}. Retry without replaying your move.`:state.turn===1?'The opponent is considering its move…':selected?`${name(selected)} selected. Choose a territory.`:'Your turn. Drag one card onto any territory.');}
+function commit(id,pocket,point){if(!canPlay())return;const action=legalActions(state,0).find(a=>a.card===id&&a.spot===pocket.dataset.id);if(!action)return;const r=pocket.getBoundingClientRect();const pos=point?{x:(point.x-r.left-r.width/2)/r.width*100,y:(point.y-r.top-r.height/2)/r.height*100}:{x:0,y:0};try{state=play(state,0,action);positions.set(state.move,pos);selected=null;render();advanceAI();}catch(e){say(e.message);}}
+function targetAt(x,y){return document.elementFromPoint(x,y)?.closest('.pocket')||null;}
+function bindCard(b,id){let suppress=false;b.addEventListener('click',()=>{if(suppress||!canPlay())return;selected=selected===id?null:id;for(const el of hand.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.card===selected));say(selected?`${name(id)} selected. Choose a territory.`:'Selection cleared.');});b.addEventListener('pointerdown',e=>{if(e.button!==0||drag||!canPlay())return;suppress=false;const r=b.getBoundingClientRect();drag={pointer:e.pointerId,id,x:e.clientX,y:e.clientY,dx:r.left+r.width/2-e.clientX,dy:r.top+r.height/2-e.clientY,ghost:null};b.setPointerCapture?.(e.pointerId);});b.addEventListener('pointermove',e=>{if(drag?.pointer!==e.pointerId)return;if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5){suppress=true;const ghost=node('div','drag-ghost');ghost.style.width=`${b.getBoundingClientRect().width}px`;showCard(ghost,id);document.body.append(ghost);drag.ghost=ghost;}if(!drag.ghost)return;const x=e.clientX+drag.dx,y=e.clientY+drag.dy;drag.ghost.style.left=`${x}px`;drag.ghost.style.top=`${y}px`;const t=targetAt(x,y)||targetAt(e.clientX,e.clientY);pockets.forEach(p=>p.classList.toggle('drop-target',p===t));});b.addEventListener('pointerup',e=>{if(drag?.pointer!==e.pointerId)return;const point={x:e.clientX+drag.dx,y:e.clientY+drag.dy},target=drag.ghost&&(targetAt(point.x,point.y)||targetAt(e.clientX,e.clientY));cancelDrag();if(target)commit(id,target,point);});b.addEventListener('pointercancel',cancelDrag);b.addEventListener('lostpointercapture',()=>{if(drag?.pointer!=null)cancelDrag();});}
+for(const p of pockets)p.addEventListener('click',()=>{if(!state)return;if(selected&&canPlay()){commit(selected,p);return;}inspectId=p.dataset.id;inspect();$('territory-inspector').open=true;say(`${spotName(inspectId)} details are below your hand.`);});
+async function advanceAI(){if(!state||state.ended||state.turn!==1||busy)return;const g=generation;busy=true;failed=false;render();try{while(g===generation&&state&&!state.ended&&state.turn===1){const snapshot=state;const request=new AbortController();controller=request;const timer=setTimeout(()=>request.abort(),45000);let action;try{action=await chooseMove(snapshot,client,request.signal);}finally{clearTimeout(timer);}if(g!==generation||state!==snapshot)return;state=play(snapshot,1,action);render();}}catch(e){if(g===generation){failed=true;errorText=e.message;}}finally{if(g===generation){controller=null;busy=false;render();}}}
+function stop(){generation++;controller?.abort();controller=null;state=null;client=null;busy=failed=false;selected=null;inspectId=null;positions.clear();cancelDrag();clear(hand);pockets.forEach(p=>{clear(p.querySelector('.pocket-card'));p.classList.remove('occupied');});$('bor-secret').value='';$('bor-match').hidden=true;$('bor-connect').hidden=false;$('connect-status').textContent='';}
+function start(){generation++;controller?.abort();controller=null;busy=failed=false;selected=null;inspectId=null;positions.clear();cancelDrag();state=newMatch();$('bor-connect').hidden=true;$('bor-match').hidden=false;render();}
+setupGameModes({dialog:$('bor-mode'),triggers:[entry],onSinglePlayer(){board.hidden=false;$('game-title').focus({preventScroll:true});board.scrollIntoView({behavior:motion(),block:'start'});},onMultiplayer(){stop();board.hidden=true;return 'The second seat is not connected to live matchmaking yet. This is a waiting-screen preview; no room has been created.';}});
+$('leave-seat').addEventListener('click',()=>{stop();board.hidden=true;entry.focus();entry.scrollIntoView({behavior:motion(),block:'center'});});
+$('clear-table').addEventListener('click',()=>{if(!state||!client)return;if(!state.ended&&!confirm('End this match and start a new deal?'))return;start();});$('retry-ai').addEventListener('click',advanceAI);
+$('bor-connect').addEventListener('submit',async e=>{e.preventDefault();const g=++generation,btn=e.currentTarget.querySelector('button'),status=$('connect-status');btn.disabled=true;status.textContent='Checking opponent connection…';try{const url=new URL($('bor-endpoint').value.trim());if(url.protocol!=='https:'||!url.hostname.endsWith('.workers.dev')||url.username||url.password)throw Error('Use an HTTPS workers.dev URL.');const secret=$('bor-secret').value;if(!secret)throw Error('Enter the developer test secret.');const r=await fetch(url.origin+'/health',{signal:AbortSignal.timeout(15000)}),health=await r.json();if(!r.ok||!health.ready)throw Error('Worker is not ready.');if(g!==generation||board.hidden)return;client=createLLMClient({endpoint:url.origin+'/choose-action',testSecret:secret});$('bor-secret').value='';status.textContent='';start();}catch(err){if(g===generation)status.textContent=err.message;}finally{btn.disabled=false;}});
