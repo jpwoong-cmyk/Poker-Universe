@@ -1,177 +1,70 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Black or Red · Poker Universe</title>
-    <link rel="stylesheet" href="../../css/universe-pages.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BLACK OR RED · Poker Universe</title>
+  <link rel="stylesheet" href="../../cards/shared/card-base.css">
+  <link rel="stylesheet" href="black-or-red.css">
+  <script type="module" src="black-or-red.js"></script>
 </head>
-<body class="universe-page blackred-page">
-    <div class="universe-shell">
-        <div class="universe-topbar">
-            <a class="universe-back" href="../../index.html#universes">← Back to Gateway</a>
-            <div class="universe-code">Universe 03 · BLACK OR RED</div>
+<body class="bor-page">
+  <header class="casino-header"><a href="../../index.html#universes">← Gateway</a><span>POKER UNIVERSE / 03</span></header>
+  <main class="casino-shell">
+    <section class="casino-banner" aria-labelledby="bor-title">
+      <div class="banner-frame" aria-hidden="true"><svg viewBox="0 0 1000 400" preserveAspectRatio="none"><rect class="frame-line" x="3" y="3" width="994" height="394" rx="7" pathLength="100"/><rect class="frame-glint" x="3" y="3" width="994" height="394" rx="7" pathLength="100"/></svg></div>
+      <div class="ace-motion" aria-hidden="true">
+        <div class="ace-track ace-spade"><div class="banner-ace"><span>A ♠</span><b>♠</b><span>A ♠</span></div></div>
+        <div class="ace-track ace-heart"><div class="banner-ace"><span>A ♥</span><b>♥</b><span>A ♥</span></div></div>
+      </div>
+      <div class="title-plaque">
+        <p class="plaque-kicker">THE PRIVATE TABLE</p>
+        <h1 id="bor-title"><span class="word-black">BLACK</span><span class="word-or">OR</span><span class="word-red">RED</span></h1>
+        <div class="plaque-rule" aria-hidden="true"><span></span>♦<span></span></div>
+        <p class="plaque-motto">Two colours. One empire.</p>
+      </div>
+    </section>
+    <section class="casino-entry" aria-label="Enter the casino">
+      <p>Every card is an investment. Every territory is an opportunity.</p>
+      <div class="entry-actions"><button type="button" class="casino-button primary" id="take-seat" aria-controls="casino-game" aria-expanded="false">Take your seat <span aria-hidden="true">→</span></button><a class="casino-link" href="#table-rules">How to play ↓</a></div>
+    </section>
+    <section class="table-rules" id="table-rules" aria-labelledby="rules-title">
+      <div class="section-label"><span></span><h2 id="rules-title">The house rules</h2><span></span></div>
+      <div class="rule-strip">
+        <article><span class="rule-token earning-token" aria-hidden="true"></span><h3>Earning</h3><p>Build recurring income.</p></article>
+        <article><span class="rule-token rent-token" aria-hidden="true"></span><h3>Rent</h3><p>Drain your rival's points.</p></article>
+        <article><span class="rule-token lease-token" aria-hidden="true"></span><h3>Lease</h3><p>Contest the pot and collect payouts.</p></article>
+        <article><span class="rule-token draw-token" aria-hidden="true"></span><h3>Draw</h3><p>Increase your card flow.</p></article>
+      </div>
+      <details><summary>About the two colour economies</summary><p>Hearts and diamonds contribute to red; clubs and spades contribute to black. Each territory can be contested independently in both colours, even though it appears as one spot on the table. Lease valuation uses the game's custom blackjack rules; earning and rent do not.</p></details>
+    </section>
+    <section class="casino-game" id="casino-game" aria-labelledby="game-title" hidden>
+      <div class="game-heading"><div><p class="eyebrow">TABLE 03 / LAYOUT PREVIEW</p><h2 id="game-title" tabindex="-1">The private table</h2></div><button type="button" class="casino-link" id="leave-seat">Leave table ↑</button></div>
+      <p class="preview-note">Explore the board and try placing the sample cards. Scoring, territory ownership and opponents are not active yet.</p>
+      <div class="seat opponent-seat"><span>OPPONENT</span><div class="score-pair"><span class="black-score">BLACK <b>0</b></span><span class="red-score">RED <b>0</b></span></div></div>
+      <div class="casino-table" aria-label="Circular casino table with twelve territory spots">
+        <div class="table-felt">
+          <div class="table-ring" aria-hidden="true"></div>
+          <button type="button" class="pocket rent" data-type="rent" data-id="north-rent" data-end="opponent end" style="--x:27%;--y:17%" aria-label="Rent, opponent end"><span class="pocket-label">RENT</span><span class="pocket-card" aria-hidden="true"></span></button>
+          <button type="button" class="pocket draw" data-type="draw" data-id="north-draw" data-end="opponent end" style="--x:50%;--y:15%" aria-label="Draw, opponent end"><span class="pocket-label">DRAW</span><span class="pocket-card" aria-hidden="true"></span></button>
+          <button type="button" class="pocket earning" data-type="earning" data-id="north-earning" data-end="opponent end" style="--x:73%;--y:17%" aria-label="Earning, opponent end"><span class="pocket-label">EARNING</span><span class="pocket-card" aria-hidden="true"></span></button>
+          <button type="button" class="pocket lease" data-type="lease" data-id="lease-1" style="--x:38%;--y:36%" aria-label="Lease 1"><span class="pocket-label">LEASE <small>01</small></span><span class="pocket-card" aria-hidden="true"></span></button>
+          <button type="button" class="pocket lease" data-type="lease" data-id="lease-2" style="--x:62%;--y:36%" aria-label="Lease 2"><span class="pocket-label">LEASE <small>02</small></span><span class="pocket-card" aria-hidden="true"></span></button>
+          <button type="button" class="pocket lease" data-type="lease" data-id="lease-3" style="--x:23%;--y:50%" aria-label="Lease 3"><span class="pocket-label">LEASE <small>03</small></span><span class="pocket-card" aria-hidden="true"></span></button>
+          <button type="button" class="pocket lease" data-type="lease" data-id="lease-4" style="--x:77%;--y:50%" aria-label="Lease 4"><span class="pocket-label">LEASE <small>04</small></span><span class="pocket-card" aria-hidden="true"></span></button>
+          <button type="button" class="pocket lease" data-type="lease" data-id="lease-5" style="--x:38%;--y:64%" aria-label="Lease 5"><span class="pocket-label">LEASE <small>05</small></span><span class="pocket-card" aria-hidden="true"></span></button>
+          <button type="button" class="pocket lease" data-type="lease" data-id="lease-6" style="--x:62%;--y:64%" aria-label="Lease 6"><span class="pocket-label">LEASE <small>06</small></span><span class="pocket-card" aria-hidden="true"></span></button>
+          <span class="table-mark" aria-hidden="true">B<span>O</span>R</span>
+          <button type="button" class="pocket rent" data-type="rent" data-id="south-rent" data-end="your end" style="--x:27%;--y:83%" aria-label="Rent, your end"><span class="pocket-label">RENT</span><span class="pocket-card" aria-hidden="true"></span></button>
+          <button type="button" class="pocket draw" data-type="draw" data-id="south-draw" data-end="your end" style="--x:50%;--y:85%" aria-label="Draw, your end"><span class="pocket-label">DRAW</span><span class="pocket-card" aria-hidden="true"></span></button>
+          <button type="button" class="pocket earning" data-type="earning" data-id="south-earning" data-end="your end" style="--x:73%;--y:83%" aria-label="Earning, your end"><span class="pocket-label">EARNING</span><span class="pocket-card" aria-hidden="true"></span></button>
         </div>
-
-        <section class="universe-hero">
-            <div class="universe-hero-grid">
-                <div>
-                    <div class="universe-eyebrow">Economic Territory Control · Rent · Lease · Attrition</div>
-                    <h1 class="universe-title bor-title">
-                        <span class="word-black">BLACK</span>
-                        <span class="word-or">OR</span>
-                        <span class="word-red">RED</span>
-                    </h1>
-                    <p class="universe-subtitle">
-                        Build wealth, drain your opponent and fight over territory using two separate colour economies.
-                        Every choice affects red, black, income, risk and long-term control.
-                    </p>
-
-                    <div class="split-indicator">
-                        <div class="left-line"></div>
-                        <span>Dual Economies</span>
-                        <div class="right-line"></div>
-                    </div>
-                </div>
-
-                <div class="universe-side-panel">
-                    <div class="universe-side-title">Territory Brief</div>
-                    <table class="mini-table">
-                        <thead>
-                            <tr>
-                                <th>Slot Type</th>
-                                <th>Effect</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>Earning</td>
-                                <td>Gain recurring points</td>
-                            </tr>
-                            <tr>
-                                <td>Rent</td>
-                                <td>Drain opponent points</td>
-                            </tr>
-                            <tr>
-                                <td>Lease</td>
-                                <td>Build pot and cash out</td>
-                            </tr>
-                            <tr>
-                                <td>Draw</td>
-                                <td>Increase card flow</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <main class="universe-main">
-            <section class="stats-grid">
-                <div class="stat-box">
-                    <div class="stat-label">Current Focus</div>
-                    <div class="stat-value">Control</div>
-                    <div class="stat-note">Who owns the economy’s most valuable spaces?</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-label">Primary Tension</div>
-                    <div class="stat-value">Decay</div>
-                    <div class="stat-note">Rent keeps eating your score unless you break it.</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-label">Core Asset</div>
-                    <div class="stat-value">Territory</div>
-                    <div class="stat-note">Map control creates recurring pressure and payout opportunities.</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-label">Victory Path</div>
-                    <div class="stat-value">Dominate</div>
-                    <div class="stat-note">Win through stronger red and black positions.</div>
-                </div>
-            </section>
-
-            <section class="content-grid">
-                <article class="panel">
-                    <h2>Economic Structure</h2>
-                    <h3>Two colours, one board</h3>
-                    <p>
-                        BLACK OR RED is not a standard card game. It is a territory economy.
-                        Red and black are scored independently, and each slot on the board creates a different kind of pressure.
-                    </p>
-                    <p>
-                        You are not just scoring points — you are shaping how points continue to grow, shrink or become vulnerable.
-                    </p>
-                </article>
-
-                <article class="panel">
-                    <h2>Pressure Reading</h2>
-                    <h3>Strategic weight</h3>
-                    <div class="chart-bars">
-                        <div class="chart-row">
-                            <span>Territory</span>
-                            <div class="bar-track"><div class="bar-fill" style="width:89%"></div></div>
-                            <strong>89</strong>
-                        </div>
-                        <div class="chart-row">
-                            <span>Attrition</span>
-                            <div class="bar-track"><div class="bar-fill" style="width:84%"></div></div>
-                            <strong>84</strong>
-                        </div>
-                        <div class="chart-row">
-                            <span>Timing</span>
-                            <div class="bar-track"><div class="bar-fill" style="width:79%"></div></div>
-                            <strong>79</strong>
-                        </div>
-                        <div class="chart-row">
-                            <span>Greed</span>
-                            <div class="bar-track"><div class="bar-fill" style="width:73%"></div></div>
-                            <strong>73</strong>
-                        </div>
-                    </div>
-                </article>
-            </section>
-
-            <section class="content-grid">
-                <article class="panel">
-                    <h2>Lease Logic</h2>
-                    <h3>Build, cash out, risk everything</h3>
-                    <ul>
-                        <li>Lease slots use your custom blackjack-style valuation.</li>
-                        <li>Each player’s lease contribution is calculated independently.</li>
-                        <li>Winning or upgrading a lease pays out the current pot.</li>
-                        <li>Previously earned points remain yours even after losing control.</li>
-                        <li>Rent can continue destroying your active score regardless of earlier gains.</li>
-                    </ul>
-                </article>
-
-                <article class="panel">
-                    <h2>Rules Snapshot</h2>
-                    <h3>Board pressure</h3>
-                    <div class="rules-list">
-                        <div class="rule-item">
-                            <div class="rule-head">Earning</div>
-                            <div>Recurring point generation. No blackjack valuation.</div>
-                        </div>
-                        <div class="rule-item">
-                            <div class="rule-head">Rent</div>
-                            <div>Recurring score reduction against the opponent. No blackjack valuation.</div>
-                        </div>
-                        <div class="rule-item">
-                            <div class="rule-head">Draw</div>
-                            <div>Card-flow advantage through contested draw slots.</div>
-                        </div>
-                        <div class="rule-item">
-                            <div class="rule-head">Lease</div>
-                            <div>High-risk economic engine with payout timing and takeover pressure.</div>
-                        </div>
-                    </div>
-                </article>
-            </section>
-
-            <div class="universe-footer-note">
-                Poker Universe · Universe 03 · territory build in progress
-            </div>
-        </main>
-    </div>
+      </div>
+      <div class="seat player-seat"><span>YOUR SEAT</span><div class="score-pair"><span class="black-score">BLACK <b>0</b></span><span class="red-score">RED <b>0</b></span></div></div>
+      <div class="table-message" id="table-message" role="status" aria-live="polite">Select any spot to inspect it, or drag a sample card onto the table.</div>
+      <div class="hand-tray"><div class="hand-heading"><h3>Sample hand</h3><button class="casino-link" type="button" id="clear-table">Reset table</button></div><div id="sample-hand" class="sample-hand" aria-label="Sample cards"></div><p class="hand-hint">Drag to place. Select a card and then a spot for keyboard placement. Select an occupied spot to return its card.</p></div>
+    </section>
+  </main>
+  <footer class="casino-footer"><span>POKER UNIVERSE / BLACK OR RED</span><a href="../../index.html#universes">Return to gateway ↑</a></footer>
 </body>
 </html>
