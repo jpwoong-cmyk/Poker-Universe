@@ -554,7 +554,6 @@ body.blackred-page {
 .blackred-page .bor-title .word-black {
     color: #050505;
     -webkit-text-stroke: 1px #f0e6e6;
-    text-stroke: 1px #f0e6e6;
 }
 
 .blackred-page .bor-title .word-or {
