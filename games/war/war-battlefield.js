@@ -3,31 +3,128 @@ import {chooseWarOrder} from './war-ai.js';
 import {createCard,destroyCard} from '../../cards/shared/card-core.js';
 import {CARD_BY_ID} from '../../cards/shared/deck.js';
 const $=id=>document.getElementById(id);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
 export function mountBattlefield(){
-  let state=null,client=null,draft=[],picked=null,busy=false,failed=false,aiError="",controller=null,session=0;
-  const humanTurn=()=>state&&actor(state)===0&&!busy;
+  let state=null,client=null,draft=[],busy=false,failed=false,aiError="",controller=null,session=0;
+  let reveal={revealed:0,resolved:0,active:-1,playing:false};
+  let drag=null;
+  const humanTurn=()=>state&&actor(state)===0&&!busy&&!reveal.playing;
   const make=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n;};
   function clear(root){root.querySelectorAll('.pu-card').forEach(destroyCard);root.replaceChildren();}
-  function showCard(parent,id){const info=CARD_BY_ID.get(id);const placeholder=make('div','war-card-fallback',`${info.rank} ${info.symbol}`);placeholder.classList.toggle('red-ink',info.color==='red');parent.append(placeholder);createCard(id,{width:'100%'}).then(card=>{if(placeholder.isConnected)placeholder.replaceWith(card);else destroyCard(card);}).catch(()=>{/* readable rank remains if visual asset unavailable */});}
-  function select(id){if(!humanTurn())return;const used=draft.findIndex(o=>o?.id===id);if(used>=0)draft[used]=null;picked=picked===id?null:id;render();}
-  function place(i){if(!humanTurn()||i>=state.count)return;if(!picked){if(draft[i]){picked=draft[i].id;draft[i]=null;render();}return;}draft=draft.map(o=>o?.id===picked?null:o);draft[i]={id:picked,declared:rank(picked)};picked=null;render();}
-  function resetDraft(){draft=Array(5).fill(null);picked=null;}
-  function render(){if(!state)return;const s=state,revealed=s.phase==='revealed',ended=s.phase==='ended',mine=s.players[0],enemy=s.players[1];
-    $('war-round').textContent=`TURN ${String(s.round).padStart(2,'0')} / ${s.defender===0?'DEFENDER':'ATTACKER'}`;
-    $('war-counts').textContent=`${s.count} active positions · ${mine.deck.length} deck · ${mine.recovering.length} recovering · ${mine.eliminated.length} lost`;
-    $('enemy-count').textContent=`${enemy.hand.length} hand · ${enemy.deck.length} deck · ${enemy.recovering.length} recovering`;$('player-count').textContent=`${mine.hand.length} hand`;
-    $('battle-mode-status').textContent=ended?(s.winner==='draw'?'Mission ended in a draw.':s.winner===0?'Victory. Enemy force exhausted.':'Defeat. Your force is exhausted.'):failed?`AI decision failed: ${aiError}. Retry when ready.`:busy?'Enemy commander is planning…':revealed?'Combat resolved. Review the result, then advance.':s.phase==='recovery'?'No engagement. Advance to the next turn.':humanTurn()?(s.phase==='defend'?'Select cards, assign positions, then declare each rank.':'Select cards and counter the enemy declarations.'):'Awaiting enemy orders.';
-    for(const [rootId,who] of [['war-enemy',1],['war-player',0]]){const root=$(rootId);clear(root);for(let i=0;i<5;i++){const slot=make('div','position war-position');const active=i<s.count&&!ended;const o=s.orders[who]?.[i]||(who===0&&humanTurn()?draft[i]:null);const tag=make('span','declaration',active?(o&&s.defender===who&&o.declared!=null?label(o.declared):`0${i+1}`):'—');slot.append(tag);const cardBox=make(who===0&&humanTurn()&&active?'button':'div','war-slot');if(cardBox.tagName==='BUTTON'){cardBox.type='button';cardBox.setAttribute('aria-label',`Deploy to position ${i+1}${o?`, ${o.id}`:''}`);cardBox.addEventListener('click',()=>place(i));}if(!active){cardBox.classList.add('inactive');cardBox.textContent='—';}else if(o&&(who===0||revealed)){showCard(cardBox,o.id);}else if(o){cardBox.append(make('div','field-card hidden-card','♦'));}else{cardBox.classList.add('empty-card');cardBox.textContent=`0${i+1}`;}slot.append(cardBox);
-      if(who===0&&humanTurn()&&s.phase==='defend'&&o){const sel=make('select','war-declare');sel.setAttribute('aria-label',`Declare rank at position ${i+1}`);for(const n of declarations(o.id)){const opt=make('option','',label(n));opt.value=n;opt.selected=n===o.declared;sel.append(opt);}sel.addEventListener('change',()=>{draft[i].declared=Number(sel.value);tag.textContent=label(draft[i].declared);});slot.append(sel);}
-      if(revealed&&active){const v=s.results[i].outcome*(who===0?1:-1);slot.append(make('span',`war-result ${v>0?'win':v<0?'loss':'tie'}`,v>0?'Survives':v<0?'Eliminated':'Recovering'));}root.append(slot);}}
-    const hand=$('war-hand');clear(hand);for(const id of mine.hand){const used=s.orders[0]?.some(o=>o.id===id)||draft.some(o=>o?.id===id);const b=make('button','war-hand-card');b.type='button';b.disabled=!humanTurn()||Boolean(used);b.setAttribute('aria-label',CARD_BY_ID.get(id).name);b.setAttribute('aria-pressed',String(picked===id));b.classList.toggle('selected',picked===id);b.classList.toggle('used',Boolean(used));showCard(b,id);b.addEventListener('click',()=>select(id));hand.append(b);}
-    $('war-selection').textContent=picked?`Selected: ${picked}`:humanTurn()?`${draft.filter(Boolean).length}/${s.count} deployed`:'';
-    $('war-commit').hidden=!humanTurn();$('war-commit').disabled=draft.filter(Boolean).length!==s.count;$('war-clear').hidden=!humanTurn();$('war-next').hidden=!revealed&&s.phase!=='recovery'&&!ended;$('war-next').textContent=ended?'New mission →':'Next turn →';$('war-retry').hidden=!failed;
-    const log=$('war-log');log.replaceChildren(...s.log.slice(-12).map(x=>make('li','',x)));
+  function showCard(parent,id){const info=CARD_BY_ID.get(id);const placeholder=make('div','war-card-fallback',`${info.rank} ${info.symbol}`);placeholder.classList.toggle('red-ink',info.color==='red');parent.append(placeholder);createCard(id,{width:'100%'}).then(card=>{if(placeholder.isConnected)placeholder.replaceWith(card);else destroyCard(card);}).catch(()=>{});}
+  function resetDraft(){draft=Array(5).fill(null);clearDrag();}
+  function clearDrag(){if(drag?.ghost?.isConnected)drag.ghost.remove();drag=null;document.body.classList.remove('war-dragging');}
+  function selectStateText(){
+    if(drag?.id)return `Dragging: ${drag.id}`;
+    if(humanTurn())return `${draft.filter(Boolean).length}/${state.count} deployed`;
+    return '';
   }
-  async function advanceAI(){if(!state||actor(state)!==1||busy)return;const generation=session;busy=true;failed=false;const requestController=new AbortController();controller=requestController;const timer=setTimeout(()=>requestController.abort(),45000);render();try{const order=await chooseWarOrder(state,client,requestController.signal);if(generation!==session)return;state=submitOrder(state,1,order);resetDraft();}catch(e){if(generation!==session)return;failed=true;aiError=e.message;console.warn('WAR AI decision:',e.message);}finally{clearTimeout(timer);if(generation===session){busy=false;controller=null;render();}}}
-  $('war-commit').addEventListener('click',()=>{if(!humanTurn())return;try{state=submitOrder(state,0,draft.slice(0,state.count));resetDraft();render();advanceAI();}catch(e){$('battle-mode-status').textContent=e.message;}});
+  function pointerPosition(e){return {x:e.clientX,y:e.clientY};}
+  function updateGhost(x,y){if(!drag?.ghost)return;drag.ghost.style.transform=`translate(${x-drag.offsetX}px, ${y-drag.offsetY}px)`;}
+  function clearCardFromDraft(id){draft=draft.map(o=>o?.id===id?null:o);}
+  function slotFromPoint(x,y){const el=document.elementFromPoint(x,y);const hit=el?.closest?.('.war-slot[data-slot]');if(!hit)return null;const idx=Number(hit.dataset.slot);return Number.isNaN(idx)?null:idx;}
+  function placeCard(id,index){if(!humanTurn()||index>=state.count)return;clearCardFromDraft(id);draft[index]={id,declared:rank(id)};render();}
+  function beginDrag(id,sourceIndex,event){if(!humanTurn())return;const pos=pointerPosition(event);if(sourceIndex!=null)draft[sourceIndex]=null;
+    const ghost=document.createElement('div');ghost.className='war-drag-ghost';showCard(ghost,id);document.body.append(ghost);
+    drag={id,sourceIndex,ghost,offsetX:46,offsetY:68};document.body.classList.add('war-dragging');updateGhost(pos.x,pos.y);render();
+  }
+  function endDrag(event){if(!drag)return;const pos=pointerPosition(event);const target=slotFromPoint(pos.x,pos.y);const id=drag.id;clearDrag();if(target!=null)placeCard(id,target);else render();}
+  function bindDraggable(el,id,sourceIndex){el.addEventListener('pointerdown',e=>{if(e.button!==0||!humanTurn())return;e.preventDefault();el.setPointerCapture?.(e.pointerId);beginDrag(id,sourceIndex,e);});}
+  window.addEventListener('pointermove',e=>{if(drag){e.preventDefault();updateGhost(e.clientX,e.clientY);const target=slotFromPoint(e.clientX,e.clientY);document.querySelectorAll('.war-slot.drop-target').forEach(n=>n.classList.remove('drop-target'));if(target!=null){document.querySelector(`.war-slot[data-slot="${target}"]`)?.classList.add('drop-target');}}},{passive:false});
+  window.addEventListener('pointerup',e=>{if(drag){document.querySelectorAll('.war-slot.drop-target').forEach(n=>n.classList.remove('drop-target'));endDrag(e);}});
+  window.addEventListener('pointercancel',()=>{if(drag){document.querySelectorAll('.war-slot.drop-target').forEach(n=>n.classList.remove('drop-target'));clearDrag();render();}});
+
+  function resultClassFor(who,index){if(!state||state.phase!=='revealed'||index>=reveal.resolved)return'';const base=state.results[index].outcome*(who===0?1:-1);return base>0?'result-win':base<0?'result-loss':'result-tie';}
+  function render(){
+    if(!state)return;const s=state, ended=s.phase==='ended', mine=s.players[0], enemy=s.players[1];
+    $('war-round').textContent=`TURN ${String(s.round).padStart(2,'0')} / ${s.defender===0?'DEFENDER':'ATTACKER'}`;
+    $('war-counts').textContent=`${s.count} active positions · ${mine.eliminated.length} eliminated`;
+    $('enemy-count').textContent=`${enemy.hand.length} hand`; $('player-count').textContent=`${mine.hand.length} hand`;
+    $('enemy-deck-count').textContent=String(enemy.deck.length);$('enemy-recover-count').textContent=String(enemy.recovering.length);
+    $('player-deck-count').textContent=String(mine.deck.length);$('player-recover-count').textContent=String(mine.recovering.length);
+    $('battle-mode-status').textContent=ended?(s.winner==='draw'?'Mission ended in a draw.':s.winner===0?'Victory. Enemy force exhausted.':'Defeat. Your force is exhausted.')
+      :failed?`AI decision failed: ${aiError}. Retry when ready.`
+      :busy?'Enemy commander is planning…'
+      :reveal.playing?'Revealing enemy line…'
+      :s.phase==='revealed'?'Combat resolved. Review the result, then advance.'
+      :s.phase==='recovery'?'No engagement. Advance to the next turn.'
+      :humanTurn()?(s.phase==='defend'?'Press, drag and drop your cards. Defenders also choose declared ranks.':'Press, drag and drop your counter deployment.'):'Awaiting enemy orders.';
+
+    for(const [rootId,who] of [['war-enemy',1],['war-player',0]]){
+      const root=$(rootId); clear(root);
+      for(let i=0;i<5;i++){
+        const slot=make('div','position war-position');
+        const active=i<s.count&&!ended;
+        const isAnimating=i===reveal.active&&reveal.playing;
+        const o=s.orders[who]?.[i]||(who===0&&humanTurn()?draft[i]:null);
+        const declared=(o&&s.defender===who&&o.declared!=null)?label(o.declared):`0${i+1}`;
+        const tag=make('span','declaration',active?declared:'—');
+        slot.append(tag);
+        const interactive = who===0 && active;
+        const cardBox=make(interactive?'div':'div','war-slot');
+        cardBox.dataset.slot=i;
+        if(active){
+          if(o && (who===0 || (s.phase==='revealed' && i<reveal.revealed))){
+            showCard(cardBox,o.id);
+            if(who===0 && humanTurn() && o){bindDraggable(cardBox,o.id,i);} 
+          } else if(o && who===1){
+            const hidden=make('div','field-card hidden-card','♦'); if(isAnimating && s.phase==='revealed' && i===reveal.revealed-1) hidden.classList.add('enemy-reveal'); cardBox.append(hidden);
+          } else {
+            cardBox.classList.add('empty-card'); cardBox.textContent=active?`0${i+1}`:'—';
+          }
+        } else { cardBox.classList.add('inactive'); cardBox.textContent='—'; }
+        if(interactive && humanTurn()) cardBox.setAttribute('aria-label',`Deployment position ${i+1}`);
+        const resultClass=resultClassFor(who,i); if(resultClass) {cardBox.classList.add(resultClass); if(i===reveal.active) cardBox.classList.add('result-active');}
+        slot.append(cardBox);
+
+        if(who===0&&humanTurn()&&s.phase==='defend'&&o){
+          const sel=make('select','war-declare'); sel.setAttribute('aria-label',`Declare rank at position ${i+1}`);
+          for(const n of declarations(o.id)){const opt=make('option','',label(n)); opt.value=n; opt.selected=n===o.declared; sel.append(opt);} 
+          sel.addEventListener('change',()=>{draft[i].declared=Number(sel.value); tag.textContent=label(draft[i].declared);});
+          slot.append(sel);
+        }
+        if(s.phase==='revealed' && i<reveal.resolved && active){
+          const v=s.results[i].outcome*(who===0?1:-1);
+          const txt=v>0?(who===0?'Kill':'Eliminated'):v<0?(who===0?'Eliminated':'Kill'):'Tie';
+          slot.append(make('span',`war-result ${v>0?'win':v<0?'loss':'tie'} ${i===reveal.active?'live':''}`,txt));
+        }
+        root.append(slot);
+      }
+    }
+
+    const hand=$('war-hand'); clear(hand);
+    for(const id of mine.hand){
+      const used=s.orders[0]?.some(o=>o.id===id)||draft.some(o=>o?.id===id); const b=make('button','war-hand-card'); b.type='button'; b.disabled=!humanTurn()||Boolean(used); b.setAttribute('aria-label',CARD_BY_ID.get(id).name); b.classList.toggle('used',Boolean(used)); if(drag?.id===id)b.classList.add('drag-origin'); showCard(b,id); if(!used&&humanTurn()) bindDraggable(b,id,null); hand.append(b);
+    }
+    $('war-selection').textContent=selectStateText();
+    $('war-commit').hidden=!humanTurn(); $('war-commit').disabled=draft.filter(Boolean).length!==s.count; $('war-clear').hidden=!humanTurn(); $('war-next').hidden=!(!reveal.playing && (s.phase==='revealed' || s.phase==='recovery' || ended)); $('war-next').textContent=ended?'New mission →':'Next turn →'; $('war-retry').hidden=!failed;
+    const log=$('war-log'); log.replaceChildren(...s.log.slice(-12).map(x=>make('li','',x)));
+  }
+
+  async function playRevealSequence(){
+    reveal={revealed:0,resolved:0,active:-1,playing:true}; render();
+    for(let i=0;i<state.count;i++){
+      reveal={...reveal,revealed:i+1,active:i}; render(); await wait(420);
+      reveal={...reveal,resolved:i+1,active:i}; render(); await wait(760);
+    }
+    reveal={...reveal,active:-1,playing:false}; render();
+  }
+
+  async function advanceAI(){
+    if(!state||actor(state)!==1||busy)return; const generation=session; busy=true; failed=false; const requestController=new AbortController(); controller=requestController; const timer=setTimeout(()=>requestController.abort(),45000); render();
+    try{const order=await chooseWarOrder(state,client,requestController.signal); if(generation!==session)return; state=submitOrder(state,1,order); resetDraft(); render(); if(state.phase==='revealed') await playRevealSequence();}
+    catch(e){if(generation!==session)return; failed=true; aiError=e.message; console.warn('WAR AI decision:',e.message);} 
+    finally{clearTimeout(timer); if(generation===session){busy=false; controller=null; render();}}
+  }
+
+  $('war-commit').addEventListener('click',async ()=>{
+    if(!humanTurn())return; try{state=submitOrder(state,0,draft.slice(0,state.count)); resetDraft(); render(); await advanceAI();}catch(e){$('battle-mode-status').textContent=e.message;}
+  });
   $('war-clear').addEventListener('click',()=>{if(humanTurn()){resetDraft();render();}});
-  $('war-next').addEventListener('click',()=>{if(!state||busy)return;state=state.phase==='ended'?newMatch():nextTurn(state);resetDraft();render();advanceAI();});$('war-retry').addEventListener('click',advanceAI);
-  return {start(c){session++;controller?.abort();client=c;state=newMatch();busy=failed=false;resetDraft();$('war-connect').hidden=true;$('war-match').hidden=false;render();advanceAI();},stop(){session++;controller?.abort();controller=null;state=client=null;busy=failed=false;resetDraft();for(const id of ['war-enemy','war-player','war-hand'])clear($(id));$('war-secret').value='';$('war-connect').hidden=false;$('war-match').hidden=true;}};
+  $('war-next').addEventListener('click',()=>{if(!state||busy||reveal.playing)return; reveal={revealed:state.count,resolved:0,active:-1,playing:false}; state=state.phase==='ended'?newMatch():nextTurn(state); resetDraft(); reveal={revealed:0,resolved:0,active:-1,playing:false}; render(); advanceAI();});
+  $('war-retry').addEventListener('click',advanceAI);
+  return {
+    start(c){session++; controller?.abort(); client=c; state=newMatch(); busy=failed=false; resetDraft(); reveal={revealed:0,resolved:0,active:-1,playing:false}; $('war-connect').hidden=true; $('war-match').hidden=false; render(); advanceAI();},
+    stop(){session++; controller?.abort(); controller=null; state=client=null; busy=failed=false; resetDraft(); reveal={revealed:0,resolved:0,active:-1,playing:false}; for(const id of ['war-enemy','war-player','war-hand']) clear($(id)); $('war-secret').value=''; $('war-connect').hidden=false; $('war-match').hidden=true;}
+  };
 }

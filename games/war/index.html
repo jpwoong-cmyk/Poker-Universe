@@ -84,13 +84,41 @@
       <div id="war-match" hidden>
         <div class="war-command"><strong id="war-round"></strong><span id="war-counts"></span></div>
         <p class="war-order" id="battle-mode-status" role="status" aria-live="polite"></p>
-        <div class="field-board">
-          <div class="field-label enemy-label"><span>ENEMY LINE</span><small id="enemy-count"></small></div>
-          <div class="formation enemy-formation" id="war-enemy" aria-label="Enemy deployment"></div>
-          <div class="no-mans-land"><span>CONTESTED GROUND</span></div>
-          <div class="formation player-formation" id="war-player" aria-label="Your deployment"></div>
-          <div class="field-label player-label"><span>YOUR LINE</span><small id="player-count"></small></div>
+
+        <div class="war-theatre">
+          <aside class="war-side enemy-side" aria-label="Enemy field resources">
+            <div class="war-resource war-resource-deck">
+              <div class="war-resource-head"><span>Enemy deck</span><strong id="enemy-deck-count">0</strong></div>
+              <div class="war-deck-stack enemy-stack" aria-hidden="true"><span></span><span></span><span></span></div>
+            </div>
+            <div class="war-resource war-resource-recovering">
+              <div class="war-resource-head"><span>Recovering</span><strong id="enemy-recover-count">0</strong></div>
+              <div class="war-tent" aria-hidden="true"><span class="tent-flag"></span><span class="tent-body"></span></div>
+            </div>
+          </aside>
+
+          <div class="field-stage">
+            <div class="field-board">
+              <div class="field-label enemy-label"><span>ENEMY LINE</span><small id="enemy-count"></small></div>
+              <div class="formation enemy-formation" id="war-enemy" aria-label="Enemy deployment"></div>
+              <div class="no-mans-land"><span>CONTESTED GROUND</span></div>
+              <div class="formation player-formation" id="war-player" aria-label="Your deployment"></div>
+              <div class="field-label player-label"><span>YOUR LINE</span><small id="player-count"></small></div>
+            </div>
+          </div>
+
+          <aside class="war-side player-side" aria-label="Your field resources">
+            <div class="war-resource war-resource-deck">
+              <div class="war-resource-head"><span>Your deck</span><strong id="player-deck-count">0</strong></div>
+              <div class="war-deck-stack player-stack" aria-hidden="true"><span></span><span></span><span></span></div>
+            </div>
+            <div class="war-resource war-resource-recovering">
+              <div class="war-resource-head"><span>Recovering</span><strong id="player-recover-count">0</strong></div>
+              <div class="war-tent" aria-hidden="true"><span class="tent-flag"></span><span class="tent-body"></span></div>
+            </div>
+          </aside>
         </div>
+
         <div class="war-hand-head"><h3>Your hand</h3><span id="war-selection"></span></div>
         <div id="war-hand" class="war-hand" aria-label="Available cards"></div>
         <div class="war-controls"><button type="button" class="field-link" id="war-commit">Commit deployment →</button><button type="button" class="field-link secondary-link" id="war-clear">Clear deployment</button><button type="button" class="field-link" id="war-next" hidden>Next turn →</button><button type="button" class="field-link" id="war-retry" hidden>Retry AI decision</button></div>
