@@ -1,176 +1,127 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>War · Poker Universe</title>
-    <link rel="stylesheet" href="../../css/universe-pages.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WAR · Poker Universe</title>
+  <link rel="stylesheet" href="war.css">
+  <script defer src="war.js"></script>
 </head>
-<body class="universe-page war-page">
-    <div class="universe-shell">
-        <div class="universe-topbar">
-            <a class="universe-back" href="../../index.html#universes">← Back to Gateway</a>
-            <div class="universe-code">Universe 02 · WAR</div>
+<body class="war-front">
+  <header class="front-header">
+    <a href="../../index.html#universes" class="return-link">← Gateway</a>
+    <span>UNIVERSE 02 / FIELD BRIEF</span>
+  </header>
+  <main class="front-shell">
+    <section class="front-hero" aria-labelledby="war-title">
+      <div class="hero-copy">
+        <p class="kicker">THE FRONT LINE / WAR</p>
+        <h1 id="war-title">WAR</h1>
+        <p class="hero-line">Read the enemy.<br>Survive the reveal.</p>
+        <p class="hero-note">Five cards. Hidden strength. No room for certainty.</p>
+        <div class="hero-actions">
+          <button class="field-link start-battle" type="button" data-start-game>Start game <span aria-hidden="true">→</span></button>
+          <a class="field-link secondary-link" href="#battle-brief">Read the brief <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <div class="hero-scene" aria-hidden="true">
+        <svg viewBox="0 0 800 440" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#454841"/><stop offset=".28" stop-color="#716346"/><stop offset=".63" stop-color="#81694e"/><stop offset="1" stop-color="#332d25"/></linearGradient>
+            <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#4f4938"/><stop offset="1" stop-color="#161914"/></linearGradient>
+            <radialGradient id="haze"><stop stop-color="#cfb58f" stop-opacity=".54"/><stop offset="1" stop-color="#cfb58f" stop-opacity="0"/></radialGradient>
+            <filter id="field-grain"><feTurbulence type="fractalNoise" baseFrequency=".42" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+            <filter id="smoke-blur"><feGaussianBlur stdDeviation="12"/></filter>
+          </defs>
+          <path fill="url(#sky)" d="M0 0H800V440H0Z"/>
+          <ellipse cx="566" cy="156" rx="292" ry="176" fill="url(#haze)"/>
+          <g fill="#2d2e27" opacity=".78" filter="url(#smoke-blur)"><path d="M190 270C180 220 235 205 213 159S205 58 275 20Q325 107 286 163T280 276Z"/><path d="M627 269C603 210 652 186 622 133S627 44 681 16Q727 95 685 150T703 273Z"/><path d="M411 218C396 189 420 168 408 138S410 79 450 58Q472 112 455 143T462 222Z"/></g>
+          <path fill="#4b493c" d="M0 238L57 228 93 238 147 212 203 228 252 219 301 232 354 218 420 230 482 214 545 231 602 220 668 236 726 221 800 235V440H0Z"/>
+          <path fill="#373a31" d="M0 282L74 261 146 276 224 260 301 284 389 263 469 281 546 257 618 279 699 256 800 277V440H0Z"/>
+          <path fill="url(#ground)" d="M0 307L96 294 185 311 269 297 354 319 442 300 533 322 632 292 724 312 800 299V440H0Z"/>
+          <g fill="#20211b"><path d="M69 305l5-78 10-5 4 26 38-28 5 7-39 34 1 44z"/><path d="M179 321l4-37 17-4-8 44z"/><path d="M592 305l-7-86 9-5 6 28 34-27 5 7-35 36 2 47z"/><path d="M733 309l5-61 10-2 2 63z"/></g>
+          <g fill="none" stroke="#1f211b" stroke-width="4" opacity=".85"><path d="M0 327L92 312 175 325 264 313 352 327 444 315 532 328 626 312 716 327 800 314"/><path d="M0 341L92 326 175 339 264 327 352 341 444 329 532 342 626 326 716 341 800 328"/></g>
+          <g stroke="#25261f" stroke-width="6"><path d="M98 302l-4 48M264 303l5 50M441 305l-6 48M625 300l6 54M716 308l-4 43"/></g>
+          <path d="M0 389L115 349 239 371 341 345 479 377 598 352 800 383V440H0Z" fill="#23251e"/>
+          <path d="M0 406L115 368 239 390 341 365 479 396 598 371 800 404" fill="none" stroke="#776343" stroke-width="11" opacity=".44"/>
+          <path d="M0 427L115 390 239 411 341 388 479 418 598 391 800 424" fill="none" stroke="#121511" stroke-width="21"/>
+          <rect width="800" height="440" filter="url(#field-grain)" opacity=".16" style="mix-blend-mode:multiply"/>
+        </svg>
+      </div>
+      <span class="impact impact-hero" aria-hidden="true"></span>
+      <span class="hero-stamp" aria-hidden="true">SECTOR 02<br>CONTESTED</span>
+    </section>
+
+    <section class="battle-brief" id="battle-brief" aria-labelledby="brief-title">
+      <div class="section-heading">
+        <h2 id="brief-title" class="battlefield-word"><span class="b">B</span><span class="a-shot">A</span><span class="t-rifle">T</span><span class="t-rifle second">T</span><span class="rest">LEFIELD</span></h2>
+        <span>FIELD ORDERS / COMPACT VIEW</span>
+      </div>
+
+      <div class="brief-box">
+        <div class="brief-intro">
+          <p class="brief-lead">A compact front-line briefing before the fighting begins.</p>
+          <p class="brief-note">The actual deployment field stays concealed until you start the match.</p>
         </div>
 
-        <section class="universe-hero">
-            <div class="universe-hero-grid">
-                <div>
-                    <div class="universe-eyebrow">Tactical Warfare · Deception · Elimination</div>
-                    <h1 class="universe-title fractured-title">WAR</h1>
-                    <p class="universe-subtitle">
-                        Deploy your cards, mislead the enemy and survive the battlefield.
-                        Strength matters — but a convincing lie can matter more.
-                    </p>
+        <div class="brief-steps">
+          <article class="brief-step bullet-hole slash-mark">
+            <span class="step-no">01</span>
+            <h3>Deploy & deceive</h3>
+            <p>The defender places 5 cards face down and labels each position with a value that is equal to the card, or +1 / -1.</p>
+          </article>
+          <article class="brief-step gun-chip">
+            <span class="step-no">02</span>
+            <h3>Counter-place</h3>
+            <p>The attacker reads the declared numbers and decides which cards to place against each position.</p>
+          </article>
+          <article class="brief-step slash-mark">
+            <span class="step-no">03</span>
+            <h3>Reveal & eliminate</h3>
+            <p>Both sides open their cards. Lower values are removed. Survivors return for the next phase of the conflict.</p>
+          </article>
+        </div>
 
-                    <div class="dust-words">
-                        <span>dust</span>
-                        <span>misread</span>
-                        <span>ambush</span>
-                        <span>collapse</span>
-                        <span>attrition</span>
-                        <span>sacrifice</span>
-                    </div>
-                </div>
+        <div class="brief-footer">
+          <div class="brief-tags" aria-label="war quick descriptors">
+            <span>Hidden intel</span>
+            <span>Bluffing</span>
+            <span>Prediction</span>
+            <span>Attrition</span>
+          </div>
+          <button class="field-link start-battle" type="button" data-start-game>Start game <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </section>
 
-                <div class="universe-side-panel">
-                    <div class="universe-side-title">Field Report</div>
-                    <table class="mini-table">
-                        <thead>
-                            <tr>
-                                <th>Condition</th>
-                                <th>Reading</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>Deployment</td>
-                                <td>Hidden</td>
-                            </tr>
-                            <tr>
-                                <td>Intel</td>
-                                <td>Uncertain</td>
-                            </tr>
-                            <tr>
-                                <td>Engagement</td>
-                                <td>Direct</td>
-                            </tr>
-                            <tr>
-                                <td>Outcome</td>
-                                <td>Elimination</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <main class="universe-main">
-            <section class="stats-grid">
-                <div class="stat-box">
-                    <div class="stat-label">Current Focus</div>
-                    <div class="stat-value">Bluff</div>
-                    <div class="stat-note">Information itself is a weapon.</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-label">Primary Tension</div>
-                    <div class="stat-value">Guessing</div>
-                    <div class="stat-note">Declared numbers may not reflect true strength.</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-label">Core Asset</div>
-                    <div class="stat-value">Cards</div>
-                    <div class="stat-note">Every surviving card is another chance to continue.</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-label">Victory Path</div>
-                    <div class="stat-value">Erase</div>
-                    <div class="stat-note">Eliminate the enemy’s remaining force.</div>
-                </div>
-            </section>
-
-            <section class="content-grid">
-                <article class="panel">
-                    <h2>Battle Conditions</h2>
-                    <h3>Five positions. Hidden intent.</h3>
-                    <p>
-                        One side deploys its cards face down and labels each position with a number.
-                        The other side must decide how to answer based on incomplete information.
-                    </p>
-                    <p>
-                        What looks weak may be a trap. What looks powerful may be a bluff.
-                    </p>
-                </article>
-
-                <article class="panel">
-                    <h2>Threat Analysis</h2>
-                    <h3>Combat pressure</h3>
-                    <div class="chart-bars">
-                        <div class="chart-row">
-                            <span>Bluffing</span>
-                            <div class="bar-track"><div class="bar-fill" style="width:92%"></div></div>
-                            <strong>92</strong>
-                        </div>
-                        <div class="chart-row">
-                            <span>Prediction</span>
-                            <div class="bar-track"><div class="bar-fill" style="width:81%"></div></div>
-                            <strong>81</strong>
-                        </div>
-                        <div class="chart-row">
-                            <span>Risk</span>
-                            <div class="bar-track"><div class="bar-fill" style="width:76%"></div></div>
-                            <strong>76</strong>
-                        </div>
-                        <div class="chart-row">
-                            <span>Recovery</span>
-                            <div class="bar-track"><div class="bar-fill" style="width:49%"></div></div>
-                            <strong>49</strong>
-                        </div>
-                    </div>
-                </article>
-            </section>
-
-            <section class="content-grid">
-                <article class="panel">
-                    <h2>Combat Sequence</h2>
-                    <h3>What happens in a round</h3>
-                    <ul>
-                        <li>Both sides prepare cards for battle.</li>
-                        <li>The defender deploys hidden cards and declares numbers.</li>
-                        <li>The attacker chooses where to place their own cards.</li>
-                        <li>Cards are revealed and weaker values are removed.</li>
-                        <li>Survivors re-enter future rounds depending on the rule flow.</li>
-                    </ul>
-                </article>
-
-                <article class="panel">
-                    <h2>Rules Snapshot</h2>
-                    <h3>State of conflict</h3>
-                    <div class="rules-list">
-                        <div class="rule-item">
-                            <div class="rule-head">Intelligence</div>
-                            <div>The announced number may equal the card, or differ by +1 or -1.</div>
-                        </div>
-                        <div class="rule-item">
-                            <div class="rule-head">Attrition</div>
-                            <div>Each round reduces available fighting strength.</div>
-                        </div>
-                        <div class="rule-item">
-                            <div class="rule-head">Alternation</div>
-                            <div>Attacker and defender roles can reverse in later rounds.</div>
-                        </div>
-                        <div class="rule-item">
-                            <div class="rule-head">End State</div>
-                            <div>When one side has no remaining force, the battle is over.</div>
-                        </div>
-                    </div>
-                </article>
-            </section>
-
-            <div class="universe-footer-note">
-                Poker Universe · Universe 02 · battlefield build in progress
-            </div>
-        </main>
-    </div>
+    <section class="live-battle" id="live-battle" aria-labelledby="battle-title" hidden>
+      <div class="section-heading">
+        <h2 id="battle-title">Battle deployment</h2>
+        <span>TRAINING VIEW / GAME BOARD</span>
+      </div>
+      <div class="field-board">
+        <div class="field-label enemy-label"><span>ENEMY LINE</span><small>Declared ranks · illustrative</small></div>
+        <div class="formation enemy-formation" aria-label="Example enemy cards with declared ranks 8, 5, 10, 3, 12">
+          <div class="position"><span class="declaration">8</span><div class="field-card hidden-card" aria-hidden="true">♦</div></div>
+          <div class="position"><span class="declaration">5</span><div class="field-card hidden-card scarred-card" aria-hidden="true">♦</div></div>
+          <div class="position"><span class="declaration">10</span><div class="field-card hidden-card" aria-hidden="true">♦</div></div>
+          <div class="position"><span class="declaration">3</span><div class="field-card hidden-card" aria-hidden="true">♦</div></div>
+          <div class="position"><span class="declaration">12</span><div class="field-card hidden-card" aria-hidden="true">♦</div></div>
+        </div>
+        <div class="no-mans-land"><span>CONTESTED GROUND</span></div>
+        <div class="formation player-formation" aria-label="Five empty example deployment positions">
+          <div class="position"><div class="field-card empty-card">01</div></div>
+          <div class="position"><div class="field-card empty-card">02</div></div>
+          <div class="position"><div class="field-card empty-card">03</div></div>
+          <div class="position"><div class="field-card empty-card">04</div></div>
+          <div class="position"><div class="field-card empty-card">05</div></div>
+        </div>
+        <div class="field-label player-label"><span>YOUR LINE</span><small>Choose where to deploy</small></div>
+        <span class="impact impact-field" aria-hidden="true"></span><span class="blade-mark" aria-hidden="true"></span>
+      </div>
+      <p class="board-note">Training battlefield only. Interactive match logic comes next.</p>
+    </section>
+  </main>
+  <footer class="front-footer"><span>POKER UNIVERSE / WAR</span><a href="../../index.html#universes">Return to gateway ↑</a></footer>
 </body>
 </html>
