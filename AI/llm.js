@@ -1,5 +1,5 @@
 /* Shared AI opponent gateway. The server owns API credentials; the engine owns rules. */
-export function createLLMClient({ endpoint = '', fetcher = globalThis.fetch } = {}) {
+export function createLLMClient({ endpoint = '', testSecret = '', fetcher = globalThis.fetch } = {}) {
   return Object.freeze({
     configured: Boolean(endpoint),
     async chooseAction({ gameId, observation, legalActions, signal }) {
@@ -9,7 +9,7 @@ export function createLLMClient({ endpoint = '', fetcher = globalThis.fetch } = 
       }
       // Only provide the opponent's permitted observation, never hidden human cards.
       const response = await fetcher(endpoint, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...(testSecret ? { Authorization: `Bearer ${testSecret}` } : {}) },
         body: JSON.stringify({ gameId, observation, legalActions }), signal
       });
       if (!response.ok) throw new Error(`AI request failed (${response.status}).`);
