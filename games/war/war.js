@@ -1,34 +1,12 @@
-import { setupGameModes } from '../../core/game-modes.js';
-import { llm } from '../../AI/llm.js';
-import { multiplayer } from '../../core/multiplayer.js';
-
-const board = document.getElementById('live-battle');
-const heading = document.getElementById('battle-title');
-const modeStatus = document.getElementById('battle-mode-status');
-const back = document.querySelector('[data-return-brief]');
-const triggers = document.querySelectorAll('[data-start-game]');
-const scrollBehavior = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-
-setupGameModes({
-  dialog: document.getElementById('game-mode-dialog'),
-  triggers,
-  onSinglePlayer() {
-    board.hidden = false;
-    modeStatus.textContent = llm.configured
-      ? 'Single Player selected. Training board only; match engine not connected.'
-      : 'Single Player selected. Training board only; AI opponent not connected.';
-    heading.focus({ preventScroll: true });
-    board.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
-  },
-  onMultiplayer() {
-    board.hidden = true;
-    return multiplayer.configured
-      ? 'Lobby preview. Live room creation is not enabled on this page yet.'
-      : 'Waiting screen preview. Online matchmaking is not connected; no room has been created.';
-  }
-});
-back.addEventListener('click', () => {
-  board.hidden = true;
-  triggers[0].focus({ preventScroll: true });
-  triggers[0].scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
-});
+import {setupGameModes} from '../../core/game-modes.js';
+import {createLLMClient} from '../../AI/llm.js';
+import {multiplayer} from '../../core/multiplayer.js';
+import {mountBattlefield} from './war-battlefield.js';
+const board=document.getElementById('live-battle'),heading=document.getElementById('battle-title'),triggers=document.querySelectorAll('[data-start-game]');
+const behavior=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+const ui=mountBattlefield();
+let connectionGeneration=0;
+setupGameModes({dialog:document.getElementById('game-mode-dialog'),triggers,onSinglePlayer(){board.hidden=false;heading.focus({preventScroll:true});board.scrollIntoView({behavior:behavior(),block:'start'});},onMultiplayer(){board.hidden=true;connectionGeneration++;ui.stop();return multiplayer.configured?'Lobby preview. Live matchmaking not enabled.':'Waiting screen preview. Online matchmaking is not connected; no room has been created.';}});
+document.querySelector('[data-return-brief]').addEventListener('click',()=>{connectionGeneration++;ui.stop();board.hidden=true;triggers[0].focus({preventScroll:true});triggers[0].scrollIntoView({behavior:behavior(),block:'center'});});
+const form=document.getElementById('war-connect');
+form.addEventListener('submit',async e=>{e.preventDefault();const generation=++connectionGeneration;const status=document.getElementById('war-connect-status'),button=form.querySelector('button');button.disabled=true;status.textContent='Checking AI connection…';try{const u=new URL(document.getElementById('war-endpoint').value.trim());if(u.protocol!=='https:'||!u.hostname.endsWith('.workers.dev')||u.username||u.password)throw Error('Use your HTTPS workers.dev URL.');const secret=document.getElementById('war-secret').value;if(!secret)throw Error('Enter developer secret.');const r=await fetch(u.origin+'/health',{signal:AbortSignal.timeout(15000)});const data=await r.json();if(!r.ok||!data.ready)throw Error('Worker is not ready.');if(board.hidden||generation!==connectionGeneration)return;ui.start(createLLMClient({endpoint:u.origin+'/choose-action',testSecret:secret}));document.getElementById('war-secret').value='';status.textContent='';}catch(error){if(generation===connectionGeneration)status.textContent=error.message;}finally{button.disabled=false;}});

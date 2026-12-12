@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WAR · Poker Universe</title>
   <link rel="stylesheet" href="war.css">
+  <link rel="stylesheet" href="../../cards/shared/card-base.css">
+  <link rel="stylesheet" href="war-play.css">
   <script type="module" src="war.js"></script>
 </head>
 <body class="war-front">
@@ -45,7 +47,7 @@
           <article class="brief-step bullet-hole slash-mark">
             <span class="step-no">01</span>
             <h3>Deploy & deceive</h3>
-            <p>The defender places 5 cards face down and labels each position with a value that is equal to the card, or +1 / -1.</p>
+            <p>Deploy up to five cards each, limited by the smaller hand. The defender declares the true rank or one rank above or below.</p>
           </article>
           <article class="brief-step gun-chip">
             <span class="step-no">02</span>
@@ -55,7 +57,7 @@
           <article class="brief-step slash-mark">
             <span class="step-no">03</span>
             <h3>Reveal & eliminate</h3>
-            <p>Both sides open their cards. Lower values are removed. Survivors return for the next phase of the conflict.</p>
+            <p>Lower ranks are eliminated. Ace defeats King. Equal ranks miss the next turn. Both draw up to five when either hand empties.</p>
           </article>
         </div>
 
@@ -72,31 +74,28 @@
     </section>
 
     <section class="live-battle" id="live-battle" aria-labelledby="battle-title" hidden>
-      <div class="section-heading">
-        <h2 id="battle-title" tabindex="-1">Battle deployment</h2>
-        <span>TRAINING VIEW / GAME BOARD</span>
-      </div>
-      <div class="field-board">
-        <div class="field-label enemy-label"><span>ENEMY LINE</span><small>Declared ranks · illustrative</small></div>
-        <div class="formation enemy-formation" aria-label="Example enemy cards with declared ranks 8, 5, 10, 3, 12">
-          <div class="position"><span class="declaration">8</span><div class="field-card hidden-card" aria-hidden="true">♦</div></div>
-          <div class="position"><span class="declaration">5</span><div class="field-card hidden-card scarred-card" aria-hidden="true">♦</div></div>
-          <div class="position"><span class="declaration">10</span><div class="field-card hidden-card" aria-hidden="true">♦</div></div>
-          <div class="position"><span class="declaration">3</span><div class="field-card hidden-card" aria-hidden="true">♦</div></div>
-          <div class="position"><span class="declaration">12</span><div class="field-card hidden-card" aria-hidden="true">♦</div></div>
+      <div class="section-heading"><h2 id="battle-title" tabindex="-1">Battle deployment</h2><span>SINGLE PLAYER / FIELD COMMAND</span></div>
+      <form id="war-connect" class="war-connect" autocomplete="off">
+        <h3>Connect your AI opponent</h3><p>Developer test only. Use your deployed Worker URL and test secret. The secret stays in memory for this session.</p>
+        <label for="war-endpoint">Worker URL</label><input id="war-endpoint" type="url" required placeholder="https://your-worker.workers.dev">
+        <label for="war-secret">Developer test secret</label><input id="war-secret" type="password" required autocomplete="off">
+        <button class="field-link" type="submit">Begin mission →</button><p id="war-connect-status" role="status"></p>
+      </form>
+      <div id="war-match" hidden>
+        <div class="war-command"><strong id="war-round"></strong><span id="war-counts"></span></div>
+        <p class="war-order" id="battle-mode-status" role="status" aria-live="polite"></p>
+        <div class="field-board">
+          <div class="field-label enemy-label"><span>ENEMY LINE</span><small id="enemy-count"></small></div>
+          <div class="formation enemy-formation" id="war-enemy" aria-label="Enemy deployment"></div>
+          <div class="no-mans-land"><span>CONTESTED GROUND</span></div>
+          <div class="formation player-formation" id="war-player" aria-label="Your deployment"></div>
+          <div class="field-label player-label"><span>YOUR LINE</span><small id="player-count"></small></div>
         </div>
-        <div class="no-mans-land"><span>CONTESTED GROUND</span></div>
-        <div class="formation player-formation" aria-label="Five empty example deployment positions">
-          <div class="position"><div class="field-card empty-card">01</div></div>
-          <div class="position"><div class="field-card empty-card">02</div></div>
-          <div class="position"><div class="field-card empty-card">03</div></div>
-          <div class="position"><div class="field-card empty-card">04</div></div>
-          <div class="position"><div class="field-card empty-card">05</div></div>
-        </div>
-        <div class="field-label player-label"><span>YOUR LINE</span><small>Choose where to deploy</small></div>
-        <span class="impact impact-field" aria-hidden="true"></span><span class="blade-mark" aria-hidden="true"></span>
+        <div class="war-hand-head"><h3>Your hand</h3><span id="war-selection"></span></div>
+        <div id="war-hand" class="war-hand" aria-label="Available cards"></div>
+        <div class="war-controls"><button type="button" class="field-link" id="war-commit">Commit deployment →</button><button type="button" class="field-link secondary-link" id="war-clear">Clear deployment</button><button type="button" class="field-link" id="war-next" hidden>Next turn →</button><button type="button" class="field-link" id="war-retry" hidden>Retry AI decision</button></div>
+        <details class="war-log"><summary>Field report / combat rules</summary><p>A = 1, J = 11, Q = 12, K = 13. Ace beats King. Equal ranks miss one full turn. Surviving deployed cards are shuffled back and replaced; undeployed reserves stay in hand. Both draw up to five if either hand is empty.</p><ol id="war-log"></ol></details>
       </div>
-      <p class="board-note" id="battle-mode-status" role="status">Training battlefield only.</p>
       <button class="field-link secondary-link return-brief" type="button" data-return-brief>← Return to briefing</button>
     </section>
   </main>
