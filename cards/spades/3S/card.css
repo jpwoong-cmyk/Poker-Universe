@@ -1,0 +1,5 @@
+/* 3 of Spades: individual appearance and effects. */
+.pu-card[data-card-id="3S"] {
+    --pu-card-ink: #181916;
+}
+/* Add card-specific effects here. Keep selectors scoped to this card ID. */

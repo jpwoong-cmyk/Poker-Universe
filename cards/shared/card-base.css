@@ -1,0 +1,14 @@
+/* Shared card geometry, based on the gateway emblem. */
+.pu-card { --pu-card-width:190px; --pu-card-ink:#181916; --pu-card-paper:#e7dfcc; --pu-card-back:#762d32; --pu-card-gold:#c8a77b; --pu-card-border:#9c875c; --pu-card-flip-duration:520ms;
+  position:relative; display:block; width:var(--pu-card-width); max-width:100%; aspect-ratio:190/270; container-type:inline-size; perspective:900px; font-family:Georgia,serif; box-sizing:border-box; }
+.pu-card * { box-sizing:border-box; }
+.pu-card-rotor { position:absolute; inset:0; transform-style:preserve-3d; transition:transform var(--pu-card-flip-duration) ease-in-out; }
+.pu-card[data-face="back"] .pu-card-rotor { transform:rotateY(180deg); }
+.pu-card-face { position:absolute; inset:0; border:1px solid var(--pu-card-border); border-radius:8px; border-radius:4.21cqw; box-shadow:0 16px 40px #0008; box-shadow:0 8cqw 20cqw #0008; backface-visibility:hidden; -webkit-backface-visibility:hidden; overflow:hidden; line-height:1; }
+.pu-card-front { background:var(--pu-card-paper); color:var(--pu-card-ink); display:flex; flex-direction:column; justify-content:space-between; padding:15px; padding:7.89cqw; font:24px Georgia,serif; font-size:12.63cqw; }
+.pu-card-corner { display:block; white-space:nowrap; line-height:1; }
+.pu-card-corner-bottom { transform:rotate(180deg); }
+.pu-card-symbol { display:block; text-align:center; font-size:110px; font-size:57.89cqw; line-height:1; font-weight:bold; }
+.pu-card-back { background:var(--pu-card-back); color:var(--pu-card-gold); transform:rotateY(180deg); display:grid; place-items:center; font-size:120px; font-size:63.16cqw; outline:1px solid var(--pu-card-gold); outline-offset:-12px; outline-offset:-6.32cqw; }
+.pu-card-back b { font-weight:normal; }
+@media(prefers-reduced-motion:reduce) { .pu-card-rotor { transition:none; } }

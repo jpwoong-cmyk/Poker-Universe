@@ -1,0 +1,5 @@
+/* Ace of Hearts: individual appearance and effects. */
+.pu-card[data-card-id="AH"] {
+    --pu-card-ink: #a43d40;
+}
+/* Add card-specific effects here. Keep selectors scoped to this card ID. */

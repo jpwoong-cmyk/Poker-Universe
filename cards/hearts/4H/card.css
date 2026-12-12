@@ -1,0 +1,5 @@
+/* 4 of Hearts: individual appearance and effects. */
+.pu-card[data-card-id="4H"] {
+    --pu-card-ink: #a43d40;
+}
+/* Add card-specific effects here. Keep selectors scoped to this card ID. */

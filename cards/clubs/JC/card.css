@@ -1,0 +1,5 @@
+/* Jack of Clubs: individual appearance and effects. */
+.pu-card[data-card-id="JC"] {
+    --pu-card-ink: #181916;
+}
+/* Add card-specific effects here. Keep selectors scoped to this card ID. */
