@@ -1,4 +1,4 @@
-import {newMatch,actor,rank,label,declarations,submitOrder,nextTurn} from './war-engine.js';
+import {newMatch,actor,rank,label,declarations,submitOrder,settleCombat,nextTurn} from './war-engine.js';
 import {chooseWarOrder} from './war-ai.js';
 import {createCard,destroyCard} from '../../cards/shared/card-core.js';
 import {CARD_BY_ID} from '../../cards/shared/deck.js';
@@ -46,7 +46,7 @@ export function mountBattlefield(){
       :failed?`AI decision failed: ${aiError}. Retry when ready.`
       :reveal.playing?'Revealing enemy line…'
       :busy?'Enemy commander is planning…'
-      :s.phase==='revealed'?'Combat resolved. Review the result, then advance.'
+      :s.phase==='revealed'?'Combat resolved. Winners returned to decks, losses removed, ties in recovery. Advance to the next turn.'
       :s.phase==='recovery'?'No engagement. Advance to the next turn.'
       :humanTurn()?(s.phase==='defend'?'Press, drag and drop your cards. Defenders also choose declared ranks.':'Press, drag and drop your counter deployment.'):'Awaiting enemy orders.';
 
@@ -85,8 +85,11 @@ export function mountBattlefield(){
         }
         if(s.phase==='revealed' && i<reveal.resolved && active){
           const v=s.results[i].outcome*(who===0?1:-1);
-          const txt=v>0?(who===0?'Kill':'Eliminated'):v<0?(who===0?'Eliminated':'Kill'):'Tie';
-          slot.append(make('span',`war-result ${v>0?'win':v<0?'loss':'tie'} ${i===reveal.active?'live':''}`,txt));
+          // The outcome is already relative to this side. Winners need no label.
+          const txt=v>0?'\u00a0':v<0?'Eliminated':'Recovering';
+          const result=make('span',`war-result ${v>0?'win':v<0?'loss':'tie'} ${i===reveal.active?'live':''}`,txt);
+          if(v>0)result.setAttribute('aria-hidden','true');
+          slot.append(result);
         }
         root.append(slot);
       }
@@ -97,7 +100,7 @@ export function mountBattlefield(){
       const used=s.orders[0]?.some(o=>o.id===id)||draft.some(o=>o?.id===id); const b=make('button','war-hand-card'); b.type='button'; b.disabled=!humanTurn()||Boolean(used); b.setAttribute('aria-label',CARD_BY_ID.get(id).name); b.classList.toggle('used',Boolean(used)); if(drag?.id===id)b.classList.add('drag-origin'); showCard(b,id); if(!used&&humanTurn()) bindDraggable(b,id,null); hand.append(b);
     }
     $('war-selection').textContent=selectStateText();
-    $('war-commit').hidden=!humanTurn(); $('war-commit').disabled=draft.filter(Boolean).length!==s.count; $('war-clear').hidden=!humanTurn(); $('war-next').hidden=!(!busy && !reveal.playing && (s.phase==='revealed' || s.phase==='recovery' || ended)); $('war-next').textContent=ended?'New mission →':'Next turn →'; $('war-retry').hidden=!failed;
+    $('war-commit').hidden=!humanTurn(); $('war-commit').disabled=draft.filter(Boolean).length!==s.count; $('war-clear').hidden=!humanTurn(); $('war-next').hidden=!(!busy && !reveal.playing && ((s.phase==='revealed' && s.settled) || s.phase==='recovery' || ended)); $('war-next').textContent=ended?'New mission →':'Next turn →'; $('war-retry').hidden=!failed;
     const log=$('war-log'); log.replaceChildren(...s.log.slice(-12).map(x=>make('li','',x)));
   }
 
@@ -112,6 +115,8 @@ export function mountBattlefield(){
       reveal={...reveal,resolved:i+1,active:i}; render(); await wait(760);
     }
     if(!current())return;
+    // Transfer cards and update actual hand/deck/tent counts before Next Turn.
+    state=settleCombat(state);
     reveal={...reveal,active:-1,playing:false}; render();
   }
 

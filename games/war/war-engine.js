@@ -9,6 +9,7 @@ const clone=s=>structuredClone(s);
 function draw(p,n){const added=p.deck.splice(0,n);p.hand.push(...added);return added.length;}
 const total=p=>p.deck.length+p.hand.length+p.recovering.length;
 function prepare(s,random){
+  s.settled=false; s.orders=[null,null]; s.results=[]; s.count=0;
   for(const p of s.players){const due=p.recovering.filter(c=>c.availableOn<=s.round);p.recovering=p.recovering.filter(c=>c.availableOn>s.round);if(due.length){p.deck=shuffle([...p.deck,...due.map(c=>c.id)],random);s.log.push(`${p.name}: ${due.length} recovered to deck.`);}}
   const alive=s.players.map(total);if(alive.some(n=>n===0)){s.phase='ended';s.winner=alive[0]===alive[1]?'draw':alive[0]===0?1:0;return;}
   if(s.round>RULES.roundLimit){s.phase='ended';s.winner='draw';s.log.push('Prototype turn limit reached.');return;}
@@ -24,12 +25,33 @@ export function newMatch({random=Math.random,decks=[DECK.map(c=>c.id),DECK.map(c
 export function actor(s){return s.phase==='defend'?s.defender:s.phase==='attack'?1-s.defender:null;}
 export function validateOrder(s,who,order){if(actor(s)!==who)throw Error('Not this player’s turn.');if(!Array.isArray(order)||order.length!==s.count)throw Error(`Deploy exactly ${s.count} cards.`);const ids=order.map(o=>o.id);if(new Set(ids).size!==ids.length||ids.some(id=>!s.players[who].hand.includes(id)))throw Error('Cards must be unique and in your hand.');if(s.phase==='defend'&&order.some(o=>!declarations(o.id).includes(o.declared)))throw Error('Invalid declared rank.');}
 export function submitOrder(state,who,order){validateOrder(state,who,order);const s=clone(state);s.orders[who]=order.map(o=>({id:o.id,...(s.phase==='defend'?{declared:o.declared}:{})}));if(s.phase==='defend'){s.phase='attack';return s;}
-  s.phase='revealed';s.results=s.orders[0].map((o,i)=>({you:o.id,enemy:s.orders[1][i].id,outcome:compare(o.id,s.orders[1][i].id)}));return s;}
-export function nextTurn(state,random=Math.random){if(!['revealed','recovery'].includes(state.phase))throw Error('Finish the engagement first.');const s=clone(state);if(s.phase==='revealed'){
-  for(let who=0;who<2;who++){const p=s.players[who],used=new Set(s.orders[who].map(o=>o.id)),wins=[];p.hand=p.hand.filter(id=>!used.has(id));s.results.forEach((r,i)=>{const id=s.orders[who][i].id;const result=who===0?r.outcome:-r.outcome;if(result>0)wins.push(id);else if(result===0)p.recovering.push({id,availableOn:s.round+2});else p.eliminated.push(id);});p.deck=shuffle([...p.deck,...wins],random);draw(p,wins.length);}
-  const w=s.results.filter(r=>r.outcome>0).length,l=s.results.filter(r=>r.outcome<0).length,t=s.count-w-l;s.log.push(`Turn ${s.round}: ${w} wins, ${l} losses, ${t} ties.`);
+  s.phase='revealed';s.settled=false;s.results=s.orders[0].map((o,i)=>({you:o.id,enemy:s.orders[1][i].id,outcome:compare(o.id,s.orders[1][i].id)}));return s;}
+// Apply each engagement exactly once, preserving orders/results for the battle report.
+export function settleCombat(state,random=Math.random){
+  if(state.phase!=='revealed')throw Error('No revealed engagement to settle.');
+  if(state.settled)return state;
+  const s=clone(state);
+  for(let who=0;who<2;who++){
+    const p=s.players[who],used=new Set(s.orders[who].map(o=>o.id)),wins=[];
+    p.hand=p.hand.filter(id=>!used.has(id));
+    s.results.forEach((r,i)=>{
+      const id=s.orders[who][i].id,result=who===0?r.outcome:-r.outcome;
+      if(result>0)wins.push(id);
+      else if(result===0)p.recovering.push({id,availableOn:s.round+2});
+      else p.eliminated.push(id);
+    });
+    // Winning cards return to the deck. No replacement draws here.
+    if(wins.length)p.deck=shuffle([...p.deck,...wins],random);
   }
+  const w=s.results.filter(r=>r.outcome>0).length,l=s.results.filter(r=>r.outcome<0).length,t=s.count-w-l;
+  s.log.push(`Turn ${s.round}: ${w} wins, ${l} losses, ${t} ties.`);
+  s.settled=true;
+  return s;
+}
+export function nextTurn(state,random=Math.random){
+  if(!['revealed','recovery'].includes(state.phase))throw Error('Finish the engagement first.');
+  const s=clone(state.phase==='revealed'?settleCombat(state,random):state);
   s.round++;s.defender=1-s.defender;prepare(s,random);return s;
 }
 // Only information the AI is entitled to know. Never include the opponent's hidden IDs or deck order.
-export function observation(s,who){return {round:s.round,phase:s.phase,ownHand:s.players[who].hand.map(id=>({id,rank:rank(id)})),deployCount:s.count,enemyHandCount:s.players[1-who].hand.length,enemyDeclaredRanks:s.phase==='attack'?s.orders[s.defender].map(o=>o.declared):[],rules:`A=1 beats K=13; otherwise higher wins; ties miss next turn; defender may declare true rank or +/-1 ${RULES.wrapDeclarations?'with wrapping':'without wrapping'}. Maximize survivors.`,recentReports:s.log.slice(-4)};}
+export function observation(s,who){return {round:s.round,phase:s.phase,ownHand:s.players[who].hand.map(id=>({id,rank:rank(id)})),deployCount:s.count,enemyHandCount:s.players[1-who].hand.length,enemyDeclaredRanks:s.phase==='attack'?s.orders[s.defender].map(o=>o.declared):[],rules:`A=1 beats K=13; otherwise higher wins; winning cards return to deck without replacement draws; losing cards are permanently eliminated; tied cards recover for the entire next turn, then return to deck; both players draw up to five only if either hand is empty; defender may declare true rank or +/-1 ${RULES.wrapDeclarations?'with wrapping':'without wrapping'}. Maximize survivors.`,recentReports:s.log.slice(-4)};}

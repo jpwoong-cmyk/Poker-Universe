@@ -57,7 +57,7 @@
           <article class="brief-step slash-mark">
             <span class="step-no">03</span>
             <h3>Reveal & eliminate</h3>
-            <p>Lower ranks are eliminated. Ace defeats King. Equal ranks miss the next turn. Both draw up to five when either hand empties.</p>
+            <p>Winning cards return to their own decks and are shuffled, without replacement draws. Losing cards are permanently eliminated. Ties recover for one full turn, then return to the deck. Ace defeats King. Both draw up to five when either hand empties.</p>
           </article>
         </div>
 
@@ -122,7 +122,7 @@
         <div class="war-hand-head"><h3>Your hand</h3><span id="war-selection"></span></div>
         <div id="war-hand" class="war-hand" aria-label="Available cards"></div>
         <div class="war-controls"><button type="button" class="field-link" id="war-commit">Commit deployment →</button><button type="button" class="field-link secondary-link" id="war-clear">Clear deployment</button><button type="button" class="field-link" id="war-next" hidden>Next turn →</button><button type="button" class="field-link" id="war-retry" hidden>Retry AI decision</button></div>
-        <details class="war-log"><summary>Field report / combat rules</summary><p>A = 1, J = 11, Q = 12, K = 13. Ace beats King. Equal ranks miss one full turn. Surviving deployed cards are shuffled back and replaced; undeployed reserves stay in hand. Both draw up to five if either hand is empty.</p><ol id="war-log"></ol></details>
+        <details class="war-log"><summary>Field report / combat rules</summary><p>A = 1, J = 11, Q = 12, K = 13. Ace beats King. Winning cards return to their own decks and are shuffled without replacement draws. Losing cards are permanently eliminated. Equal ranks enter recovery, miss the entire next turn, then return to their own decks and shuffle. Undeployed reserves stay in hand. Both players draw up to five at the next turn if either hand is empty, or fewer if their deck runs short.</p><ol id="war-log"></ol></details>
       </div>
       <button class="field-link secondary-link return-brief" type="button" data-return-brief>← Return to briefing</button>
     </section>
