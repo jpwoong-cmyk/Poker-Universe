@@ -21,8 +21,27 @@ h1,h2,h3,p{margin:0}
 .return-link:hover,.front-footer a:hover{color:#fff}
 .front-shell{max-width:1320px;margin:auto;padding:0 5% 48px}
 .front-hero{position:relative;isolation:isolate;min-height:460px;display:flex;align-items:center;overflow:hidden;background:#38352a;border-top:1px solid #77705a;border-bottom:1px solid #4f4a37;clip-path:polygon(0 0,96% 0,96.7% 2%,99% 1%,100% 5%,100% 100%,4% 100%,3.3% 98%,0 99%)}
-.hero-scene{position:absolute;inset:0;z-index:-2;overflow:hidden}.hero-scene svg{width:100%;height:100%;display:block}
-.front-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#151812f5 0%,#1b1d16e4 38%,#1b1d1760 76%),linear-gradient(0deg,#141712cc,transparent 45%);pointer-events:none}
+/* Photographic battlefield banner */
+.hero-scene {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    background-image: url("../../assets/pictures/war-banner.png");
+    background-size: cover;
+    background-position: center right;
+    background-repeat: no-repeat;
+}
+/* Hide the previous SVG if it is still present in the HTML. */
+.hero-scene svg { display: none; }
+.front-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, rgba(15,17,12,.55) 0%, rgba(15,17,12,.20) 45%, transparent 80%);
+    pointer-events: none;
+}
 .hero-copy{padding:38px clamp(20px,5vw,62px);position:relative;z-index:1;max-width:680px}
 .kicker,.section-heading>span,.hero-stamp,.field-label,.no-mans-land,.board-note,.brief-tags span{font:11px/1.4 monospace;letter-spacing:.14em;text-transform:uppercase}
 .kicker{color:#c1b496}
@@ -87,5 +106,5 @@ button.field-link{appearance:none;cursor:pointer}
 .front-footer{border-top:1px solid #454839;margin-top:40px}
 
 @media(max-width:900px){.brief-steps{grid-template-columns:1fr}.brief-step{min-height:0}.brief-step p{max-width:none}.brief-footer{flex-direction:column;align-items:flex-start}.brief-footer .field-link{align-self:stretch;justify-content:space-between}}
-@media(max-width:700px){.front-header,.front-footer{font-size:10px;letter-spacing:.04em}.front-hero{min-height:380px;align-items:flex-end}.hero-copy{padding:30px 20px}.front-hero::before{background:linear-gradient(90deg,#171a15d9,#171a1544),linear-gradient(0deg,#171a15da,transparent 70%)}.hero-stamp{display:none}.impact-hero{right:6%;top:7%;width:29px;height:28px}.hero-copy h1{font-size:clamp(98px,25vw,160px)}.battlefield-word{font-size:clamp(34px,12vw,54px)}.battle-brief,.live-battle{margin-top:28px}.field-board,.brief-box{padding:18px 12px}.field-label small{font-size:10px}.field-label{font-size:10px}.field-card{border-radius:3px}.hidden-card{outline-offset:-3px}.declaration{font-size:12px;min-width:24px;padding:1px 5px}.section-heading{align-items:flex-start;flex-direction:column}.section-heading h2{font-size:19px}.section-heading>span{font-size:9px;letter-spacing:.05em;text-align:left}.no-mans-land{font-size:9px;gap:7px;margin:18px 0}.impact-field,.blade-mark{opacity:.65}.blade-mark{width:31px}.front-footer{flex-wrap:wrap}.hero-actions{flex-direction:column;align-items:flex-start}.field-link{width:100%;justify-content:space-between}.brief-lead{font-size:19px}}
+@media(max-width:700px){.front-header,.front-footer{font-size:10px;letter-spacing:.04em}.front-hero{min-height:380px;align-items:flex-end}.hero-copy{padding:30px 20px}.hero-scene{background-position:70% center}.front-hero::before{background:linear-gradient(0deg,rgba(15,17,12,.85),rgba(15,17,12,.15))}.hero-stamp{display:none}.impact-hero{right:6%;top:7%;width:29px;height:28px}.hero-copy h1{font-size:clamp(98px,25vw,160px)}.battlefield-word{font-size:clamp(34px,12vw,54px)}.battle-brief,.live-battle{margin-top:28px}.field-board,.brief-box{padding:18px 12px}.field-label small{font-size:10px}.field-label{font-size:10px}.field-card{border-radius:3px}.hidden-card{outline-offset:-3px}.declaration{font-size:12px;min-width:24px;padding:1px 5px}.section-heading{align-items:flex-start;flex-direction:column}.section-heading h2{font-size:19px}.section-heading>span{font-size:9px;letter-spacing:.05em;text-align:left}.no-mans-land{font-size:9px;gap:7px;margin:18px 0}.impact-field,.blade-mark{opacity:.65}.blade-mark{width:31px}.front-footer{flex-wrap:wrap}.hero-actions{flex-direction:column;align-items:flex-start}.field-link{width:100%;justify-content:space-between}.brief-lead{font-size:19px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
