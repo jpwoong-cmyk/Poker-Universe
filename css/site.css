@@ -1,666 +1,155 @@
-
-/* ==================================================
-   POKER UNIVERSE
-   Not What You Think It Is.
-   Version 0.3 - Living Emblem
-   ================================================== */
-
-
-/* ==================================================
-   01. ROOT & GLOBAL STYLES
-   ================================================== */
-
-:root {
-    color-scheme: dark;
-    --bg: #111210;
-    --ink: #eee8d9;
-    --muted: #aaa79c;
-    --gold: #c4a66c;
-    --line: #39382f;
+/* Poker Universe v0.4 */
+:root{color-scheme:dark;--bg:#111210;--ink:#eee8d9;--muted:#aaa79c;--gold:#c4a66c;--line:#39382f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit}
+button{cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 6%;border-bottom:1px solid var(--line)}
+.brand{font-weight:bold;letter-spacing:.15em}
+.brand span,footer,.eyebrow,.section-head,small{font:11px/1.5 monospace;letter-spacing:.15em;color:var(--gold)}
+nav{display:flex;gap:24px;flex-wrap:wrap}
+nav button,nav a{background:none;border:0;color:var(--muted);padding:0;font-size:13px}
+nav button:hover,nav a:hover{color:var(--ink)}
+main{max-width:1400px;margin:auto;padding:0 6%}
+.hero{min-height:540px;display:grid;grid-template-columns:1.4fr 1fr;align-items:center;gap:40px;padding:65px 0;border-bottom:1px solid var(--line)}
+h1,h2,p{margin:0}
+h1{font-family:Georgia,serif;font-size:clamp(58px,9vw,140px);line-height:.84;letter-spacing:-.075em;margin:30px 0 22px;font-weight:normal}
+h1 .title-dot{color:#a43d40}
+.tagline{font:italic clamp(22px,3vw,38px) Georgia,serif;color:var(--gold)}
+.intro{color:var(--muted);margin:24px 0}
+.cta{display:inline-flex;gap:35px;border:1px solid var(--gold);padding:12px 20px;font-size:13px}
+.cta:hover{background:var(--gold);color:var(--bg)}
+.emblem{position:relative;height:330px;display:grid;place-items:center}
+.playing-card{position:absolute;width:190px;height:270px;border:1px solid #9c875c;border-radius:8px;box-shadow:0 16px 40px #0008}
+.back{background:#762d32;color:#c8a77b;transform:translateX(45px) rotate(17deg);display:grid;place-items:center;font-size:120px;outline:1px solid #c8a77b;outline-offset:-12px}
+.front{background:#e7dfcc;color:#181916;transform:translateX(-35px) rotate(-12deg);display:flex;flex-direction:column;justify-content:space-between;padding:15px;font:24px Georgia,serif}
+.front b{font-size:110px;text-align:center}
+.front span:last-child{transform:rotate(180deg)}
+.universes{padding:40px 0 65px}
+.section-head{display:flex;justify-content:space-between;margin-bottom:20px}
+.world{display:grid;grid-template-columns:45px 90px 1fr auto;align-items:center;gap:20px;padding:28px 12px;border-top:1px solid var(--line);transition:background .2s}
+.world:last-child{border-bottom:1px solid var(--line)}
+.world:hover{background:#ffffff08}
+.number{font:13px monospace;color:var(--muted)}
+.symbol{font:65px Georgia,serif;color:var(--accent)}
+.capitalism{--accent:#8ca78d}
+.war{--accent:#c4a66c}
+.red{--accent:#c15a5e}
+.world small{color:var(--accent)}
+.world h2{font:clamp(28px,4vw,54px)/1.1 Georgia,serif;letter-spacing:-.04em}
+.world p{color:var(--muted);font-size:14px;margin-top:7px}
+.enter{font-size:13px;color:var(--gold)}
+footer{border-top:1px solid var(--line);border-bottom:0;flex-wrap:wrap}
+dialog{background:#1b1c19;color:var(--ink);border:1px solid var(--gold);padding:35px;width:min(90vw,480px)}
+dialog::backdrop{background:#000b}
+.close{float:right;background:none;border:0;color:var(--ink);font-size:26px}
+dialog h2{font:36px Georgia,serif;margin:12px 0}
+dialog p{margin:12px 0}
+input{background:#111;color:var(--ink);border:1px solid var(--line);padding:10px;width:100%}
+.detail{max-width:800px;padding:80px 0;min-height:70vh}
+.detail h1{font-size:clamp(48px,9vw,100px)}
+.detail p{margin:20px 0}
+.detail li{margin:10px 0}
+@media(max-width:700px){header{align-items:flex-start;flex-direction:column}
+nav{gap:15px}
+.hero{grid-template-columns:1fr;gap:0;padding:45px 0}
+.emblem{height:250px;transform:scale(.75)}
+.world{grid-template-columns:24px 42px 1fr;gap:10px}
+.symbol{font-size:40px}
+.enter{grid-column:3}
+.section-head{gap:10px}
+footer{font-size:10px}
 }
-
-* {
-    box-sizing: border-box;
-}
-
-html {
-    scroll-behavior: smooth;
-}
-
-body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font: 16px/1.6 Arial, sans-serif;
-}
-
-a {
-    color: inherit;
-    text-decoration: none;
-}
-
-button,
-input {
-    font: inherit;
-}
-
-button {
-    cursor: pointer;
-}
-
-a:focus-visible,
-button:focus-visible,
-input:focus-visible {
-    outline: 2px solid var(--gold);
-    outline-offset: 5px;
-}
-
-h1,
-h2,
-p {
-    margin: 0;
-}
-
-
-/* ==================================================
-   02. HEADER & NAVIGATION
-   ================================================== */
-
-header,
-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 22px 6%;
-    border-bottom: 1px solid var(--line);
-}
-
-.brand {
-    font-weight: bold;
-    letter-spacing: .15em;
-}
-
-.brand span,
-footer,
-.eyebrow,
-.section-head,
-small {
-    font: 11px/1.5 monospace;
-    letter-spacing: .15em;
-    color: var(--gold);
-}
-
-nav {
-    display: flex;
-    gap: 24px;
-    flex-wrap: wrap;
-}
-
-nav button,
-nav a {
-    background: none;
-    border: 0;
-    color: var(--muted);
-    padding: 0;
-    font-size: 13px;
-}
-
-nav button:hover,
-nav a:hover {
-    color: var(--ink);
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}
+*{transition:none!important}
 }
 
 
-/* ==================================================
-   03. MAIN LAYOUT
-   ================================================== */
+/* Gateway motion: preserve the original layout and card offsets. */
+.animated-title{position:relative;isolation:isolate;white-space:nowrap}
 
-main {
-    max-width: 1400px;
-    margin: auto;
-    padding: 0 6%;
+.animated-title .title-line{color:inherit}
+
+.animated-title .title-dot{color:#a43d40}
+
+.rolling-ball{display:none;position:absolute;left:0;top:0;border-radius:50%;background:#a43d40;pointer-events:none;z-index:2}
+
+.animated-title.is-rolling .title-dot{visibility:hidden}
+
+.animated-title.is-rolling .rolling-ball{display:block}
+
+.world .symbol{display:grid;place-items:center;perspective:500px;line-height:1;width:100%;height:1.15em}
+
+.symbol-rotor{position:relative;width:1em;height:1em;transform-style:preserve-3d;animation:symbol-twirl 8s ease-in-out infinite}
+
+.symbol-face{position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+
+.symbol-secondary{transform:rotateY(180deg)}
+
+.symbol-face svg{width:.88em;height:.88em}
+
+.war .symbol-rotor{animation-delay:.35s}
+
+.red .symbol-rotor{animation-delay:.7s}
+
+.red .symbol-primary{color:#c15a5e}
+
+.red .symbol-secondary{color:#090909;-webkit-text-stroke:1px #aaa79c}
+
+@keyframes symbol-twirl{0%,35%{transform:rotateY(0deg)}
+ 45%,85%{transform:rotateY(180deg)}
+ 95%,100%{transform:rotateY(360deg)}
 }
 
 
-/* ==================================================
-   04. HERO SECTION
-   ================================================== */
-
-.hero {
-    min-height: 540px;
-    display: grid;
-    grid-template-columns: 1.4fr 1fr;
-    align-items: center;
-    gap: 40px;
-    padding: 65px 0;
-    border-bottom: 1px solid var(--line);
-    perspective: 900px;
-}
-
-h1 {
-    font-family: Georgia, serif;
-    font-size: clamp(58px, 9vw, 140px);
-    line-height: .84;
-    letter-spacing: -.075em;
-    margin: 30px 0 22px;
-    font-weight: normal;
-}
-
-h1 span {
-    color: #a43d40;
-}
-
-.tagline {
-    font: italic clamp(22px, 3vw, 38px) Georgia, serif;
-    color: var(--gold);
-}
-
-.intro {
-    color: var(--muted);
-    margin: 24px 0;
-}
-
-.cta {
-    display: inline-flex;
-    gap: 35px;
-    border: 1px solid var(--gold);
-    padding: 12px 20px;
-    font-size: 13px;
-}
-
-.cta:hover {
-    background: var(--gold);
-    color: var(--bg);
-}
-
-
-/* ==================================================
-   05. ANIMATED TITLE & RED BALL
-   ================================================== */
-
-.animated-title {
-    position: relative;
-    isolation: isolate;
-    white-space: nowrap;
-}
-
-.animated-title .title-line {
-    color: inherit;
-}
-
-.animated-title .title-dot {
-    color: #a43d40;
-}
-
-.rolling-ball {
-    display: none;
-    position: absolute;
-    left: 0;
-    top: 0;
-    border-radius: 50%;
-    background: #a43d40;
-    pointer-events: none;
-    z-index: 2;
-}
-
-.animated-title.is-rolling .title-dot {
-    visibility: hidden;
-}
-
-.animated-title.is-rolling .rolling-ball {
-    display: block;
-}
-
-
-/* ==================================================
-   06. POKER CARD EMBLEM
-   ================================================== */
-
-.emblem {
-    position: relative;
-    height: 330px;
-    display: grid;
-    place-items: center;
-
-    transform-style: preserve-3d;
-    transform-origin: center center;
-
-    --emblem-scale: 1;
-
-    animation: living-emblem 6s ease-in-out infinite;
-    will-change: transform;
-}
-
-.playing-card {
-    position: absolute;
-    width: 190px;
-    height: 270px;
-    border: 1px solid #9c875c;
-    border-radius: 8px;
-    box-shadow: 0 16px 40px #0008;
-    backface-visibility: hidden;
-}
-
-
-/* Rear crimson card */
-
-.back {
-    background: #762d32;
-    color: #c8a77b;
-
-    transform:
-        translateX(45px)
-        rotate(17deg);
-
-    display: grid;
-    place-items: center;
-    font-size: 120px;
-
-    outline: 1px solid #c8a77b;
-    outline-offset: -12px;
-}
-
-
-/* Front ivory card */
-
-.front {
-    background: #e7dfcc;
-    color: #181916;
-
-    transform:
-        translateX(-35px)
-        rotate(-12deg)
-        translateZ(3px);
-
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-
-    padding: 15px;
-    font: 24px Georgia, serif;
-}
-
-.front b {
-    font-size: 110px;
-    text-align: center;
-}
-
-.front span:last-child {
-    transform: rotate(180deg);
-}
-
-
-/* ==================================================
-   07. LIVING EMBLEM ANIMATION
-   ================================================== */
-
-/*
-   Both cards move together as one composition.
-   No independent spinning or full 360-degree flips.
-*/
-
+/* Living emblem: both cards rock as one composition. */
+.hero { perspective: 900px; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); }
+.hero-copy { min-width: 0; container-type: inline-size; }
+.animated-title { font-size: min(9vw, 20cqi, 140px); }
+.emblem { transform-style: preserve-3d; transform-origin: center; animation: living-emblem 6s ease-in-out infinite; }
+.emblem .playing-card { backface-visibility: hidden; }
+.emblem .front { transform: translateX(-35px) rotate(-12deg) translateZ(3px); }
 @keyframes living-emblem {
-
-    0%,
-    100% {
-        transform:
-            scale(var(--emblem-scale))
-            rotateY(-20deg)
-            rotateX(4deg);
-    }
-
-    50% {
-        transform:
-            scale(var(--emblem-scale))
-            rotateY(20deg)
-            rotateX(-5deg);
-    }
-
+  0%,100% { transform: rotateY(-20deg) rotateX(4deg); }
+  50% { transform: rotateY(20deg) rotateX(-5deg); }
 }
 
-
-/* ==================================================
-   08. UNIVERSE SELECTION
-   ================================================== */
-
-.universes {
-    padding: 40px 0 65px;
+/* Spherical ball, retained after landing. */
+.rolling-ball {
+  background: radial-gradient(circle at 28% 24%, #ffb4ac 0%, #ed7770 20%, #b83b40 55%, #641b24 100%);
+  box-shadow: inset -1px -1px 2px #0004, 0 2px 3px #0004;
+  transform-origin: center;
+  letter-spacing: normal;
 }
+.animated-title.ball-ready .title-dot { visibility: hidden; }
+.animated-title.ball-ready .rolling-ball { display: block; }
 
-.section-head {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 20px;
+/* Mobile: title and emblem share one row. */
+@media (max-width:700px) {
+  .hero {
+    --title-size: clamp(24px, 7.8vw, 54px);
+    min-height: 0;
+    grid-template-columns: minmax(0,1fr) 30%;
+    column-gap: 12px;
+    row-gap: 18px;
+  }
+  .hero-copy { display: contents; container-type: normal; }
+  .hero-copy > * { grid-column: 1 / -1; }
+  .hero .eyebrow { grid-row: 1; }
+  .hero .animated-title { grid-column: 1; grid-row: 2; font-size: var(--title-size); margin: 0; }
+  .hero .emblem { grid-column: 2; grid-row: 2; height: calc(var(--title-size) * 1.68); transform: none; }
+  .hero .tagline { grid-row: 3; }
+  .hero .intro { grid-row: 4; margin: 0; }
+  .hero .cta { grid-row: 5; justify-self: start; }
+  .emblem .playing-card { width: calc(var(--title-size) * .88); height: calc(var(--title-size) * 1.25); border-radius: 3px; box-shadow: 0 4px 10px #0006; }
+  .emblem .front { padding: 3px; font-size: calc(var(--title-size) * .19); transform: translateX(calc(var(--title-size) * -.22)) rotate(-12deg) translateZ(2px); }
+  .emblem .front b, .emblem .back { font-size: calc(var(--title-size) * .60); }
+  .emblem .back { transform: translateX(calc(var(--title-size) * .26)) rotate(17deg); outline-offset: -4px; }
 }
-
-.world {
-    display: grid;
-    grid-template-columns: 45px 90px 1fr auto;
-    align-items: center;
-    gap: 20px;
-    padding: 28px 12px;
-    border-top: 1px solid var(--line);
-    transition: background .2s;
-}
-
-.world:last-child {
-    border-bottom: 1px solid var(--line);
-}
-
-.world:hover {
-    background: #ffffff08;
-}
-
-.number {
-    font: 13px monospace;
-    color: var(--muted);
-}
-
-.symbol {
-    font: 65px Georgia, serif;
-    color: var(--accent);
-}
-
-.world small {
-    color: var(--accent);
-}
-
-.world h2 {
-    font: clamp(28px, 4vw, 54px)/1.1 Georgia, serif;
-    letter-spacing: -.04em;
-}
-
-.world p {
-    color: var(--muted);
-    font-size: 14px;
-    margin-top: 7px;
-}
-
-.enter {
-    font-size: 13px;
-    color: var(--gold);
-}
-
-
-/* ==================================================
-   09. INDIVIDUAL UNIVERSE COLOURS
-   ================================================== */
-
-.capitalism {
-    --accent: #8ca78d;
-}
-
-.war {
-    --accent: #c4a66c;
-}
-
-.red {
-    --accent: #c15a5e;
-}
-
-
-/* ==================================================
-   10. UNIVERSE SYMBOL ANIMATIONS
-   ================================================== */
-
-.world .symbol {
-    display: grid;
-    place-items: center;
-    perspective: 500px;
-    line-height: 1;
-    width: 100%;
-    height: 1.15em;
-}
-
-.symbol-rotor {
-    position: relative;
-    width: 1em;
-    height: 1em;
-    transform-style: preserve-3d;
-    animation: symbol-twirl 8s ease-in-out infinite;
-}
-
-.symbol-face {
-    position: absolute;
-    inset: 0;
-
-    display: grid;
-    place-items: center;
-
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-}
-
-.symbol-secondary {
-    transform: rotateY(180deg);
-}
-
-.symbol-face svg {
-    width: .88em;
-    height: .88em;
-}
-
-
-/* CAPITALISM - Club / Building */
-
-.capitalism .symbol-primary,
-.capitalism .symbol-secondary {
-    color: #8ca78d;
-}
-
-
-/* WAR - Spade / Crossed Sword and Gun */
-
-.war .symbol-rotor {
-    animation-delay: .35s;
-}
-
-.war .symbol-primary,
-.war .symbol-secondary {
-    color: #c4a66c;
-}
-
-
-/* BLACK OR RED - Red Heart / Black Heart */
-
-.red .symbol-rotor {
-    animation-delay: .7s;
-}
-
-.red .symbol-primary {
-    color: #c15a5e;
-}
-
-.red .symbol-secondary {
-    color: #090909;
-    -webkit-text-stroke: 1px #aaa79c;
-}
-
-
-/* Horizontal symbol rotation */
-
-@keyframes symbol-twirl {
-
-    0%,
-    35% {
-        transform: rotateY(0deg);
-    }
-
-    45%,
-    85% {
-        transform: rotateY(180deg);
-    }
-
-    95%,
-    100% {
-        transform: rotateY(360deg);
-    }
-
-}
-
-
-/* ==================================================
-   11. FOOTER
-   ================================================== */
-
-footer {
-    border-top: 1px solid var(--line);
-    border-bottom: 0;
-    flex-wrap: wrap;
-}
-
-
-/* ==================================================
-   12. DIALOGS & PLAYER SYSTEMS
-   ================================================== */
-
-dialog {
-    background: #1b1c19;
-    color: var(--ink);
-    border: 1px solid var(--gold);
-    padding: 35px;
-    width: min(90vw, 480px);
-}
-
-dialog::backdrop {
-    background: #000b;
-}
-
-.close {
-    float: right;
-    background: none;
-    border: 0;
-    color: var(--ink);
-    font-size: 26px;
-}
-
-dialog h2 {
-    font: 36px Georgia, serif;
-    margin: 12px 0;
-}
-
-dialog p {
-    margin: 12px 0;
-}
-
-input {
-    background: #111;
-    color: var(--ink);
-    border: 1px solid var(--line);
-    padding: 10px;
-    width: 100%;
-}
-
-
-/* ==================================================
-   13. INDIVIDUAL GAME PAGES
-   ================================================== */
-
-.detail {
-    max-width: 800px;
-    padding: 80px 0;
-    min-height: 70vh;
-}
-
-.detail h1 {
-    font-size: clamp(48px, 9vw, 100px);
-}
-
-.detail p {
-    margin: 20px 0;
-}
-
-.detail li {
-    margin: 10px 0;
-}
-
-
-/* ==================================================
-   14. MOBILE RESPONSIVE LAYOUT
-   ================================================== */
-
-@media (max-width: 700px) {
-
-    header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    nav {
-        gap: 15px;
-    }
-
-    .hero {
-        grid-template-columns: 1fr;
-        gap: 0;
-        padding: 45px 0;
-    }
-
-    .animated-title {
-        font-size: clamp(36px, 12vw, 80px);
-    }
-
-    .emblem {
-        height: 250px;
-        --emblem-scale: .75;
-    }
-
-    .world {
-        grid-template-columns: 24px 42px 1fr;
-        gap: 10px;
-    }
-
-    .symbol {
-        font-size: 40px;
-    }
-
-    .enter {
-        grid-column: 3;
-    }
-
-    .section-head {
-        gap: 10px;
-    }
-
-    footer {
-        font-size: 10px;
-    }
-
-}
-
-
-/* ==================================================
-   15. ACCESSIBILITY & REDUCED MOTION
-   ================================================== */
-
 @media (prefers-reduced-motion: reduce) {
-
-    html {
-        scroll-behavior: auto;
-    }
-
-    * {
-        transition: none !important;
-    }
-
-    .emblem {
-        animation: none !important;
-        transform: scale(var(--emblem-scale));
-        will-change: auto;
-    }
-
-    .symbol-rotor {
-        animation: none !important;
-    }
-
-    .animated-title.is-rolling .title-dot {
-        visibility: visible;
-    }
-
-    .rolling-ball {
-        display: none !important;
-    }
-
+  .emblem, .symbol-rotor { animation: none !important; }
+  .emblem { transform: none; }
 }
-
