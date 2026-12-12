@@ -44,8 +44,8 @@ export function mountBattlefield(){
     $('player-deck-count').textContent=String(mine.deck.length);$('player-recover-count').textContent=String(mine.recovering.length);
     $('battle-mode-status').textContent=ended?(s.winner==='draw'?'Mission ended in a draw.':s.winner===0?'Victory. Enemy force exhausted.':'Defeat. Your force is exhausted.')
       :failed?`AI decision failed: ${aiError}. Retry when ready.`
-      :busy?'Enemy commander is planning…'
       :reveal.playing?'Revealing enemy line…'
+      :busy?'Enemy commander is planning…'
       :s.phase==='revealed'?'Combat resolved. Review the result, then advance.'
       :s.phase==='recovery'?'No engagement. Advance to the next turn.'
       :humanTurn()?(s.phase==='defend'?'Press, drag and drop your cards. Defenders also choose declared ranks.':'Press, drag and drop your counter deployment.'):'Awaiting enemy orders.';
@@ -97,28 +97,42 @@ export function mountBattlefield(){
       const used=s.orders[0]?.some(o=>o.id===id)||draft.some(o=>o?.id===id); const b=make('button','war-hand-card'); b.type='button'; b.disabled=!humanTurn()||Boolean(used); b.setAttribute('aria-label',CARD_BY_ID.get(id).name); b.classList.toggle('used',Boolean(used)); if(drag?.id===id)b.classList.add('drag-origin'); showCard(b,id); if(!used&&humanTurn()) bindDraggable(b,id,null); hand.append(b);
     }
     $('war-selection').textContent=selectStateText();
-    $('war-commit').hidden=!humanTurn(); $('war-commit').disabled=draft.filter(Boolean).length!==s.count; $('war-clear').hidden=!humanTurn(); $('war-next').hidden=!(!reveal.playing && (s.phase==='revealed' || s.phase==='recovery' || ended)); $('war-next').textContent=ended?'New mission →':'Next turn →'; $('war-retry').hidden=!failed;
+    $('war-commit').hidden=!humanTurn(); $('war-commit').disabled=draft.filter(Boolean).length!==s.count; $('war-clear').hidden=!humanTurn(); $('war-next').hidden=!(!busy && !reveal.playing && (s.phase==='revealed' || s.phase==='recovery' || ended)); $('war-next').textContent=ended?'New mission →':'Next turn →'; $('war-retry').hidden=!failed;
     const log=$('war-log'); log.replaceChildren(...s.log.slice(-12).map(x=>make('li','',x)));
   }
 
   async function playRevealSequence(){
+    const generation=session, engagement=state;
+    const current=()=>generation===session && state===engagement;
     reveal={revealed:0,resolved:0,active:-1,playing:true}; render();
-    for(let i=0;i<state.count;i++){
+    for(let i=0;i<engagement.count;i++){
+      if(!current())return;
       reveal={...reveal,revealed:i+1,active:i}; render(); await wait(420);
+      if(!current())return;
       reveal={...reveal,resolved:i+1,active:i}; render(); await wait(760);
     }
+    if(!current())return;
     reveal={...reveal,active:-1,playing:false}; render();
+  }
+
+  // Both players use the same post-deployment flow when the final order arrives.
+  async function afterDeployment(){
+    resetDraft();
+    if(state.phase==='revealed') await playRevealSequence();
+    else render();
   }
 
   async function advanceAI(){
     if(!state||actor(state)!==1||busy)return; const generation=session; busy=true; failed=false; const requestController=new AbortController(); controller=requestController; const timer=setTimeout(()=>requestController.abort(),45000); render();
-    try{const order=await chooseWarOrder(state,client,requestController.signal); if(generation!==session)return; state=submitOrder(state,1,order); resetDraft(); render(); if(state.phase==='revealed') await playRevealSequence();}
-    catch(e){if(generation!==session)return; failed=true; aiError=e.message; console.warn('WAR AI decision:',e.message);} 
+    try{const order=await chooseWarOrder(state,client,requestController.signal); if(generation!==session)return; state=submitOrder(state,1,order); await afterDeployment();}
+    catch(e){if(generation!==session)return; failed=true; aiError=e.message; console.warn('WAR AI decision:',e.message);}
     finally{clearTimeout(timer); if(generation===session){busy=false; controller=null; render();}}
   }
 
   $('war-commit').addEventListener('click',async ()=>{
-    if(!humanTurn())return; try{state=submitOrder(state,0,draft.slice(0,state.count)); resetDraft(); render(); await advanceAI();}catch(e){$('battle-mode-status').textContent=e.message;}
+    if(!humanTurn())return;
+    const generation=session;
+    try{state=submitOrder(state,0,draft.slice(0,state.count)); await afterDeployment(); if(generation===session) await advanceAI();}catch(e){if(generation===session)$('battle-mode-status').textContent=e.message;}
   });
   $('war-clear').addEventListener('click',()=>{if(humanTurn()){resetDraft();render();}});
   $('war-next').addEventListener('click',()=>{if(!state||busy||reveal.playing)return; reveal={revealed:state.count,resolved:0,active:-1,playing:false}; state=state.phase==='ended'?newMatch():nextTurn(state); resetDraft(); reveal={revealed:0,resolved:0,active:-1,playing:false}; render(); advanceAI();});
