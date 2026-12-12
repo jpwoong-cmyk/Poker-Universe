@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WAR · Poker Universe</title>
   <link rel="stylesheet" href="war.css">
-  <script defer src="war.js"></script>
+  <script type="module" src="war.js"></script>
 </head>
 <body class="war-front">
   <header class="front-header">
@@ -24,30 +24,7 @@
           <a class="field-link secondary-link" href="#battle-brief">Read the brief <span aria-hidden="true">↓</span></a>
         </div>
       </div>
-      <div class="hero-scene" aria-hidden="true">
-        <svg viewBox="0 0 800 440" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#454841"/><stop offset=".28" stop-color="#716346"/><stop offset=".63" stop-color="#81694e"/><stop offset="1" stop-color="#332d25"/></linearGradient>
-            <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#4f4938"/><stop offset="1" stop-color="#161914"/></linearGradient>
-            <radialGradient id="haze"><stop stop-color="#cfb58f" stop-opacity=".54"/><stop offset="1" stop-color="#cfb58f" stop-opacity="0"/></radialGradient>
-            <filter id="field-grain"><feTurbulence type="fractalNoise" baseFrequency=".42" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
-            <filter id="smoke-blur"><feGaussianBlur stdDeviation="12"/></filter>
-          </defs>
-          <path fill="url(#sky)" d="M0 0H800V440H0Z"/>
-          <ellipse cx="566" cy="156" rx="292" ry="176" fill="url(#haze)"/>
-          <g fill="#2d2e27" opacity=".78" filter="url(#smoke-blur)"><path d="M190 270C180 220 235 205 213 159S205 58 275 20Q325 107 286 163T280 276Z"/><path d="M627 269C603 210 652 186 622 133S627 44 681 16Q727 95 685 150T703 273Z"/><path d="M411 218C396 189 420 168 408 138S410 79 450 58Q472 112 455 143T462 222Z"/></g>
-          <path fill="#4b493c" d="M0 238L57 228 93 238 147 212 203 228 252 219 301 232 354 218 420 230 482 214 545 231 602 220 668 236 726 221 800 235V440H0Z"/>
-          <path fill="#373a31" d="M0 282L74 261 146 276 224 260 301 284 389 263 469 281 546 257 618 279 699 256 800 277V440H0Z"/>
-          <path fill="url(#ground)" d="M0 307L96 294 185 311 269 297 354 319 442 300 533 322 632 292 724 312 800 299V440H0Z"/>
-          <g fill="#20211b"><path d="M69 305l5-78 10-5 4 26 38-28 5 7-39 34 1 44z"/><path d="M179 321l4-37 17-4-8 44z"/><path d="M592 305l-7-86 9-5 6 28 34-27 5 7-35 36 2 47z"/><path d="M733 309l5-61 10-2 2 63z"/></g>
-          <g fill="none" stroke="#1f211b" stroke-width="4" opacity=".85"><path d="M0 327L92 312 175 325 264 313 352 327 444 315 532 328 626 312 716 327 800 314"/><path d="M0 341L92 326 175 339 264 327 352 341 444 329 532 342 626 326 716 341 800 328"/></g>
-          <g stroke="#25261f" stroke-width="6"><path d="M98 302l-4 48M264 303l5 50M441 305l-6 48M625 300l6 54M716 308l-4 43"/></g>
-          <path d="M0 389L115 349 239 371 341 345 479 377 598 352 800 383V440H0Z" fill="#23251e"/>
-          <path d="M0 406L115 368 239 390 341 365 479 396 598 371 800 404" fill="none" stroke="#776343" stroke-width="11" opacity=".44"/>
-          <path d="M0 427L115 390 239 411 341 388 479 418 598 391 800 424" fill="none" stroke="#121511" stroke-width="21"/>
-          <rect width="800" height="440" filter="url(#field-grain)" opacity=".16" style="mix-blend-mode:multiply"/>
-        </svg>
-      </div>
+      <div class="hero-scene" aria-hidden="true"></div>
       <span class="impact impact-hero" aria-hidden="true"></span>
       <span class="hero-stamp" aria-hidden="true">SECTOR 02<br>CONTESTED</span>
     </section>
@@ -61,7 +38,7 @@
       <div class="brief-box">
         <div class="brief-intro">
           <p class="brief-lead">A compact front-line briefing before the fighting begins.</p>
-          <p class="brief-note">The actual deployment field stays concealed until you start the match.</p>
+          <p class="brief-note">Choose a mode to proceed. The deployment field stays concealed until then.</p>
         </div>
 
         <div class="brief-steps">
@@ -96,7 +73,7 @@
 
     <section class="live-battle" id="live-battle" aria-labelledby="battle-title" hidden>
       <div class="section-heading">
-        <h2 id="battle-title">Battle deployment</h2>
+        <h2 id="battle-title" tabindex="-1">Battle deployment</h2>
         <span>TRAINING VIEW / GAME BOARD</span>
       </div>
       <div class="field-board">
@@ -119,9 +96,25 @@
         <div class="field-label player-label"><span>YOUR LINE</span><small>Choose where to deploy</small></div>
         <span class="impact impact-field" aria-hidden="true"></span><span class="blade-mark" aria-hidden="true"></span>
       </div>
-      <p class="board-note">Training battlefield only. Interactive match logic comes next.</p>
+      <p class="board-note" id="battle-mode-status" role="status">Training battlefield only.</p>
+      <button class="field-link secondary-link return-brief" type="button" data-return-brief>← Return to briefing</button>
     </section>
   </main>
   <footer class="front-footer"><span>POKER UNIVERSE / WAR</span><a href="../../index.html#universes">Return to gateway ↑</a></footer>
+  <dialog id="game-mode-dialog" class="mode-dialog" aria-labelledby="mode-title">
+    <div class="mode-top"><span>WAR / DEPLOYMENT ORDERS</span><form method="dialog"><button type="submit" class="mode-close" aria-label="Close game selection">×</button></form></div>
+    <h2 id="mode-title">Choose your opponent</h2>
+    <div data-mode-menu>
+      <button class="mode-option" type="button" data-mode="single"><span class="mode-index">01</span><span><strong>Single Player</strong><small>Start your mission</small></span><span aria-hidden="true">→</span></button>
+      <button class="mode-option" type="button" data-mode="multi"><span class="mode-index">02</span><span><strong>Multiplayer</strong><small>Battle against players</small></span><span aria-hidden="true">→</span></button>
+    </div>
+    <div data-mode-waiting hidden>
+      <p class="waiting-kicker">MULTIPLAYER / LOBBY PREVIEW</p>
+      <h3>Waiting for an opponent</h3>
+      <div class="waiting-slots"><div><span>01</span><strong>You</strong></div><div><span>02</span><strong>Open position</strong></div></div>
+      <p class="waiting-status" data-waiting-status role="status"></p>
+      <button class="field-link secondary-link" type="button" data-mode-cancel>← Cancel / choose mode</button>
+    </div>
+  </dialog>
 </body>
 </html>

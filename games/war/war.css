@@ -108,3 +108,24 @@ button.field-link{appearance:none;cursor:pointer}
 @media(max-width:900px){.brief-steps{grid-template-columns:1fr}.brief-step{min-height:0}.brief-step p{max-width:none}.brief-footer{flex-direction:column;align-items:flex-start}.brief-footer .field-link{align-self:stretch;justify-content:space-between}}
 @media(max-width:700px){.front-header,.front-footer{font-size:10px;letter-spacing:.04em}.front-hero{min-height:380px;align-items:flex-end}.hero-copy{padding:30px 20px}.hero-scene{background-position:70% center}.front-hero::before{background:linear-gradient(0deg,rgba(15,17,12,.85),rgba(15,17,12,.15))}.hero-stamp{display:none}.impact-hero{right:6%;top:7%;width:29px;height:28px}.hero-copy h1{font-size:clamp(98px,25vw,160px)}.battlefield-word{font-size:clamp(34px,12vw,54px)}.battle-brief,.live-battle{margin-top:28px}.field-board,.brief-box{padding:18px 12px}.field-label small{font-size:10px}.field-label{font-size:10px}.field-card{border-radius:3px}.hidden-card{outline-offset:-3px}.declaration{font-size:12px;min-width:24px;padding:1px 5px}.section-heading{align-items:flex-start;flex-direction:column}.section-heading h2{font-size:19px}.section-heading>span{font-size:9px;letter-spacing:.05em;text-align:left}.no-mans-land{font-size:9px;gap:7px;margin:18px 0}.impact-field,.blade-mark{opacity:.65}.blade-mark{width:31px}.front-footer{flex-wrap:wrap}.hero-actions{flex-direction:column;align-items:flex-start}.field-link{width:100%;justify-content:space-between}.brief-lead{font-size:19px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* WAR game mode selection. The shared JS contains no visual theme. */
+.mode-dialog{width:min(480px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:24px;border:1px solid #8c8064;background-color:#29271f;background-image:var(--grain);background-blend-mode:multiply;color:var(--ink);box-shadow:0 20px 80px #0009}
+.mode-dialog::backdrop{background:#0b0e0bd9}
+.mode-dialog [hidden]{display:none!important}
+.mode-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font:11px monospace;letter-spacing:.1em;color:var(--muted)}
+.mode-top form{margin:0}
+.mode-close{background:none;color:var(--ink);border:0;font-size:28px;line-height:1;cursor:pointer;min-width:44px;min-height:44px}
+.mode-dialog h2{font-size:clamp(22px,5vw,30px);line-height:1.15;margin:12px 0 20px}
+.mode-option{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;width:100%;padding:18px 14px;margin:10px 0;border:1px solid #736a53;color:var(--ink);background:#35382a;cursor:pointer}
+.mode-option:hover{background:#454935;border-color:#b5a684}
+.mode-option strong,.mode-option small{display:block}
+.mode-option strong{font-size:18px}.mode-option small{color:#c4baa0;font-size:13px;margin-top:4px}
+.mode-index,.waiting-kicker,.waiting-slots span{font:11px monospace;color:#c2ad83;letter-spacing:.1em}
+.waiting-kicker{margin-bottom:8px}.mode-dialog h3{font-size:21px;line-height:1.2}
+.waiting-slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.waiting-slots>div{display:grid;gap:8px;min-width:0;border:1px solid #746b54;padding:14px;background:#34362a}
+.waiting-slots>div:last-child{border-style:dashed;background:#1e211a}
+.waiting-status{color:#c9bba0;font-size:14px;margin:0 0 20px}
+.return-brief{margin-top:18px}
+@media(max-width:390px){.mode-dialog{padding:16px}.mode-option{gap:9px;padding:14px 10px}.mode-option strong{font-size:16px}}

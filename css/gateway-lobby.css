@@ -1,0 +1,43 @@
+/* Gateway additions only. Existing site.css and gateway.js stay untouched. */
+.gateway-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+.gateway-actions .cta, .lobby-actions .cta {
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: transparent;
+    color: var(--ink);
+    font: 13px/1.6 Arial, sans-serif;
+    text-align: left;
+}
+.gateway-actions .cta:hover, .lobby-actions .cta:hover {
+    background: var(--gold);
+    color: var(--bg);
+}
+.gateway-actions .join-universe { border-color: var(--line); }
+.gateway-actions .join-universe:hover { border-color: var(--gold); }
+.universe-lobby {
+    width: min(560px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    padding: clamp(18px, 5vw, 35px);
+}
+.universe-lobby form { margin: 0; }
+.universe-lobby h2 { font-size: clamp(25px, 6vw, 36px); }
+.universe-lobby .lobby-status { color: var(--muted); font-size: 14px; }
+.waiting-games { list-style: none; padding: 0; margin: 18px 0; }
+.waiting-games[hidden] { display: none; }
+.waiting-games li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
+.waiting-games li span { color: var(--muted); font-size: 13px; }
+.lobby-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 22px; }
+.lobby-explore { color: var(--gold); font-size: 13px; }
+.lobby-actions button:disabled { opacity: .55; cursor: default; }
+@media (max-width: 700px) {
+    .hero .gateway-actions { grid-column: 1 / -1; grid-row: 5; justify-self: stretch; }
+    .gateway-actions .cta { flex: 1 1 135px; padding: 10px 12px; }
+}
