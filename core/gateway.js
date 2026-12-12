@@ -15,6 +15,33 @@ document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',
   const GRAVITY = 850, RESTITUTION = .51, SPEED = 140;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let raf = 0, geometry;
+  const hero = heading.closest('.hero');
+  const mobile = matchMedia('(max-width: 700px)');
+  // Fit actual rendered glyph widths plus the full rotated card envelope.
+  function fitTitle() {
+    if (!hero) return;
+    if (!mobile.matches) {
+      hero.style.removeProperty('--title-size');
+      return;
+    }
+    const width = hero.clientWidth;
+    if (!width) return;
+    const gap = parseFloat(getComputedStyle(hero).columnGap) || 6;
+    function fits(size) {
+      hero.style.setProperty('--title-size', `${size}px`);
+      const a = top.getBoundingClientRect();
+      const b = bottom.getBoundingClientRect();
+      const d = dot.getBoundingClientRect();
+      const textWidth = Math.max(a.width, d.right - b.left);
+      return textWidth + size * 1.85 + gap + 3 <= width;
+    }
+    let low = 1, high = width;
+    for (let i = 0; i < 16; i++) {
+      const mid = (low + high) / 2;
+      if (fits(mid)) low = mid; else high = mid;
+    }
+    hero.style.setProperty('--title-size', `${Math.floor(low * 10) / 10}px`);
+  }
   function glyph(el, i) {
     const range = document.createRange();
     range.setStart(el.firstChild, i);
@@ -46,12 +73,14 @@ document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',
   }
   function settle() {
     cancelAnimationFrame(raf);
+    fitTitle();
     geometry = measure();
     heading.classList.add('ball-ready');
     draw(geometry.endX,geometry.endY);
   }
   function play() {
     cancelAnimationFrame(raf);
+    fitTitle();
     geometry = measure();
     heading.classList.add('ball-ready');
     if (motion.matches) { settle(); return; }
@@ -92,7 +121,23 @@ document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',
     }
     raf=requestAnimationFrame(tick);
   }
-  window.addEventListener('resize',settle);
+  let resizeFrame = 0;
+  let lastWidth = hero?.clientWidth;
+  function resizeLayout() {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(() => {
+      lastWidth = hero?.clientWidth;
+      settle();
+    });
+  }
+  window.addEventListener('resize', resizeLayout);
+  if (hero && typeof ResizeObserver !== 'undefined') {
+    const observer = new ResizeObserver(() => {
+      if (hero.clientWidth !== lastWidth) resizeLayout();
+    });
+    observer.observe(hero);
+  }
+  mobile.addEventListener('change', resizeLayout);
   motion.addEventListener('change',settle);
   if(document.fonts) document.fonts.ready.then(play); else play();
 })();

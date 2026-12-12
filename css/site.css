@@ -1,4 +1,4 @@
-/* Poker Universe v0.4 */
+/* Poker Universe v0.5 */
 :root{color-scheme:dark;--bg:#111210;--ink:#eee8d9;--muted:#aaa79c;--gold:#c4a66c;--line:#39382f}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -130,10 +130,11 @@ footer{font-size:10px}
 /* Mobile: title and emblem share one row. */
 @media (max-width:700px) {
   .hero {
-    --title-size: clamp(24px, 7.8vw, 54px);
+    --title-size: clamp(24px, 11vw, 76px);
+    --emblem-width: calc(var(--title-size) * 1.85);
     min-height: 0;
-    grid-template-columns: minmax(0,1fr) 30%;
-    column-gap: 12px;
+    grid-template-columns: minmax(0,1fr) var(--emblem-width);
+    column-gap: 6px;
     row-gap: 18px;
   }
   .hero-copy { display: contents; container-type: normal; }
@@ -144,7 +145,7 @@ footer{font-size:10px}
   .hero .tagline { grid-row: 3; }
   .hero .intro { grid-row: 4; margin: 0; }
   .hero .cta { grid-row: 5; justify-self: start; }
-  .emblem .playing-card { width: calc(var(--title-size) * .88); height: calc(var(--title-size) * 1.25); border-radius: 3px; box-shadow: 0 4px 10px #0006; }
+  .emblem .playing-card { width: calc(var(--title-size) * .92); height: calc(var(--title-size) * 1.30); border-radius: 3px; box-shadow: 0 4px 10px #0006; }
   .emblem .front { padding: 3px; font-size: calc(var(--title-size) * .19); transform: translateX(calc(var(--title-size) * -.22)) rotate(-12deg) translateZ(2px); }
   .emblem .front b, .emblem .back { font-size: calc(var(--title-size) * .60); }
   .emblem .back { transform: translateX(calc(var(--title-size) * .26)) rotate(17deg); outline-offset: -4px; }
