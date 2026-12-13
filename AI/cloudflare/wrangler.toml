@@ -9,7 +9,7 @@ binding = "AI"
 [vars]
 # Verify this matches the active model in your deployed Worker before deploying.
 PU_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-PU_TURNSTILE_SITEKEY = "REPLACE_WITH_YOUR_PUBLIC_TURNSTILE_SITEKEY"
+PU_TURNSTILE_SITEKEY = "0x4AAAAAAGtIK0NXv7pGO_Kz"
 PU_HOSTED_DAILY = "150"
 PU_PERSONAL_DAILY = "1000"
 PU_SESSION_REQUESTS = "250"
