@@ -20,7 +20,7 @@ function prepare(s,random){
 }
 export function newMatch({random=Math.random,decks=[DECK.map(c=>c.id),DECK.map(c=>c.id)],defender=0}={}){
   const players=decks.map((d,i)=>({name:i?'Enemy':'You',deck:shuffle(d,random),hand:[],recovering:[],eliminated:[]}));players.forEach(p=>draw(p,RULES.initial));
-  const s={players,round:1,defender,count:0,phase:'defend',orders:[null,null],results:[],winner:null,log:[]};prepare(s,random);return s;
+  const s={players,round:1,defender,count:0,phase:'defend',orders:[null,null],results:[],winner:null,log:[],humanDeclarations:{under:0,truth:0,over:0}};prepare(s,random);return s;
 }
 export function actor(s){return s.phase==='defend'?s.defender:s.phase==='attack'?1-s.defender:null;}
 export function validateOrder(s,who,order){if(actor(s)!==who)throw Error('Not this player’s turn.');if(!Array.isArray(order)||order.length!==s.count)throw Error(`Deploy exactly ${s.count} cards.`);const ids=order.map(o=>o.id);if(new Set(ids).size!==ids.length||ids.some(id=>!s.players[who].hand.includes(id)))throw Error('Cards must be unique and in your hand.');if(s.phase==='defend'&&order.some(o=>!declarations(o.id).includes(o.declared)))throw Error('Invalid declared rank.');}
@@ -31,6 +31,15 @@ export function settleCombat(state,random=Math.random){
   if(state.phase!=='revealed')throw Error('No revealed engagement to settle.');
   if(state.settled)return state;
   const s=clone(state);
+  // Learn only from the human defender's publicly revealed cards, once per engagement.
+  // Aggregate counts live in this match object, never in persistent storage.
+  if(s.defender===0){
+    const counts=s.humanDeclarations??={under:0,truth:0,over:0};
+    for(const o of s.orders[0]){
+      const delta=o.declared-rank(o.id);
+      counts[delta<0?'under':delta>0?'over':'truth']++;
+    }
+  }
   for(let who=0;who<2;who++){
     const p=s.players[who],used=new Set(s.orders[who].map(o=>o.id)),wins=[];
     p.hand=p.hand.filter(id=>!used.has(id));
