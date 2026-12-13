@@ -20,5 +20,5 @@ export function createLLMClient({ endpoint = '', testSecret = '', fetcher = glob
     }
   });
 }
-// Future configuration: set a public Worker endpoint, NOT an API key.
-export const llm = createLLMClient();
+// Default game client uses the session-wide Connection.
+export {sharedAI as llm} from './connection.js';

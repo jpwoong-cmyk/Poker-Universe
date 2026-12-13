@@ -144,6 +144,6 @@ export function mountBattlefield(){
   $('war-retry').addEventListener('click',advanceAI);
   return {
     start(c){session++; controller?.abort(); client=c; state=newMatch(); busy=failed=false; resetDraft(); reveal={revealed:0,resolved:0,active:-1,playing:false}; $('war-connect').hidden=true; $('war-match').hidden=false; render(); advanceAI();},
-    stop(){session++; controller?.abort(); controller=null; state=client=null; busy=failed=false; resetDraft(); reveal={revealed:0,resolved:0,active:-1,playing:false}; for(const id of ['war-enemy','war-player','war-hand']) clear($(id)); $('war-secret').value=''; $('war-connect').hidden=false; $('war-match').hidden=true;}
+    stop(){session++; controller?.abort(); controller=null; state=client=null; busy=failed=false; resetDraft(); reveal={revealed:0,resolved:0,active:-1,playing:false}; for(const id of ['war-enemy','war-player','war-hand']) clear($(id));  $('war-connect').hidden=false; $('war-match').hidden=true;}
   };
 }

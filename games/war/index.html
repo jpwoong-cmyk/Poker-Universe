@@ -8,12 +8,13 @@
   <link rel="stylesheet" href="../../cards/shared/card-base.css">
   <link rel="stylesheet" href="war-play.css">
   <script type="module" src="war.js"></script>
+  <link rel="stylesheet" href="../../AI/ai-selector.css">
 </head>
 <body class="war-front">
   <header class="front-header">
     <a href="../../index.html#universes" class="return-link">← Gateway</a>
     <span>UNIVERSE 02 / FIELD BRIEF</span>
-  </header>
+  <span id="pu-connection-anchor"></span></header>
   <main class="front-shell">
     <section class="front-hero" aria-labelledby="war-title">
       <div class="hero-copy">
@@ -75,12 +76,7 @@
 
     <section class="live-battle" id="live-battle" aria-labelledby="battle-title" hidden>
       <div class="section-heading"><h2 id="battle-title" tabindex="-1">Battle deployment</h2><span>SINGLE PLAYER / FIELD COMMAND</span></div>
-      <form id="war-connect" class="war-connect" autocomplete="off">
-        <h3>Connect your AI opponent</h3><p>Developer test only. Use your deployed Worker URL and test secret. The secret stays in memory for this session.</p>
-        <label for="war-endpoint">Worker URL</label><input id="war-endpoint" type="url" required placeholder="https://your-worker.workers.dev">
-        <label for="war-secret">Developer test secret</label><input id="war-secret" type="password" required autocomplete="off">
-        <button class="field-link" type="submit">Begin mission →</button><p id="war-connect-status" role="status"></p>
-      </form>
+      <div id="war-connect" class="war-connect pu-game-connect"><h3>Connect your AI opponent</h3><p>Use your shared Poker Universe Connection to begin.</p><button type="button" class="field-link" id="war-connect-button">Open Connection</button><p id="war-connect-status" role="status"></p></div>
       <div id="war-match" hidden>
         <div class="war-command"><strong id="war-round"></strong><span id="war-counts"></span></div>
         <p class="war-order" id="battle-mode-status" role="status" aria-live="polite"></p>
