@@ -1,0 +1,29 @@
+name = "poker-universe-ai"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[vars]
+# Verify this matches the active model in your deployed Worker before deploying.
+PU_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+PU_TURNSTILE_SITEKEY = "REPLACE_WITH_YOUR_PUBLIC_TURNSTILE_SITEKEY"
+PU_HOSTED_DAILY = "150"
+PU_PERSONAL_DAILY = "1000"
+PU_SESSION_REQUESTS = "250"
+PU_PER_MINUTE = "12"
+PU_DAILY_SESSIONS = "200"
+PU_IP_SESSIONS = "12"
+
+[[durable_objects.bindings]]
+name = "PU_LIMITS"
+class_name = "ConnectionQuota"
+
+[[migrations]]
+tag = "connection-v1"
+new_sqlite_classes = ["ConnectionQuota"]
+
+[observability]
+enabled = false
