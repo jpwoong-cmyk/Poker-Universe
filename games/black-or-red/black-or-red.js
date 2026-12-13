@@ -1,3 +1,4 @@
+import {mountUniverseAudio} from '../../core/universe-audio.js';
 import {createCard,destroyCard} from '../../cards/shared/card-core.js';
 import {CARD_BY_ID} from '../../cards/shared/deck.js';
 import {verifyConnection} from '../../AI/connection.js';
@@ -51,5 +52,7 @@ setupGameModes({dialog:$('bor-mode'),triggers:[entry],onSinglePlayer(){board.hid
 $('leave-seat').addEventListener('click',()=>{stop();board.hidden=true;entry.focus();entry.scrollIntoView({behavior:motion(),block:'center'});});
 $('clear-table').addEventListener('click',()=>{if(!state||!client)return;if(!state.ended&&!confirm('End this match and start a new deal?'))return;start();});$('retry-ai').addEventListener('click',advanceAI);
 mountConnection();
-async function beginConnected(){const g=++generation;const status=$('connect-status'),btn=$('bor-connect-button');btn.disabled=true;status.textContent='Checking session…';try{let s;try{s=await verifyConnection();}catch(e){if(e.status!==401)throw e;}if(g!==generation||board.hidden)return;if(!s){await openConnection();s=await verifyConnection();}if(g!==generation||board.hidden)return;if(!s){status.textContent='Connect an AI to deal cards.';return;}client=sharedAI;status.textContent='';start();}catch(e){if(g===generation)status.textContent=e.message;}finally{btn.disabled=false;}}
+async function beginConnected(){const g=++generation;const status=$('connect-status'),btn=$('bor-connect-button');btn.disabled=true;status.textContent='Checking session…';try{let s;try{s=await verifyConnection();}catch(e){if(e.status!==401)throw e;}if(g!==generation||board.hidden)return;if(!s){await openConnection();s=await verifyConnection();}if(g!==generation||board.hidden)return;if(!s){status.textContent='Connect an AI to deal cards.';return;}client=sharedAI;status.textContent='';start();intro.stop();}catch(e){if(g===generation)status.textContent=e.message;}finally{btn.disabled=false;}}
 $('bor-connect-button').addEventListener('click',beginConnected);
+
+const intro=mountUniverseAudio({header:document.querySelector('.casino-header')});

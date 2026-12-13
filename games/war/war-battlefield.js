@@ -13,26 +13,74 @@ export function mountBattlefield(){
   function clear(root){root.querySelectorAll('.pu-card').forEach(destroyCard);root.replaceChildren();}
   function showCard(parent,id){const info=CARD_BY_ID.get(id);const placeholder=make('div','war-card-fallback',`${info.rank} ${info.symbol}`);placeholder.classList.toggle('red-ink',info.color==='red');parent.append(placeholder);createCard(id,{width:'100%'}).then(card=>{if(placeholder.isConnected)placeholder.replaceWith(card);else destroyCard(card);}).catch(()=>{});}
   function resetDraft(){draft=Array(5).fill(null);clearDrag();}
-  function clearDrag(){if(drag?.ghost?.isConnected)drag.ghost.remove();drag=null;document.body.classList.remove('war-dragging');}
+  function clearDrag(){
+    const active=drag;drag=null;
+    if(active){
+      active.source.classList.remove('drag-origin');
+      if(active.ghost){clear(active.ghost);active.ghost.remove();}
+      try{if(active.source.hasPointerCapture?.(active.pointer))active.source.releasePointerCapture(active.pointer);}catch{}
+    }
+    document.body.classList.remove('war-dragging');
+    $('war-player').querySelectorAll('.drop-target').forEach(n=>n.classList.remove('drop-target'));
+  }
   function selectStateText(){
-    if(drag?.id)return `Dragging: ${drag.id}`;
+    if(drag?.id)return `Dragging: ${CARD_BY_ID.get(drag.id).name}`;
     if(humanTurn())return `${draft.filter(Boolean).length}/${state.count} deployed`;
     return '';
   }
-  function pointerPosition(e){return {x:e.clientX,y:e.clientY};}
-  function updateGhost(x,y){if(!drag?.ghost)return;drag.ghost.style.transform=`translate(${x-drag.offsetX}px, ${y-drag.offsetY}px)`;}
+  function updateGhost(x,y){if(drag?.ghost)drag.ghost.style.transform=`translate(${x-drag.offsetX}px, ${y-drag.offsetY}px)`;}
   function clearCardFromDraft(id){draft=draft.map(o=>o?.id===id?null:o);}
-  function slotFromPoint(x,y){const el=document.elementFromPoint(x,y);const hit=el?.closest?.('.war-slot[data-slot]');if(!hit)return null;const idx=Number(hit.dataset.slot);return Number.isNaN(idx)?null:idx;}
-  function placeCard(id,index){if(!humanTurn()||index>=state.count)return;clearCardFromDraft(id);draft[index]={id,declared:rank(id)};render();}
-  function beginDrag(id,sourceIndex,event){if(!humanTurn())return;const pos=pointerPosition(event);if(sourceIndex!=null)draft[sourceIndex]=null;
-    const ghost=document.createElement('div');ghost.className='war-drag-ghost';showCard(ghost,id);document.body.append(ghost);
-    drag={id,sourceIndex,ghost,offsetX:46,offsetY:68};document.body.classList.add('war-dragging');updateGhost(pos.x,pos.y);render();
+  function slotFromPoint(x,y){
+    const hit=document.elementFromPoint(x,y)?.closest?.('#war-player .war-slot[data-slot]:not(.inactive)');
+    if(!hit||!humanTurn())return null;
+    const idx=Number(hit.dataset.slot);return Number.isInteger(idx)&&idx>=0&&idx<state.count?idx:null;
   }
-  function endDrag(event){if(!drag)return;const pos=pointerPosition(event);const target=slotFromPoint(pos.x,pos.y);const id=drag.id;clearDrag();if(target!=null)placeCard(id,target);else render();}
-  function bindDraggable(el,id,sourceIndex){el.addEventListener('pointerdown',e=>{if(e.button!==0||!humanTurn())return;e.preventDefault();el.setPointerCapture?.(e.pointerId);beginDrag(id,sourceIndex,e);});}
-  window.addEventListener('pointermove',e=>{if(drag){e.preventDefault();updateGhost(e.clientX,e.clientY);const target=slotFromPoint(e.clientX,e.clientY);document.querySelectorAll('.war-slot.drop-target').forEach(n=>n.classList.remove('drop-target'));if(target!=null){document.querySelector(`.war-slot[data-slot="${target}"]`)?.classList.add('drop-target');}}},{passive:false});
-  window.addEventListener('pointerup',e=>{if(drag){document.querySelectorAll('.war-slot.drop-target').forEach(n=>n.classList.remove('drop-target'));endDrag(e);}});
-  window.addEventListener('pointercancel',()=>{if(drag){document.querySelectorAll('.war-slot.drop-target').forEach(n=>n.classList.remove('drop-target'));clearDrag();render();}});
+  function placeCard(id,index){
+    if(!humanTurn()||!Number.isInteger(index)||index<0||index>=state.count||!state.players[0].hand.includes(id))return;
+    const existing=draft.find(o=>o?.id===id);
+    clearCardFromDraft(id);draft[index]=existing||{id,declared:rank(id)};render();
+  }
+  function beginDrag(id,sourceIndex,source,event){
+    if(!humanTurn()||drag)return;
+    const rect=source.getBoundingClientRect();
+    const ghost=make('div','war-drag-ghost');ghost.style.width=`${rect.width}px`;showCard(ghost,id);document.body.append(ghost);
+    drag={id,sourceIndex,source,pointer:event.pointerId,ghost,offsetX:event.clientX-rect.left,offsetY:event.clientY-rect.top};
+    source.classList.add('drag-origin');document.body.classList.add('war-dragging');
+    // Keep the captured source and draft intact until pointerup or cancellation.
+    try{source.setPointerCapture?.(event.pointerId);}catch{}
+    updateGhost(event.clientX,event.clientY);$('war-selection').textContent=selectStateText();
+  }
+  function endDrag(event){
+    if(!drag||event.pointerId!==drag.pointer)return;
+    const {id,sourceIndex}=drag;
+    const target=slotFromPoint(event.clientX,event.clientY);
+    const onHand=!!document.elementFromPoint(event.clientX,event.clientY)?.closest('#war-hand');
+    clearDrag();
+    if(target!==null){placeCard(id,target);return;}
+    if(sourceIndex!==null&&onHand&&humanTurn())draft[sourceIndex]=null;
+    // Outside drops and cancellations preserve the existing deployment.
+    render();
+  }
+  function bindDraggable(el,id,sourceIndex){
+    el.classList.add('war-draggable');
+    el.addEventListener('dragstart',e=>e.preventDefault());
+    el.addEventListener('pointerdown',e=>{
+      if(e.button!==0||!e.isPrimary||drag||!humanTurn())return;
+      e.preventDefault();beginDrag(id,sourceIndex,el,e);
+    });
+    el.addEventListener('lostpointercapture',e=>{
+      if(drag?.pointer!==e.pointerId)return;clearDrag();if(state)render();
+    });
+  }
+  window.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.pointer)return;
+    e.preventDefault();updateGhost(e.clientX,e.clientY);
+    const target=slotFromPoint(e.clientX,e.clientY);
+    $('war-player').querySelectorAll('.war-slot').forEach(n=>n.classList.toggle('drop-target',target!==null&&Number(n.dataset.slot)===target));
+  },{passive:false});
+  window.addEventListener('pointerup',endDrag);
+  window.addEventListener('pointercancel',e=>{if(drag?.pointer===e.pointerId){clearDrag();if(state)render();}});
+  window.addEventListener('blur',()=>{if(drag){clearDrag();if(state)render();}});
 
   function resultClassFor(who,index){if(!state||state.phase!=='revealed'||index>=reveal.resolved)return'';const base=state.results[index].outcome*(who===0?1:-1);return base>0?'result-win':base<0?'result-loss':'result-tie';}
   function render(){
@@ -135,7 +183,7 @@ export function mountBattlefield(){
   }
 
   $('war-commit').addEventListener('click',async ()=>{
-    if(!humanTurn())return;
+    if(!humanTurn()||drag)return;
     const generation=session;
     try{state=submitOrder(state,0,draft.slice(0,state.count)); await afterDeployment(); if(generation===session) await advanceAI();}catch(e){if(generation===session)$('battle-mode-status').textContent=e.message;}
   });

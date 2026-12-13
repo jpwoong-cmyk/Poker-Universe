@@ -67,3 +67,12 @@ body.war-dragging{cursor:grabbing;user-select:none}.war-drag-ghost{position:fixe
 @media(max-width:980px){.war-theatre{grid-template-columns:1fr}.war-side{grid-template-columns:1fr 1fr}.war-resource-head strong{font-size:24px}}
 @media(max-width:700px){.war-connect{padding:14px}.war-slot{max-width:80px}.war-result{font-size:8px;overflow-wrap:anywhere}.war-declare{font-size:10px}.war-command{font-size:10px}.war-controls .field-link{width:auto;flex:1;justify-content:center;gap:5px;font-size:11px}.war-deck-stack{height:82px}.war-deck-stack span{width:58px}.war-tent{height:82px}.tent-body{width:72px;height:46px}.war-drag-ghost{width:74px}.war-side{grid-template-columns:1fr 1fr;gap:10px}.war-resource{padding:10px}}
 @media(prefers-reduced-motion:reduce){.enemy-reveal,.war-slot.result-active.result-win .pu-card,.war-slot.result-active.result-win .war-card-fallback,.war-slot.result-active.result-loss .pu-card,.war-slot.result-active.result-loss .war-card-fallback,.war-slot.result-active.result-tie .pu-card,.war-slot.result-active.result-tie .war-card-fallback,.war-result.live,.war-slot.result-active::after{animation:none!important}.war-hand-card,.war-slot,.war-drag-ghost{transition:none!important}}
+
+/* Keep the pointer gesture on the card, not browser scrolling or native dragging. */
+.war-draggable{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;cursor:grab}
+.war-draggable .pu-card,.war-draggable .war-card-fallback{pointer-events:none}
+.war-draggable.drag-origin{opacity:.2;cursor:grabbing}
+body.war-dragging .war-hand-card:hover{transform:none}
+/* Highlight without shifting the hit area underneath the pointer. */
+.war-slot.drop-target{transform:none}
+.war-drag-ghost,.war-drag-ghost *{pointer-events:none!important}
