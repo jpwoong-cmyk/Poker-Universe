@@ -1,0 +1,33 @@
+/* The Mouse Has Ideas | reusable creator credit */
+.creator-brand {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  font-family: Arial, sans-serif;
+}
+.creator-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  font: 800 32px/1 Arial, sans-serif;
+  letter-spacing: -.065em;
+  color: var(--ink, #eee8d9);
+}
+.creator-inverted-i {
+  display: inline-block;
+  transform: rotate(180deg);
+  color: var(--gold, #c4a66c);
+  transform-origin: 50% 50%;
+  margin-left: 2px;
+}
+.creator-tagline {
+  color: var(--gold, #c4a66c);
+  font: 600 10px/1.5 Arial, sans-serif;
+  letter-spacing: .15em;
+}
+.creator-copyright {
+  color: var(--muted, #aaa79c);
+  font: 11px/1.5 Arial, sans-serif;
+  letter-spacing: .02em;
+}
