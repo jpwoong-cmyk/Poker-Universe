@@ -1,0 +1,31 @@
+/* Additive styles; retain existing Gateway palette, typography and motion. */
+[hidden] { display: none !important; }
+.catalog-head { align-items: center; flex-wrap: wrap; }
+.catalog-head > div:first-child { display: grid; gap: 5px; }
+.catalog-switch { display: inline-flex; border: 1px solid var(--line); letter-spacing: 0; }
+.catalog-switch button { background: transparent; color: var(--muted); border: 0; padding: 9px 16px; font: 13px Arial, sans-serif; }
+.catalog-switch button + button { border-left: 1px solid var(--line); }
+.catalog-switch button[aria-pressed="true"] { background: var(--gold); color: var(--bg); }
+.catalog-switch button[aria-pressed="false"]:hover { color: var(--ink); }
+.classic-big-two { --accent: #c4a66c; }
+.classic-ban-luck { --accent: #c15a5e; }
+.classic-in-between { --accent: #8ca78d; }
+.classic { cursor: default; }
+.classic:hover, .world[aria-disabled="true"]:hover { background: transparent; }
+.coming-soon { font: 11px/1.5 monospace; letter-spacing: .12em; }
+/* Lounge: an honest, empty chat preview. */
+.lounge-main { max-width: 1100px; padding-top: 58px; padding-bottom: 65px; min-height: 76vh; }
+.lounge-main h1 { font-size: clamp(44px, 8vw, 88px); letter-spacing: -.06em; line-height: 1; margin: 16px 0; }
+.lounge-main .lounge-intro { color: var(--muted); margin: 16px 0 30px; }
+.lounge-shell { border: 1px solid var(--line); background: #171815; }
+.lounge-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 15px 20px; border-bottom: 1px solid var(--line); }
+.lounge-state { color: var(--gold); font: 11px monospace; letter-spacing: .12em; }
+.lounge-chat { min-height: 340px; display: grid; place-items: center; text-align: center; padding: 30px 20px; }
+.lounge-chat h2 { font: 28px Georgia, serif; margin: 8px 0 12px; }
+.lounge-chat p { color: var(--muted); max-width: 430px; font-size: 14px; }
+.lounge-composer { display: flex; gap: 10px; align-items: stretch; padding: 15px 20px; border-top: 1px solid var(--line); }
+.lounge-composer input { min-width: 0; flex: 1; }
+.lounge-composer input:disabled { color: var(--muted); opacity: .75; cursor: not-allowed; }
+.lounge-composer button:disabled { color: var(--muted); border-color: var(--line); background: transparent; cursor: not-allowed; opacity: .7; }
+.lounge-note { color: var(--muted); font-size: 13px; margin-top: 14px; }
+@media(max-width:700px) { .catalog-switch button { padding: 8px 12px; } .lounge-main { padding-top: 32px; } .lounge-chat { min-height: 250px; } .lounge-composer, .lounge-bar { padding: 12px; } .lounge-composer .cta { padding: 10px 14px; } }
