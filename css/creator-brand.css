@@ -1,4 +1,5 @@
-/* The Mouse Has Ideas | reusable creator credit */
+/* jDeaMouse | Reusable Creator Branding */
+
 .creator-brand {
   display: grid;
   justify-items: start;
@@ -7,27 +8,47 @@
   max-width: 100%;
   font-family: Arial, sans-serif;
 }
+
+/* Creative identity */
+
 .creator-wordmark {
-  display: inline-flex;
-  align-items: baseline;
-  font: 800 32px/1 Arial, sans-serif;
-  letter-spacing: -.065em;
+  font-family: Georgia, serif;
+  font-size: clamp(20px, 3vw, 28px);
+  font-weight: normal;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
   color: var(--ink, #eee8d9);
 }
-.creator-inverted-i {
-  display: inline-block;
-  transform: rotate(180deg);
-  color: var(--gold, #c4a66c);
-  transform-origin: 50% 50%;
-  margin-left: 2px;
-}
+
+/* Brand slogan */
+
 .creator-tagline {
   color: var(--gold, #c4a66c);
   font: 600 10px/1.5 Arial, sans-serif;
-  letter-spacing: .15em;
+  letter-spacing: 0.15em;
 }
+
+/* Copyright notice */
+
 .creator-copyright {
+  margin-top: 10px;
   color: var(--muted, #aaa79c);
   font: 11px/1.5 Arial, sans-serif;
-  letter-spacing: .02em;
+  letter-spacing: 0.02em;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 700px) {
+  .creator-wordmark {
+    font-size: 22px;
+  }
+
+  .creator-tagline {
+    font-size: 9px;
+  }
+
+  .creator-copyright {
+    font-size: 10px;
+  }
 }
