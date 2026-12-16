@@ -17,8 +17,8 @@ header,footer{display:flex;align-items:center;justify-content:space-between;gap:
 
 .brand-logo {
   display: block;
-  width: 32px;
-  height: 32px;
+  width: 55px;
+  height: 55px;
   object-fit: contain;
   filter: invert(1);
 }
