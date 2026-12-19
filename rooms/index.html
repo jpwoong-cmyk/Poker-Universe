@@ -9,7 +9,8 @@
  <link rel="stylesheet" href="../css/creator-brand.css">
  <link rel="stylesheet" href="../css/pu-online.css">
  <link rel="stylesheet" href="../css/pu-room-themes.css?v=room-scope-1">
- <script type="module" src="../core/pu-rooms.js?v=room-scope-1"></script>
+ <link rel="stylesheet" href="../css/pu-classic-tables.css?v=classic-tables-1">
+ <script type="module" src="../core/pu-rooms.js?v=classic-tables-1"></script>
 </head>
 <body class="pu-rooms-page" data-room-theme="directory">
 <header>
@@ -20,8 +21,14 @@
  <section class="room-hero" aria-labelledby="page-title">
   <div class="room-hero-text"><p class="eyebrow" id="room-kicker">POKER UNIVERSE / MULTIPLAYER</p><h1 id="page-title" tabindex="-1">Game rooms.</h1><p class="room-desc" id="room-description">Find a room in any game, or create one to gather your players.</p></div>
  </section>
+ <section id="patio-view" class="patio-view" aria-labelledby="patio-heading" hidden>
+  <div class="patio-head"><h2 id="patio-heading">Garden table</h2><span id="patio-seat-label">6 seats</span></div>
+  <canvas id="patio-canvas" tabindex="0" aria-label="Three-dimensional patio table. Drag to orbit, or use arrow keys.">Garden patio with a card deck in the middle.</canvas>
+  <div class="patio-controls"><p>Drag to look around.</p><div class="patio-buttons"><button type="button" id="patio-left" class="pu-button" aria-label="Rotate left">←</button><button type="button" id="patio-reset" class="pu-button">Reset view</button><button type="button" id="patio-right" class="pu-button" aria-label="Rotate right">→</button></div></div>
+ </section>
  <section id="gate" class="pu-panel pu-auth" hidden><h2>Sign in to join</h2><p>Use your Poker Universe username and passcode.</p><a id="sign-in" class="pu-button" href="../account/index.html">Sign in / Create account</a></section>
  <div id="browser" class="room-browser" hidden>
+  <div id="classic-browse-table" class="classic-table-scene" aria-hidden="true" hidden><div class="classic-table-felt"></div><div id="classic-browse-seats" class="classic-browse-seats"></div></div>
   <section class="pu-panel room-list-panel" aria-labelledby="list-heading">
    <div class="room-list-header">
     <div><h2 id="list-heading">Waiting rooms</h2><span id="room-count" class="pu-muted" aria-live="polite">Loading rooms…</span></div>
@@ -38,12 +45,18 @@
     <div id="game-wrap"><label for="game">Game</label><select id="game" required disabled><option value="">Select a game</option></select></div>
     <div><label for="room-name">Room name</label><input id="room-name" maxlength="48" required placeholder="Your room name" autocomplete="off"></div>
     <div><label for="capacity">Player seats</label><select id="capacity" required disabled></select></div>
+    <div id="banker-wrap" hidden><label for="banker-rounds">Banker rotation</label><select id="banker-rounds" disabled><option value="0">Same banker for the whole match</option><option value="1" selected>Rotate every round</option><option value="2">Every 2 rounds</option><option value="3">Every 3 rounds</option><option value="4">Every 4 rounds</option><option value="5">Every 5 rounds</option><option value="6">Every 6 rounds</option><option value="7">Every 7 rounds</option><option value="8">Every 8 rounds</option><option value="9">Every 9 rounds</option><option value="10">Every 10 rounds</option></select><p class="pu-muted">The host starts as banker. Rotation follows seating order.</p></div>
     <button class="pu-button" id="create-button" disabled>Create room</button>
    </form>
   </section>
  </div>
  <section id="waiting" class="pu-panel room-waiting" hidden aria-labelledby="room-title">
   <div class="room-waiting-head"><div><p class="eyebrow" id="waiting-label">WAITING ROOM</p><h2 id="room-title" tabindex="-1"></h2><p id="seat-count" class="pu-muted"></p></div><button id="leave" class="pu-button secondary" type="button">Leave room</button></div>
+  <p id="banker-rule" class="room-banker-rule" hidden></p>
+  <div id="classic-wait-stage" class="classic-wait-stage" hidden>
+   <div class="classic-table-scene" aria-hidden="true"><div class="classic-table-felt"></div></div>
+   <div class="classic-wait-center"><div class="classic-deck" aria-hidden="true"><span></span><span></span><span></span></div><strong>Waiting for players</strong><span>Wins and losses only</span></div>
+  </div>
   <div id="players" class="room-players" aria-label="Player seats"></div>
   <p id="room-code" class="pu-muted room-code"></p>
   <div class="room-waiting-actions"><button id="ready" class="pu-button" type="button">Ready</button><button id="invite" class="pu-button" type="button" hidden>Share in Lounge</button><button id="copy" class="pu-button secondary" type="button">Copy room link</button></div>

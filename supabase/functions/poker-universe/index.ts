@@ -149,6 +149,10 @@ SELECT jsonb_build_object(
         input.name=typeof incoming.name==="string"?incoming.name:"";
         if(!Number.isInteger(incoming.capacity)) return reply({error:"Invalid seat count."},400);
         input.capacity=incoming.capacity;
+        if(incoming.banker_rounds!==undefined) {
+          if(input.game_id!=="ban-luck"||!Number.isInteger(incoming.banker_rounds)||incoming.banker_rounds<0||incoming.banker_rounds>10) return reply({error:"Choose a valid Ban Luck banker rotation (fixed or 1–10 rounds)."},400);
+          input.banker_rounds=incoming.banker_rounds;
+        }
       }
       if(action.startsWith("room_")&&action!=="room_create") {
         const id=incoming.room_id;

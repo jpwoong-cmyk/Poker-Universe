@@ -3,7 +3,7 @@ import {request,poll,roomUrl} from "./pu-api.js";
 const liveTransport={
   async listWaiting({gameId}){const {rooms}=await request("rooms");return gameId?rooms.filter(r=>r.game_id===gameId):rooms;},
   listGames:async()=> (await request("rooms")).games,
-  createRoom:({gameId,name,capacity})=>request("room_create",{game_id:gameId,name,capacity}),
+  createRoom:({gameId,name,capacity,bankerRounds})=>request("room_create",{game_id:gameId,name,capacity,...(bankerRounds!==undefined?{banker_rounds:bankerRounds}:{})}),
   joinRoom:({roomId})=>request("room_join",{room_id:roomId}),
   leaveRoom:({roomId})=>request("room_leave",{room_id:roomId}),
   room:({roomId})=>request("room_sync",{room_id:roomId}),
@@ -16,7 +16,7 @@ export function createMultiplayerClient({transport=null}={}){
   return Object.freeze({configured:Boolean(transport),
     listWaiting:(gameId=null)=>call("listWaiting",{gameId}),
     listGames:()=>call("listGames",{}),
-    createRoom:(gameId,{name,capacity}={})=>call("createRoom",{gameId,name,capacity}),
+    createRoom:(gameId,{name,capacity,bankerRounds}={})=>call("createRoom",{gameId,name,capacity,bankerRounds}),
     joinRoom:roomId=>call("joinRoom",{roomId}),
     leaveRoom:roomId=>call("leaveRoom",{roomId}),
     room:roomId=>call("room",{roomId}),

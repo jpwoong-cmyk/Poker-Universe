@@ -1,5 +1,6 @@
 import {request,getSession,signInUrl,roomUrl,byId,element,button,poll} from "./pu-api.js";
-import {multiplayer} from "./multiplayer.js";
+import {multiplayer} from "./multiplayer.js?v=classic-tables-1";
+import {mountPatio} from "./classics-patio.js?v=classic-tables-1";
 
 const $=byId,params=new URL(location.href).searchParams;
 const themes={
@@ -14,7 +15,44 @@ const directory={name:"Game rooms.",kicker:"POKER UNIVERSE / MULTIPLAYER",list:"
 // directory has a game selector and an independently controlled list filter.
 const requested=params.get("game"),scope=Object.hasOwn(themes,requested)?requested:null;
 let filter="",requestedRoom=params.get("room"),active=null,games=[],rooms=[],loaded=false;
-let stop=()=>{},busy=false,leaving=false,epoch=0,createOpen=!scope;
+let stop=()=>{},busy=false,leaving=false,epoch=0,createOpen=!scope,patio=null;
+const tableGame=id=>id==="big-two"||id==="in-between";
+const classicGame=id=>tableGame(id)||id==="ban-luck";
+function bankerLabel(value){
+  if(value===0)return "Same banker for the whole match";
+  if(value===1)return "Rotate every round";
+  return "Rotate every "+value+" rounds";
+}
+function seatPosition(el,i,count){
+  const angle=2*Math.PI*i/count;
+  el.style.setProperty("--seat-x",(50+41*Math.sin(angle)).toFixed(2)+"%");
+  el.style.setProperty("--seat-y",(50+38*Math.cos(angle)).toFixed(2)+"%");
+}
+function browseChairs(id){
+  const count=id==="big-two"?4:8,root=$("classic-browse-seats");
+  if(root.dataset.count===String(count))return;
+  root.dataset.count=String(count);
+  root.replaceChildren(...Array.from({length:count},(_,i)=>{const chair=element("span",undefined,"classic-chair");seatPosition(chair,i,count);return chair;}));
+}
+function showPatioSeats(n){
+  if(!patio)return;
+  const seats=Math.max(3,Math.min(8,Number(n)||6));
+  $("patio-seat-label").textContent=seats+" seats";
+  patio.setSeats(seats);
+}
+function setClassicView(id,waiting){
+  const isTable=tableGame(id),isPatio=id==="ban-luck";
+  $("classic-browse-table").hidden=!isTable||waiting;
+  $("classic-wait-stage").hidden=!isTable||!waiting;
+  const stage=$("classic-wait-stage"),players=$("players");
+  if(isTable&&waiting){if(players.parentNode!==stage)stage.append(players);}
+  else if(players.parentNode===stage)stage.after(players);
+  if(isTable&&!waiting)browseChairs(id);
+  $("patio-view").hidden=!isPatio;
+  if(isPatio&&!patio)patio=mountPatio($("patio-canvas"),$("patio-reset"),$("patio-left"),$("patio-right"));
+  if(isPatio)patio.draw();
+  $("engine-note").textContent=classicGame(id)?"Wins and losses only. No real-money wagering, chips or balances. Multiplayer waiting rooms are live; gameplay is not connected yet.":"Multiplayer waiting rooms are live. Matches cannot start until each multiplayer game engine is released.";
+}
 $("sign-in").href=signInUrl();
 const status=s=>$("status").textContent=s;
 const themeFor=id=>themes[id]||directory;
@@ -30,6 +68,7 @@ function applyTheme(id,waiting=false){
   $("room-description").textContent=waiting?"Gather your players and mark yourself ready.":t.description;
   $("list-heading").textContent=t.list;
   $("room-name").placeholder=t.placeholder;
+  setClassicView(id,waiting);
   const back=$("back-game");
   back.hidden=!t.back;
   if(t.back){back.href=t.back;back.textContent=t.backLabel;}
@@ -58,10 +97,14 @@ function fail(e){
 function option(value,label){const o=element("option",label);o.value=value;return o;}
 function selectSeats(){
   const g=games.find(x=>x.id===$("game").value),cap=$("capacity");
+  const isBanLuck=g?.id==="ban-luck";
+  $("banker-wrap").hidden=!isBanLuck;
+  $("banker-rounds").disabled=!isBanLuck;
   cap.replaceChildren();
   if(!g){cap.disabled=true;$("create-button").disabled=true;return;}
   cap.replaceChildren(...Array.from({length:g.max_seats-g.min_seats+1},(_,i)=>{const n=g.min_seats+i;return option(String(n),String(n));}));
   cap.value=String(g.default_seats);cap.disabled=false;$("create-button").disabled=busy;
+  if(scope==="ban-luck"&&!active)showPatioSeats(g.default_seats);
 }
 function setupGames(data){
   const previouslySelected=$("game").value;
@@ -85,6 +128,7 @@ function renderList(){
     const meta=element("p",undefined,"pu-muted");
     meta.textContent=(scope?"":displayName(r.game_id,r.game)+" · ")+r.players+"/"+r.capacity+" players";
     text.append(meta);
+    if(r.game_id==="ban-luck"&&Number.isInteger(r.banker_rounds))text.append(element("p",bankerLabel(r.banker_rounds),"pu-muted banker-list-label"));
     const seats=element("div",undefined,"room-seat-meter");
     seats.setAttribute("aria-hidden","true");
     for(let i=0;i<r.capacity;i++)seats.append(element("span",undefined,i<r.players?"occupied":""));
@@ -111,6 +155,7 @@ async function refreshList(view){
 }
 function browse(){
   endWatch();active=null;applyTheme(scope);
+  if(scope==="ban-luck")showPatioSeats($("capacity").value||games.find(g=>g.id===scope)?.default_seats||6);
   $("gate").hidden=true;$("waiting").hidden=true;$("browser").hidden=false;
   $("browser").classList.toggle("is-scoped",Boolean(scope));
   $("filter-wrap").hidden=Boolean(scope);$("game-wrap").hidden=Boolean(scope);
@@ -127,6 +172,12 @@ function renderRoom(r){
   $("room-title").textContent=r.name;
   $("seat-count").textContent=r.players.length+"/"+r.capacity+" players · "+r.players.filter(p=>p.ready).length+" ready";
   $("room-code").textContent="Room ID: "+r.id;
+  $("banker-rule").hidden=r.game_id!=="ban-luck";
+  if(r.game_id==="ban-luck"){
+    const host=r.players.find(p=>p.host);
+    $("banker-rule").textContent="First banker: "+(host?.username||"Host")+" · "+bankerLabel(r.banker_rounds??1);
+    showPatioSeats(r.capacity);
+  }
   const me=r.players.find(p=>p.me);
   $("ready").textContent=me?.ready?"Not ready":"Ready";
   $("ready").disabled=!me;
@@ -136,7 +187,7 @@ function renderRoom(r){
     const el=element("div",undefined,"room-player");
     const label=element("span",String(i+1).padStart(2,"0"),"room-seat-number");
     const info=element("div",undefined,"room-player-info");
-    info.append(element("strong",p.username+(p.me?" (you)":"")),element("span",p.host?"Host":"Player","pu-muted"));
+    info.append(element("strong",p.username+(p.me?" (you)":"")),element("span",p.host?(r.game_id==="ban-luck"?"Host · first banker":"Host"):"Player","pu-muted"));
     const ready=element("span",p.ready?"Ready":"Waiting",p.ready?"room-ready ready":"room-ready");
     el.append(label,info,ready);return el;
   });
@@ -144,6 +195,10 @@ function renderRoom(r){
     const el=element("div",undefined,"room-player room-player-open");
     el.append(element("span",String(i+1).padStart(2,"0"),"room-seat-number"),element("span","Open seat","pu-muted"));
     players.push(el);
+  }
+  if(tableGame(r.game_id)){
+    const mine=Math.max(0,r.players.findIndex(p=>p.me));
+    players.forEach((el,i)=>seatPosition(el,(i-mine+r.capacity)%r.capacity,r.capacity));
   }
   $("players").replaceChildren(...players);
 }
@@ -171,6 +226,7 @@ async function join(id){
   }
 }
 $("game").onchange=selectSeats;
+$("capacity").onchange=()=>{if(scope==="ban-luck")showPatioSeats($("capacity").value);};
 $("directory-filter").onchange=()=>{filter=$("directory-filter").value;renderList();};
 $("create-toggle").onclick=()=>showCreate(!createOpen,!createOpen);
 $("close-create").onclick=()=>{showCreate(false);$("create-toggle").focus();};
@@ -181,7 +237,9 @@ $("create").onsubmit=async e=>{
   if(!games.some(g=>g.id===gameId))return;
   busy=true;$("create-button").disabled=true;status("Creating room…");
   try{
-    watch(await multiplayer.createRoom(gameId,{name:$("room-name").value.trim(),capacity:Number($("capacity").value)}));
+    const options={name:$("room-name").value.trim(),capacity:Number($("capacity").value)};
+    if(gameId==="ban-luck")options.bankerRounds=Number($("banker-rounds").value);
+    watch(await multiplayer.createRoom(gameId,options));
     $("room-name").value="";createOpen=!scope;status("");
   }catch(e){fail(e);}
   finally{busy=false;selectSeats();}
