@@ -13,4 +13,4 @@ $("codes-done").onclick=async()=>{$("new-pass").textContent="";$("new-recovery")
 for(const k of ["music","speech","effects"])$(k).oninput=()=>{$(k+"-value").textContent=$(k).value+"%";};
 $("settings-form").onsubmit=async e=>{e.preventDefault();try{await request("settings",{settings:Object.fromEntries(["music","speech","effects"].map(k=>[k,Number($(k).value)]))});message("Settings saved.");}catch(e){message(e.message);}};
 $("logout").onclick=async()=>{try{await request("logout");setSession("");authView();message("Signed out.");}catch(e){if(e.status===401){setSession("");authView();}message(e.message);}};
-if(getSession())profile().catch(e=>{authView();message(e.message);});else{authView();message("");}
+if(getSession())profile().catch(e=>{authView();message(e.message);});else{authView();if(new URL(location.href).searchParams.get("mode")==="register")toggle("register");message("");}

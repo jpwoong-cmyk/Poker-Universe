@@ -4,7 +4,7 @@ const dbUrl = Deno.env.get("SUPABASE_DB_URL");
 if (!dbUrl) throw new Error("Database connection unavailable");
 const sql = postgres(dbUrl, { max: 1, prepare: false, idle_timeout: 10, connect_timeout: 10 });
 const origin = "https://jpwoong-cmyk.github.io";
-const actions = new Set(["register","login","recover","me","settings","collection","logout","lounge_sync","lounge_send","lounge_leave","rooms","room_create","room_join","room_sync","room_ready","room_leave","room_invite"]);
+const actions = new Set(["register","login","recover","me","settings","collection","logout","lounge_guest","lounge_sync","lounge_send","lounge_leave","rooms","room_create","room_join","room_sync","room_ready","room_leave","room_invite"]);
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const enc = new TextEncoder();
 const hash = async (s: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(s))),b=>b.toString(16).padStart(2,"0")).join("");
@@ -34,6 +34,41 @@ Deno.serve(async req=>{
     if(!incoming || typeof incoming!=="object" || Array.isArray(incoming)) return reply({error:"Invalid request"},400);
     const action=incoming.action;
     if(typeof action!=="string" || !actions.has(action)) return reply({error:"Unknown action"},400);
+    // Public read-only Lounge snapshot. No guest session, message, or account is created.
+    if(action==="lounge_guest") {
+      const [row]=await sql`WITH active_sessions AS (
+  SELECT id,user_id FROM pokeruniverse.user_sessions WHERE expires_at>now()
+), active_lounge AS (
+  SELECT l.session_id,s.user_id FROM pokeruniverse.lounge_sessions l
+  JOIN active_sessions s ON s.id=l.session_id
+  WHERE l.heartbeat_at>=now()-interval '2 minutes'
+), active_rooms AS (
+  SELECT r.id,r.game_id,g.name AS game,r.name,r.capacity,
+         count(p.session_id)::int AS players,r.created_at
+  FROM pokeruniverse.game_rooms r
+  JOIN pokeruniverse.games g ON g.id=r.game_id
+  JOIN pokeruniverse.game_room_players p ON p.room_id=r.id
+  JOIN active_sessions s ON s.id=p.session_id
+  WHERE p.heartbeat_at>=now()-interval '2 minutes'
+  GROUP BY r.id,g.name
+  HAVING bool_or(p.session_id=r.host_session)
+  ORDER BY r.created_at DESC LIMIT 200
+), recent_messages AS (
+  SELECT m.id,m.body,m.room_id,m.created_at,u.username
+  FROM pokeruniverse.lounge_messages m
+  JOIN active_lounge l ON l.session_id=m.session_id
+  JOIN pokeruniverse.users u ON u.id=l.user_id
+  WHERE m.created_at>=date_trunc('day',now() AT TIME ZONE 'Asia/Singapore') AT TIME ZONE 'Asia/Singapore'
+  AND (m.room_id IS NULL OR EXISTS(SELECT 1 FROM active_rooms r WHERE r.id=m.room_id))
+  ORDER BY m.id DESC LIMIT 150
+)
+SELECT jsonb_build_object(
+  'online',(SELECT count(*)::int FROM active_lounge),
+  'rooms',coalesce((SELECT jsonb_agg(to_jsonb(r) ORDER BY r.created_at DESC) FROM active_rooms r),'[]'::jsonb),
+  'messages',coalesce((SELECT jsonb_agg(to_jsonb(m) ORDER BY m.id) FROM recent_messages m),'[]'::jsonb)
+) AS result`;
+      return reply(row.result);
+    }
     const auth=["register","login","recover"].includes(action);
     const input:Record<string,unknown>={};
     let newToken="",passcode="",recovery="";
