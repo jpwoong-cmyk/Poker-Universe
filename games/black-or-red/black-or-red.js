@@ -5,6 +5,7 @@ import {verifyConnection} from '../../AI/connection.js';
 import {llm as sharedAI} from '../../AI/llm.js';
 import {mountConnection,openConnection} from '../../AI/ai-selector.js';
 import {setupGameModes} from '../../core/game-modes.js';
+import {multiplayer} from '../../core/multiplayer.js';
 import {newMatch,play,legalActions,placementError,territorySummary,COLORS} from './bor-engine.js';
 import {chooseMove} from './bor-ai.js';
 
@@ -48,7 +49,7 @@ for(const p of pockets)p.addEventListener('click',()=>{if(!state)return;if(selec
 async function advanceAI(){if(!state||state.ended||state.turn!==1||busy)return;const g=generation;busy=true;failed=false;render();try{while(g===generation&&state&&!state.ended&&state.turn===1){const snapshot=state;const request=new AbortController();controller=request;const timer=setTimeout(()=>request.abort(),45000);let action;try{action=await chooseMove(snapshot,client,request.signal);}finally{clearTimeout(timer);}if(g!==generation||state!==snapshot)return;state=play(snapshot,1,action);render();}}catch(e){if(g===generation){failed=true;errorText=e.message;}}finally{if(g===generation){controller=null;busy=false;render();}}}
 function stop(){generation++;controller?.abort();controller=null;state=null;client=null;busy=failed=false;selected=null;inspectId=null;positions.clear();cancelDrag();clear(hand);pockets.forEach(p=>{clear(p.querySelector('.pocket-card'));p.classList.remove('occupied');});$('bor-match').hidden=true;$('bor-connect').hidden=false;$('connect-status').textContent='';}
 function start(){generation++;controller?.abort();controller=null;busy=failed=false;selected=null;inspectId=null;positions.clear();cancelDrag();state=newMatch();$('bor-connect').hidden=true;$('bor-match').hidden=false;syncLedger();render();}
-setupGameModes({dialog:$('bor-mode'),triggers:[entry],onSinglePlayer(){board.hidden=false;$('game-title').focus({preventScroll:true});board.scrollIntoView({behavior:motion(),block:'start'});if(!state)beginConnected();},onMultiplayer(){stop();board.hidden=true;return 'The second seat is not connected to live matchmaking yet. This is a waiting-screen preview; no room has been created.';}});
+setupGameModes({dialog:$('bor-mode'),triggers:[entry],onSinglePlayer(){board.hidden=false;$('game-title').focus({preventScroll:true});board.scrollIntoView({behavior:motion(),block:'start'});if(!state)beginConnected();},onMultiplayer(){stop();board.hidden=true;location.assign(multiplayer.lobbyUrl('black-or-red'));return 'Opening BLACK OR RED waiting rooms…';}});
 $('leave-seat').addEventListener('click',()=>{stop();board.hidden=true;entry.focus();entry.scrollIntoView({behavior:motion(),block:'center'});});
 $('clear-table').addEventListener('click',()=>{if(!state||!client)return;if(!state.ended&&!confirm('End this match and start a new deal?'))return;start();});$('retry-ai').addEventListener('click',advanceAI);
 mountConnection();
