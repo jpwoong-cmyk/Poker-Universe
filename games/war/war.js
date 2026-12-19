@@ -1,4 +1,4 @@
-import {mountUniverseAudio} from '../../core/universe-audio.js';
+import {mountUniverseAudio} from '../../core/universe-audio.js?v=room-music-1';
 import {setupGameModes} from '../../core/game-modes.js';
 import {verifyConnection} from '../../AI/connection.js';
 import {llm as sharedAI} from '../../AI/llm.js';
@@ -14,4 +14,4 @@ setupGameModes({dialog:document.getElementById('game-mode-dialog'),triggers,onSi
 document.querySelector('[data-return-brief]').addEventListener('click',()=>{stop();board.hidden=true;triggers[0].focus({preventScroll:true});triggers[0].scrollIntoView({behavior:behavior(),block:'center'});});
 document.getElementById('war-connect-button').addEventListener('click',beginConnected);
 
-const intro=mountUniverseAudio({header:document.querySelector('.front-header')});
+const intro=mountUniverseAudio({header:document.querySelector('.front-header'),musicSrc:new URL('War_Room.mp3',import.meta.url),musicVolume:0.35});
