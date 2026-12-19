@@ -1,0 +1,184 @@
+/* Room-only styles. The Lounge, account, and individual game pages are unaffected. */
+.pu-rooms-page {
+  --room-surface:#171815;
+  --room-field:#111210;
+  --room-panel-ink:var(--ink);
+  --room-panel-muted:var(--muted);
+  --room-panel-line:var(--line);
+  --room-accent:var(--gold);
+  --room-action-ink:var(--bg);
+  --room-button:transparent;
+  --room-ready:#8ca78d;
+  --room-head-font:Georgia,serif;
+}
+.pu-rooms-page .room-main{max-width:1220px;padding-block:34px 54px;min-height:76vh}
+.room-hero{padding:18px 0 24px;margin:0 0 18px}
+.room-hero .room-hero-text{position:relative;max-width:790px}
+.room-hero h1{font-family:var(--room-head-font);font-size:clamp(42px,7.2vw,84px);line-height:1.04;letter-spacing:-.055em;margin:12px 0;color:var(--ink);overflow-wrap:anywhere}
+.room-hero .room-desc{font-size:15px;color:var(--muted);max-width:680px;margin:0}
+.room-browser{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.8fr);gap:20px;align-items:start}
+.room-browser .room-create-panel{grid-column:1;grid-row:1}
+.room-browser .room-list-panel{grid-column:2;grid-row:1;min-height:280px}
+.room-browser.is-scoped{grid-template-columns:minmax(0,1fr)}
+.room-browser.is-scoped .room-list-panel{grid-column:1}
+.room-browser.is-scoped.has-create{grid-template-columns:minmax(0,1.65fr) minmax(235px,.85fr)}
+.room-browser.is-scoped.has-create .room-create-panel{grid-column:2;grid-row:1}
+.room-browser .pu-panel,.room-waiting,.pu-rooms-page #gate{
+  background:var(--room-surface);border-color:var(--room-panel-line);color:var(--room-panel-ink)
+}
+.pu-rooms-page .pu-panel h2{font-family:var(--room-head-font);font-size:clamp(22px,3vw,29px);line-height:1.15;margin:0}
+.pu-rooms-page .pu-panel label,.pu-rooms-page .pu-panel .pu-muted{color:var(--room-panel-muted)}
+.pu-rooms-page .pu-panel input,.pu-rooms-page .pu-panel select{
+  background:var(--room-field);color:var(--room-panel-ink);border:1px solid var(--room-panel-line);padding:12px
+}
+.pu-rooms-page .pu-panel .pu-button{background:var(--room-button);border-color:var(--room-accent);color:var(--room-panel-ink);min-height:42px;font-weight:600;border-radius:0}
+.pu-rooms-page .pu-panel .pu-button:hover{background:var(--room-accent);color:var(--room-action-ink)}
+.pu-rooms-page .pu-panel .pu-button.secondary{border-color:var(--room-panel-line);background:transparent}
+.pu-rooms-page .pu-panel .pu-button.secondary:hover{background:var(--room-accent);color:var(--room-action-ink)}
+.pu-rooms-page .pu-panel .pu-button:disabled{opacity:.45;cursor:not-allowed;background:transparent;color:var(--room-panel-muted)}
+.pu-rooms-page .pu-panel :focus-visible{outline:2px solid var(--room-accent);outline-offset:3px}
+.room-list-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+.room-list-header h2{margin-bottom:4px!important}
+.room-list-actions{display:flex;align-items:end;gap:12px;flex-wrap:wrap;max-width:100%}
+.room-list-actions #filter-wrap{min-width:155px;max-width:100%}
+.room-list-actions label{font-size:12px;margin:0 0 4px}
+.room-list-panel .pu-room-list{max-height:560px}
+.room-list-item{padding:16px 1px;border-bottom-color:var(--room-panel-line);gap:16px}
+.room-list-item strong{font-size:17px;line-height:1.3;letter-spacing:-.015em}
+.room-list-item .pu-muted{margin:4px 0;font-size:13px}
+.room-list-text{min-width:0}
+.room-list-item .pu-button{min-width:76px}
+.room-seat-meter{display:flex;gap:4px;margin-top:7px;flex-wrap:wrap}
+.room-seat-meter span{width:16px;height:5px;background:var(--room-panel-line)}
+.room-seat-meter .occupied{background:var(--room-accent)}
+.room-empty{padding:27px 10px 32px;text-align:center;border:1px dashed var(--room-panel-line);min-height:136px;display:grid;justify-items:center;align-content:center;gap:13px}
+.room-empty p{margin:0}
+.room-create-panel .pu-row{margin-bottom:18px}
+.room-create-panel form{gap:15px}
+.room-create-panel .pu-button{margin-top:2px}
+.room-plain-button{background:none;border:0;padding:5px;color:var(--room-panel-muted);font-size:13px;text-decoration:underline}
+.room-waiting{max-width:880px;margin:0 auto;padding:24px}
+.room-waiting-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--room-panel-line)}
+.room-waiting-head .eyebrow{color:var(--room-accent);margin:0 0 7px}
+.room-waiting-head h2{overflow-wrap:anywhere}
+.room-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:22px 0}
+.room-player{display:flex;gap:11px;align-items:center;min-width:0;background:var(--room-field);border:1px solid var(--room-panel-line);padding:15px;min-height:76px}
+.room-player-open{border-style:dashed;background:transparent}
+.room-seat-number{font:12px/1.5 monospace;color:var(--room-panel-muted);flex-shrink:0}
+.room-player-info{display:grid;gap:2px;flex:1;min-width:0}
+.room-player-info strong{font-size:15px;overflow-wrap:anywhere}
+.room-ready{font:12px/1.4 Arial,sans-serif;color:var(--room-panel-muted);flex-shrink:0}
+.room-ready.ready{color:var(--room-ready);font-weight:700}
+.room-waiting-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.room-code{overflow-wrap:anywhere;font-size:12px!important}
+.room-engine-note{font-size:13px;color:var(--muted);margin-top:12px!important;max-width:800px}
+.pu-rooms-page .pu-status{margin-top:14px}
+.pu-rooms-page #gate h2{margin-bottom:10px}
+.pu-rooms-page #gate .pu-button{margin-top:12px}
+
+/* WAR: the existing field-brief palette and banner. */
+.pu-rooms-page[data-room-theme="war"]{
+ --bg:#1b1d17;--ink:#e5dac0;--muted:#c0b59a;--gold:#c4b087;--line:#575442;
+ --room-surface:#29271f;--room-field:#1d2019;--room-accent:#c7b58c;--room-action-ink:#1b1d17;
+ --room-button:#313429;--room-ready:#b1ce96;--room-head-font:Impact,"Arial Black","Arial Narrow",sans-serif;
+}
+[data-room-theme="war"] .room-hero{
+ min-height:215px;display:flex;align-items:center;padding:26px clamp(20px,4vw,46px);
+ border-block:1px solid #77705a;background:linear-gradient(90deg,#161a13f5 0%,#191d15db 35%,#171a12b0 65%,#16190d70),url("../assets/pictures/war-banner.png") center right/cover; 
+}
+[data-room-theme="war"] .room-hero h1{font-size:clamp(58px,10vw,116px);text-transform:uppercase;letter-spacing:.015em;color:#d3c09b;text-shadow:2px 3px #171911}
+[data-room-theme="war"] .room-hero .room-desc{color:#e0d6bd}
+[data-room-theme="war"] .room-list-panel,[data-room-theme="war"] .room-create-panel,[data-room-theme="war"] .room-waiting{border-top:3px solid #8b8c6e}
+[data-room-theme="war"] .pu-panel h2{font-weight:800;letter-spacing:.025em;text-transform:uppercase}
+[data-room-theme="war"] .pu-button{font:700 12px/1.4 monospace;letter-spacing:.04em;text-transform:uppercase}
+[data-room-theme="war"] .room-list-item{padding-inline:12px;background:#1e221a;border-left:3px solid #777e61;margin:0 0 8px;border-bottom:1px solid var(--line)}
+[data-room-theme="war"] .room-player{border-left:3px solid #8a9070}
+[data-room-theme="war"] .room-seat-number{color:#c4b087}
+
+/* BLACK OR RED: a private-table plaque and restrained brass details. */
+.pu-rooms-page[data-room-theme="black-or-red"]{
+ --bg:#100d0e;--ink:#f1e7d3;--muted:#c2b49c;--gold:#d3b77c;--line:#594634;
+ --room-surface:#1d1719;--room-field:#100d0e;--room-accent:#d3b77c;--room-action-ink:#201014;
+ --room-button:#661b2b;--room-ready:#b3ca92;--room-head-font:Georgia,serif;
+}
+[data-room-theme="black-or-red"] .room-hero{
+ background:#240f17;border:1px solid #94774c;box-shadow:inset 0 0 0 4px #171113,inset 0 0 0 5px #5d4934;
+ text-align:center;padding:32px 24px;min-height:198px;display:grid;place-items:center
+}
+[data-room-theme="black-or-red"] .room-hero h1{font-weight:normal;color:#f0ddbb;text-transform:uppercase;font-size:clamp(40px,7vw,83px);letter-spacing:-.045em}
+[data-room-theme="black-or-red"] .room-hero .room-desc{margin:auto}
+[data-room-theme="black-or-red"] .room-list-panel,[data-room-theme="black-or-red"] .room-create-panel,[data-room-theme="black-or-red"] .room-waiting{border-color:#7b6240}
+[data-room-theme="black-or-red"] .room-list-item{border-bottom:1px solid #715738;padding-inline:4px}
+[data-room-theme="black-or-red"] .room-seat-meter .occupied{background:#d03b50}
+[data-room-theme="black-or-red"] .room-player{background:#24181b;border-color:#725a3e}
+
+/* DAI DI: competitive poker club, navy board and emerald action colour. */
+.pu-rooms-page[data-room-theme="big-two"]{
+ --bg:#0d1722;--ink:#eff1eb;--muted:#b3c2c8;--gold:#76d3b1;--line:#354b57;
+ --room-surface:#142530;--room-field:#0e1d27;--room-accent:#76d3b1;--room-action-ink:#0b211a;
+ --room-button:#183f36;--room-ready:#8de0bd;--room-head-font:Arial,"Helvetica Neue",sans-serif;
+}
+[data-room-theme="big-two"] .room-hero{background:#10252b;border-bottom:2px solid #4aaf91;border-left:5px solid #4aaf91;padding:24px clamp(20px,4vw,40px)}
+[data-room-theme="big-two"] .room-hero h1{font-weight:700;letter-spacing:-.045em}
+[data-room-theme="big-two"] .pu-panel h2{font-size:24px;font-weight:650;letter-spacing:-.035em}
+[data-room-theme="big-two"] .room-list-item{padding:15px 8px}
+[data-room-theme="big-two"] .room-list-item:nth-child(even){background:#10202b}
+[data-room-theme="big-two"] .room-list-item:last-child{border-bottom:1px solid var(--line)}
+[data-room-theme="big-two"] .room-seat-meter span{width:22px;height:4px}
+[data-room-theme="big-two"] .room-player{border-left:3px solid #4aaf91}
+
+/* BAN LUCK: festive red, warm ivory and lacquered gold accents. */
+.pu-rooms-page[data-room-theme="ban-luck"]{
+ --bg:#751d27;--ink:#fff3da;--muted:#f2d3b0;--gold:#f2ca82;--line:#ad664a;
+ --room-surface:#fff1d7;--room-field:#fff9ed;--room-panel-ink:#40201c;--room-panel-muted:#725044;
+ --room-panel-line:#d5b78e;--room-accent:#982b30;--room-action-ink:#fff5dd;--room-button:#f6e4c5;
+ --room-ready:#2b6d3d;--room-head-font:Georgia,"Times New Roman",serif;
+}
+[data-room-theme="ban-luck"] .room-hero{border:2px solid #e4ba72;background:#861f2b;padding:24px clamp(20px,4vw,38px);text-align:center;box-shadow:inset 0 0 0 5px #721a25,inset 0 0 0 6px #d6b075;display:grid;place-items:center}
+[data-room-theme="ban-luck"] .room-hero h1{color:#fff0ca}
+[data-room-theme="ban-luck"] .room-hero .room-desc{margin:auto}
+[data-room-theme="ban-luck"] .pu-panel{color-scheme:light;border:1px solid #d0a46e;border-top:4px solid #dbaf66}
+[data-room-theme="ban-luck"] .pu-panel h2{color:#7f232b;font-weight:normal}
+[data-room-theme="ban-luck"] .room-list-item{border-bottom:1px solid #d9bc93}
+[data-room-theme="ban-luck"] .room-list-item .pu-button{color:#7f232b}
+[data-room-theme="ban-luck"] .room-list-item .pu-button:hover{color:var(--room-action-ink)}
+[data-room-theme="ban-luck"] .room-create-panel .pu-button{border-color:#982b30}
+[data-room-theme="ban-luck"] .room-player{background:#fff8e9;border-color:#d8b88c}
+[data-room-theme="ban-luck"] .room-player-open{background:transparent}
+
+/* IN-BETWEEN: high tension, dark felt and hazard amber/red edges. */
+.pu-rooms-page[data-room-theme="in-between"]{
+ --bg:#161318;--ink:#f2eadf;--muted:#c9b8ac;--gold:#f3b256;--line:#49383c;
+ --room-surface:#252025;--room-field:#19161a;--room-accent:#f3b256;--room-action-ink:#20140b;
+ --room-button:#3e2b20;--room-ready:#aed09b;--room-head-font:"Arial Black",Impact,Arial,sans-serif;
+}
+[data-room-theme="in-between"] .room-hero{border:1px solid #8a4c38;border-left:5px solid #dd5b48;border-right:5px solid #efa747;background:#231b20;padding:25px clamp(20px,4vw,38px)}
+[data-room-theme="in-between"] .room-hero h1{font-weight:900;text-transform:uppercase;letter-spacing:-.035em;color:#ffc567;font-style:italic}
+[data-room-theme="in-between"] .room-list-panel,[data-room-theme="in-between"] .room-create-panel,[data-room-theme="in-between"] .room-waiting{border-top:3px solid #e99a43}
+[data-room-theme="in-between"] .pu-panel h2{font-family:Arial,sans-serif;font-weight:750;text-transform:uppercase;letter-spacing:.015em}
+[data-room-theme="in-between"] .room-list-item{padding-inline:12px;background:#1b171b;border-left:3px solid #d35846;margin-bottom:8px}
+[data-room-theme="in-between"] .room-seat-meter span{width:12px;height:7px;transform:skew(-13deg)}
+[data-room-theme="in-between"] .room-player{border-left:3px solid #da694c}
+[data-room-theme="in-between"] .pu-button{font-weight:700}
+
+@media (max-width:760px){
+ .pu-rooms-page .room-main{padding-block:20px 35px}
+ .room-hero{padding:10px 0 18px;margin-bottom:12px}
+ .room-browser,.room-browser.is-scoped.has-create{grid-template-columns:1fr;gap:14px}
+ .room-browser .room-list-panel,.room-browser.is-scoped .room-list-panel{grid-column:1;grid-row:1;min-height:0}
+ .room-browser .room-create-panel,.room-browser.is-scoped.has-create .room-create-panel{grid-column:1;grid-row:2}
+ .room-list-header{align-items:stretch}
+ .room-list-actions{align-items:end}
+ .room-list-panel .pu-room-list{max-height:480px}
+ .room-waiting{padding:15px}
+ .room-waiting-actions .pu-button{flex:1 1 auto}
+ .room-hero .room-desc{font-size:14px}
+ [data-room-theme="war"] .room-hero{min-height:180px}
+ [data-room-theme="black-or-red"] .room-hero{min-height:168px}
+}
+@media(max-width:360px){
+ .room-list-item .pu-button{min-width:55px;padding-inline:9px}
+ .room-list-header{gap:10px}
+ .room-hero h1{font-size:40px}
+ [data-room-theme="in-between"] .room-hero h1{font-size:32px}
+}
