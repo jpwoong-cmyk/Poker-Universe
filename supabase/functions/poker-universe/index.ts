@@ -4,13 +4,39 @@ const dbUrl = Deno.env.get("SUPABASE_DB_URL");
 if (!dbUrl) throw new Error("Database connection unavailable");
 const sql = postgres(dbUrl, { max: 1, prepare: false, idle_timeout: 10, connect_timeout: 10 });
 const origin = "https://jpwoong-cmyk.github.io";
-const actions = new Set(["register","login","recover","me","settings","collection","logout","lounge_guest","lounge_sync","lounge_send","lounge_leave","rooms","room_create","room_join","room_sync","room_ready","room_leave","room_invite"]);
+const actions = new Set(["register","login","recover","change_passcode","me","settings","collection","logout","lounge_guest","lounge_sync","lounge_send","lounge_leave","rooms","room_create","room_join","room_sync","room_ready","room_leave","room_invite"]);
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const enc = new TextEncoder();
 const hash = async (s: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(s))),b=>b.toString(16).padStart(2,"0")).join("");
 const token = () => Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
 function code(n: number) {
   return Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>alphabet[b&31]).join("");
+}
+// Six-character passcodes are intentionally simpler than recovery codes.
+const shortAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+const validShort = (s: string) => /^[A-Z0-9]{6}$/.test(s) && /[A-Z]/.test(s) && /[0-9]/.test(s);
+const validPass = (s: string) => validShort(s) || /^[A-HJ-NP-Z2-9]{20}$/.test(s);
+function shortCode() {
+  for (;;) {
+    let s="";
+    while(s.length<6) {
+      for(const b of crypto.getRandomValues(new Uint8Array(8))) {
+        if(b<252 && s.length<6) s+=shortAlphabet[b%36];
+      }
+    }
+    if(validShort(s)) return s;
+  }
+}
+// Use existing server-only secret as a pepper; no project-wide changes needed.
+// Legacy 20-character code digests still work. A rotated DB URL requires recovery.
+async function passDigest(username: string, entered: string) {
+  const user=username.toLowerCase();
+  if(entered.length===20) return hash("pu-pass:"+user+":"+entered);
+  const pepper=await crypto.subtle.importKey("raw",enc.encode(dbUrl!),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  const salt=await crypto.subtle.sign("HMAC",pepper,enc.encode("pu-passcode-v2:"+user));
+  const key=await crypto.subtle.importKey("raw",enc.encode(entered),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:600000},key,256);
+  return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,"0")).join("");
 }
 const pretty = (s: string) => s.match(/.{1,4}/g)!.join("-");
 const normalize = (v: unknown) => typeof v==="string" ? v.toUpperCase().replace(/[\s-]/g,"") : "";
@@ -83,8 +109,8 @@ SELECT jsonb_build_object(
       ipHash=await hash("pu-ip:"+dbUrl+":"+ip);
       if(action==="login") {
         const entered=normalize(incoming.passcode);
-        if(!/^[A-HJ-NP-Z2-9]{20}$/.test(entered)) return reply({error:"Enter the generated 20-character passcode."},400);
-        input.pass_hash=await hash("pu-pass:"+username.toLowerCase()+":"+entered);
+        if(!validPass(entered)) return reply({error:"Enter your 6-character passcode (or original 20-character passcode)."},400);
+        input.pass_hash=await passDigest(username,entered);
       }
       if(action==="recover") {
         const entered=normalize(incoming.recovery);
@@ -92,8 +118,8 @@ SELECT jsonb_build_object(
         input.recovery_hash=await hash("pu-recover:"+username.toLowerCase()+":"+entered);
       }
       if(action!=="login") {
-        passcode=code(20); recovery=code(32);
-        input.new_pass_hash=await hash("pu-pass:"+username.toLowerCase()+":"+passcode);
+        passcode=shortCode(); recovery=code(32);
+        input.new_pass_hash=await passDigest(username,passcode);
         input.new_recovery_hash=await hash("pu-recover:"+username.toLowerCase()+":"+recovery);
       }
       newToken=token(); input.new_token_hash=await hash("pu-session:"+newToken);
@@ -101,6 +127,17 @@ SELECT jsonb_build_object(
       const session=req.headers.get("x-pu-session")||"";
       if(!/^[a-f0-9]{64}$/.test(session)) return reply({error:"Please sign in."},401);
       tokenHash=await hash("pu-session:"+session);
+      if(action==="change_passcode") {
+        const username=typeof incoming.username==="string"?incoming.username.trim():"";
+        const current=normalize(incoming.current_passcode);
+        const replacement=typeof incoming.new_passcode==="string"?incoming.new_passcode.trim().toUpperCase():"";
+        if(!/^[A-Za-z0-9_]{3,24}$/.test(username)||!validPass(current)) return reply({error:"Enter your current passcode."},400);
+        if(!validShort(replacement)) return reply({error:"Use exactly 6 characters, including at least one letter and one number."},400);
+        input.username=username;
+        input.pass_hash=await passDigest(username,current);
+        input.new_pass_hash=await passDigest(username,replacement);
+        newToken=token(); input.new_token_hash=await hash("pu-session:"+newToken);
+      }
       if(action==="lounge_send") input.body=typeof incoming.body==="string"?incoming.body:"";
       if(action==="settings") {
         const s=incoming.settings;
@@ -123,9 +160,9 @@ SELECT jsonb_build_object(
     const [row]=await sql`select pokeruniverse.api(${action}, ${sql.json(input)}::jsonb, ${tokenHash}, ${ipHash}) as result`;
     const result=row.result;
     if(result.error) return reply({error:result.error},result.status||400);
-    if(auth) {
+    if(auth || action==="change_passcode") {
       result.token=newToken;
-      if(passcode) {result.passcode=pretty(passcode); result.recovery=pretty(recovery);}
+      if(passcode) {result.passcode=passcode.toLowerCase(); result.recovery=pretty(recovery);}
     }
     return reply(result);
   } catch(e) {
