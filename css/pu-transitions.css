@@ -1,0 +1,92 @@
+/* Poker Universe — screen transitions. No navigation interception or layout changes. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Native same-origin navigation: the old and new pages crossfade when supported. */
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 220ms;
+    animation-timing-function: ease-in-out;
+  }
+  ::view-transition { pointer-events: none; }
+
+  @keyframes pu-page-enter {
+    from { opacity: .65; }
+    to { opacity: 1; }
+  }
+
+  @keyframes pu-screen-enter {
+    from { opacity: .45; }
+    to { opacity: 1; }
+  }
+
+  @keyframes pu-backdrop-enter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Fallback for ordinary loads and browsers without cross-document transitions.
+     Leave the existing page background, navigation and scroll position intact. */
+  body > :is(main, .universe-shell) {
+    animation: pu-page-enter 180ms ease-out;
+  }
+
+  /* Modern browsers can suppress the entry effect during a native crossfade.
+     Starting-style avoids restarting it when that crossfade finishes. */
+  @supports selector(:active-view-transition) {
+    body > :is(main, .universe-shell) {
+      animation: none;
+      transition: opacity 180ms ease-out;
+    }
+
+    @starting-style {
+      body > :is(main, .universe-shell) { opacity: .65; }
+    }
+
+    html:active-view-transition body > :is(main, .universe-shell) {
+      opacity: 1;
+      transition: none;
+    }
+  }
+
+  /* Only screen-level elements animate when revealed. Polling, cards, hands,
+     countdowns, combat, chat messages and individual player seats do not. */
+  .pu-gateway :is(#catalog-universes, #catalog-classics):not([hidden]),
+  .pu-account-page :is(#auth, #codes, #profile):not([hidden]),
+  .pu-rooms-page :is(#gate, #browser, #waiting, #create-panel, #patio-view):not([hidden]),
+  .pu-universe-screen :is(.pu-universe-intro, #live-battle, #casino-game):not([hidden]),
+  .preview-page #preview-workspace:not([hidden]) {
+    animation: pu-screen-enter 200ms ease-out;
+  }
+
+  /* Mode chooser, rules, field reports, AI connection, achievements, etc. */
+  dialog[open] {
+    animation: pu-screen-enter 180ms ease-out;
+  }
+
+  dialog[open]::backdrop {
+    animation: pu-backdrop-enter 180ms ease-out;
+  }
+
+  dialog[open] :is([data-mode-menu], [data-mode-waiting]):not([hidden]) {
+    animation: pu-screen-enter 150ms ease-out;
+  }
+
+  /* The existing compact Lounge switches between the two panels, rather than
+     navigating to another document. Animate only the newly displayed panel. */
+  @media (max-width: 760px) {
+    .pu-lounge-page #online[data-view="chat"] > #lounge-chat,
+    .pu-lounge-page #online[data-view="rooms"] > #lounge-rooms,
+    .pu-adaptive-header.nav-open > nav {
+      animation: pu-screen-enter 180ms ease-out;
+    }
+  }
+}
+
+/* Respect the system motion preference, including native page transitions. */
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}

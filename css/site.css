@@ -1,3 +1,4 @@
+@import url("./pu-transitions.css?v=1");
 /* Poker Universe v0.5 */
 :root{color-scheme:dark;--bg:#111210;--ink:#eee8d9;--muted:#aaa79c;--gold:#c4a66c;--line:#39382f}
 *{box-sizing:border-box}

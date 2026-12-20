@@ -1,3 +1,4 @@
+@import url("./pu-transitions.css?v=1");
 /* Screen-based universe layout. Uses the available viewport in both orientations,
    not a specific device width. The original scene artwork and palette remain. */
 html:has(.pu-universe-screen){height:100%;overflow:hidden;scroll-behavior:auto}
