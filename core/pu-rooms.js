@@ -187,7 +187,9 @@ function renderRoom(r){
     const el=element("div",undefined,"room-player");
     const label=element("span",String(i+1).padStart(2,"0"),"room-seat-number");
     const info=element("div",undefined,"room-player-info");
-    info.append(element("strong",p.username+(p.me?" (you)":"")),element("span",p.host?(r.game_id==="ban-luck"?"Host · first banker":"Host"):"Player","pu-muted"));
+    const playerName=element("strong",p.username+(p.me?" (you)":""));
+    playerName.title=playerName.textContent;
+    info.append(playerName,element("span",p.host?(r.game_id==="ban-luck"?"Host · first banker":"Host"):"Player","pu-muted"));
     const ready=element("span",p.ready?"Ready":"Waiting",p.ready?"room-ready ready":"room-ready");
     el.append(label,info,ready);return el;
   });
