@@ -1,4 +1,4 @@
-import {setupUniverseScreen,setupHandPager} from '../../core/universe-screen.js?v=adaptive-1';
+import {setupUniverseScreen,setupHandPager,compactUniverse} from '../../core/universe-screen.js?v=mobile-only-1';
 import {mountUniverseAudio} from '../../core/universe-audio.js?v=room-music-1';
 import {createCard,destroyCard} from '../../cards/shared/card-core.js';
 import {CARD_BY_ID} from '../../cards/shared/deck.js';
@@ -40,9 +40,10 @@ function renderPots(){
   }
   for(const c of COLORS)$(`lease-${c}-total`).textContent=totals[c];
 }
-const ledger=$('lease-ledger');
-function syncLedger(){ledger.open=true;$('lease-pot-toggle').tabIndex=0;}
-syncLedger();
+const ledger=$('lease-ledger'),wideLedger=matchMedia('(min-width: 1000px)');
+function syncLedger(){ledger.open=compactUniverse.matches||wideLedger.matches;$('lease-pot-toggle').tabIndex=!compactUniverse.matches&&wideLedger.matches?-1:0;}
+ledger.addEventListener('toggle',()=>{if(!compactUniverse.matches&&wideLedger.matches&&!ledger.open)ledger.open=true;});
+wideLedger.addEventListener('change',syncLedger);syncLedger();
 function render(){if(!state)return;renderPots();for(const [i,seat,counts] of [[0,'.player-seat','your-reserves'],[1,'.opponent-seat','enemy-reserves']]){const p=state.players[i];for(const c of COLORS)board.querySelector(`${seat} .${c}-score b`).textContent=p.score[c];$(counts).textContent=`${p.hand.length} hand · ${p.deck.length} deck`;}
   $('move-count').textContent=`MOVE ${String(state.ended?state.move:state.move+1).padStart(2,'0')}`;$('turn-status').textContent=state.ended?'FINAL SCORES':failed?'OPPONENT CONNECTION FAILED':state.turn===0?'YOUR TURN':'OPPONENT TURN';$('retry-ai').hidden=!failed;
   renderTable();const handScroll=hand.scrollLeft;clear(hand);for(const id of state.players[0].hand){const b=node('button','sample-card');b.type='button';b.dataset.card=id;b.disabled=!canPlay();b.setAttribute('aria-label',name(id));b.setAttribute('aria-pressed',String(selected===id));showCard(b,id);hand.append(b);bindCard(b,id);}hand.scrollLeft=handScroll;
@@ -51,12 +52,12 @@ function render(){if(!state)return;renderPots();for(const [i,seat,counts] of [[0
 function commit(id,pocket,point){if(!canPlay())return;const action=legalActions(state,0).find(a=>a.card===id&&a.spot===pocket.dataset.id);if(!action){say(placementError(state,id,pocket.dataset.id)||'This move is not available.');return;}const r=pocket.getBoundingClientRect();const pos=point?{x:(point.x-r.left-r.width/2)/r.width*100,y:(point.y-r.top-r.height/2)/r.height*100}:{x:0,y:0};try{state=play(state,0,action);positions.set(state.move,pos);selected=null;render();advanceAI();}catch(e){say(e.message);}}
 function targetAt(x,y){return document.elementFromPoint(x,y)?.closest('.pocket')||null;}
 function bindCard(b,id){let suppress=false;b.addEventListener('click',()=>{if(suppress||!canPlay())return;selected=selected===id?null:id;for(const el of hand.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.card===selected));say(selected?`${name(id)} selected. Choose an eligible territory.`:'Selection cleared.');});b.addEventListener('pointerdown',e=>{if(e.button!==0||drag||!canPlay())return;suppress=false;const r=b.getBoundingClientRect();drag={pointer:e.pointerId,id,x:e.clientX,y:e.clientY,dx:r.left+r.width/2-e.clientX,dy:r.top+r.height/2-e.clientY,ghost:null};b.setPointerCapture?.(e.pointerId);});b.addEventListener('pointermove',e=>{if(drag?.pointer!==e.pointerId)return;if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5){suppress=true;const ghost=node('div','drag-ghost');ghost.style.width=`${b.getBoundingClientRect().width}px`;showCard(ghost,id);document.body.append(ghost);drag.ghost=ghost;}if(!drag.ghost)return;const x=e.clientX+drag.dx,y=e.clientY+drag.dy;drag.ghost.style.left=`${x}px`;drag.ghost.style.top=`${y}px`;const t=targetAt(x,y)||targetAt(e.clientX,e.clientY);pockets.forEach(p=>p.classList.toggle('drop-target',p===t&&!placementError(state,id,p.dataset.id)));});b.addEventListener('pointerup',e=>{if(drag?.pointer!==e.pointerId)return;const point={x:e.clientX+drag.dx,y:e.clientY+drag.dy},target=drag.ghost&&(targetAt(point.x,point.y)||targetAt(e.clientX,e.clientY));cancelDrag();if(target)commit(id,target,point);});b.addEventListener('pointercancel',cancelDrag);b.addEventListener('lostpointercapture',()=>{if(drag?.pointer!=null)cancelDrag();});}
-for(const p of pockets)p.addEventListener('click',()=>{if(!state)return;if(selected&&canPlay()){commit(selected,p);return;}inspectId=p.dataset.id;inspect();$('territory-inspector').open=true;screen.report('territory-inspector');say(`${spotName(inspectId)} details opened.`);});
+for(const p of pockets)p.addEventListener('click',()=>{if(!state)return;if(selected&&canPlay()){commit(selected,p);return;}inspectId=p.dataset.id;inspect();$('territory-inspector').open=true;if(screen.report('territory-inspector'))say(`${spotName(inspectId)} details opened.`);else say(`${spotName(inspectId)} details are below your hand.`);});
 async function advanceAI(){if(!state||state.ended||state.turn!==1||busy)return;const g=generation;busy=true;failed=false;render();try{while(g===generation&&state&&!state.ended&&state.turn===1){const snapshot=state;const request=new AbortController();controller=request;const timer=setTimeout(()=>request.abort(),45000);let action;try{action=await chooseMove(snapshot,client,request.signal);}finally{clearTimeout(timer);}if(g!==generation||state!==snapshot)return;state=play(snapshot,1,action);render();}}catch(e){if(g===generation){failed=true;errorText=e.message;}}finally{if(g===generation){controller=null;busy=false;render();}}}
 function stop(){clear($('inspect-content'));$('inspect-content').textContent='Choose a spot to see its control and contributions.';$('inspect-title').textContent='Territory details';generation++;controller?.abort();controller=null;state=null;client=null;busy=failed=false;selected=null;inspectId=null;positions.clear();cancelDrag();clear(hand);pockets.forEach(p=>{clear(p.querySelector('.pocket-card'));p.classList.remove('occupied');});$('bor-match').hidden=true;$('bor-connect').hidden=false;$('connect-status').textContent='';}
 function start(){generation++;controller?.abort();controller=null;busy=failed=false;selected=null;inspectId=null;positions.clear();cancelDrag();state=newMatch();$('bor-connect').hidden=true;$('bor-match').hidden=false;syncLedger();render();}
-setupGameModes({dialog:$('bor-mode'),triggers:[entry],onSinglePlayer(){if(!state)beginConnected();},onMultiplayer(){stop();board.hidden=true;location.assign(multiplayer.lobbyUrl('black-or-red'));return 'Opening BLACK OR RED waiting rooms…';}});
-$('leave-seat').addEventListener('click',()=>{stop();screen.exit();entry.focus({preventScroll:true});});
+setupGameModes({dialog:$('bor-mode'),triggers:[entry],onSinglePlayer(){screen.begin();if(!state)beginConnected();},onMultiplayer(){stop();board.hidden=true;location.assign(multiplayer.lobbyUrl('black-or-red'));return 'Opening BLACK OR RED waiting rooms…';}});
+$('leave-seat').addEventListener('click',()=>{stop();screen.exit();entry.focus({preventScroll:true});if(!screen.isCompact)entry.scrollIntoView({behavior:motion(),block:'center'});});
 $('clear-table').addEventListener('click',()=>{if(!state||!client)return;if(!state.ended&&!confirm('End this match and start a new deal?'))return;start();});$('retry-ai').addEventListener('click',advanceAI);
 mountConnection();
 async function beginConnected(){
@@ -80,3 +81,4 @@ const intro=mountUniverseAudio({header:document.querySelector('.casino-header'),
 
 const screen=setupUniverseScreen({board,intro:[document.querySelector('.casino-banner'),document.querySelector('.casino-entry')],rules:$('table-rules'),header:document.querySelector('.casino-header'),reports:[{node:$('lease-ledger'),title:'Lease pots'},{node:$('territory-inspector'),title:'Territory'},{node:document.querySelector('.territory-inspector:last-child'),title:'History'}]});
 setupHandPager(hand);
+compactUniverse.addEventListener('change',syncLedger);syncLedger();

@@ -1,5 +1,7 @@
 /* Poker Universe — screen transitions. No navigation interception or layout changes. */
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (max-width: 980px),
+       (prefers-reduced-motion: no-preference) and (max-width: 1200px) and (orientation: landscape) and (max-height: 520px),
+       (prefers-reduced-motion: no-preference) and (pointer: coarse) and (max-width: 1366px) {
   /* Native same-origin navigation: the old and new pages crossfade when supported. */
   @view-transition {
     navigation: auto;

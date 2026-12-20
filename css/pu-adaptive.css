@@ -1,8 +1,8 @@
 /* Fluid shared layout. Desktop structure remains unchanged. */
 .pu-nav-toggle,.pu-lounge-tabs{display:none}
-.pu-adaptive-header nav>*{min-width:0}
-.pu-main input:not([type=range]),.pu-main select{min-width:0;max-width:100%}
 @media(max-width:760px){
+  .pu-adaptive-header nav>*{min-width:0}
+  .pu-main input:not([type=range]),.pu-main select{min-width:0;max-width:100%}
   .pu-adaptive-header{position:relative;z-index:20;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;min-height:56px;padding:6px clamp(12px,3.5vw,24px)}
   .pu-adaptive-header .brand{min-height:44px;min-width:44px;justify-content:center}
   .pu-adaptive-header .brand-logo{width:clamp(30px,9vw,42px);height:clamp(30px,9vw,42px)}

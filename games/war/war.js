@@ -5,7 +5,7 @@ import {llm as sharedAI} from '../../AI/llm.js';
 import {mountConnection,openConnection} from '../../AI/ai-selector.js';
 import {multiplayer} from '../../core/multiplayer.js';
 import {mountBattlefield} from './war-battlefield.js?v=adaptive-1';
-import {setupUniverseScreen,setupHandPager} from '../../core/universe-screen.js?v=adaptive-1';
+import {setupUniverseScreen,setupHandPager} from '../../core/universe-screen.js?v=mobile-only-1';
 const board=document.getElementById('live-battle'),heading=document.getElementById('battle-title'),triggers=document.querySelectorAll('[data-start-game]');
 const behavior=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 const ui=mountBattlefield();mountConnection();let generation=0,started=false;
@@ -25,8 +25,8 @@ async function beginConnected(){
   }catch(e){if(g===generation)say(e.message);}finally{btn.disabled=false;}
 }
 function stop(){generation++;started=false;ui.stop();}
-setupGameModes({dialog:document.getElementById('game-mode-dialog'),triggers,onSinglePlayer(){if(!started)beginConnected();},onMultiplayer(){board.hidden=true;stop();location.assign(multiplayer.lobbyUrl('war'));return 'Opening WAR waiting rooms…';}});
-document.querySelector('[data-return-brief]').addEventListener('click',()=>{stop();screen.exit();triggers[0].focus({preventScroll:true});});
+setupGameModes({dialog:document.getElementById('game-mode-dialog'),triggers,onSinglePlayer(){screen.begin();if(!started)beginConnected();},onMultiplayer(){board.hidden=true;stop();location.assign(multiplayer.lobbyUrl('war'));return 'Opening WAR waiting rooms…';}});
+document.querySelector('[data-return-brief]').addEventListener('click',()=>{stop();screen.exit();triggers[0].focus({preventScroll:true});if(!screen.isCompact)triggers[0].scrollIntoView({behavior:behavior(),block:'center'});});
 document.getElementById('war-connect-button').addEventListener('click',beginConnected);
 
 const intro=mountUniverseAudio({header:document.querySelector('.front-header'),musicSrc:new URL('War_Room.mp3',import.meta.url),musicVolume:0.35});
