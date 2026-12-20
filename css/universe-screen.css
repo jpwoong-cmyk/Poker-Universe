@@ -1,0 +1,267 @@
+/* Screen-based universe layout. Uses the available viewport in both orientations,
+   not a specific device width. The original scene artwork and palette remain. */
+html:has(.pu-universe-screen){height:100%;overflow:hidden;scroll-behavior:auto}
+body.pu-universe-screen{
+  height:100vh;height:100dvh;min-height:0;overflow:hidden;display:grid;
+  grid-template-rows:auto minmax(0,1fr);gap:0;padding-bottom:env(safe-area-inset-bottom,0px);
+  --screen-gap:clamp(4px,1dvh,12px);
+  --screen-pad:clamp(6px,2vw,24px);
+}
+.pu-universe-screen>.front-header,.pu-universe-screen>.casino-header{
+  width:100%;min-width:0;max-width:none;min-height:44px;margin:0;gap:8px;
+  display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;
+  padding:4px var(--screen-pad);padding-top:max(4px,env(safe-area-inset-top,0px));
+}
+.pu-universe-screen :is(.front-header,.casino-header)>span:not(#pu-connection-anchor){flex:1;text-align:center}
+.pu-universe-screen .pu-connection-trigger{min-height:36px}
+.pu-universe-screen>.front-footer,.pu-universe-screen>.casino-footer{display:none}
+.pu-universe-screen>.front-shell,.pu-universe-screen>.casino-shell{width:100%;max-width:1520px;height:100%;min-height:0;padding:0 var(--screen-pad) var(--screen-gap);margin:0 auto;display:grid;grid-template-rows:minmax(0,1fr)}
+.pu-universe-intro{height:100%;min-height:0;display:flex;flex-direction:column;gap:var(--screen-gap);overflow:auto;overscroll-behavior:contain}
+.pu-universe-intro .front-hero{min-height:0;height:100%;flex:1;align-items:center}
+.pu-universe-intro .hero-copy{padding:clamp(12px,4dvh,48px) clamp(12px,5vw,64px);max-width:100%}
+.pu-universe-intro .hero-copy h1{font-size:clamp(64px,min(25vw,25dvh),228px);margin:clamp(4px,2dvh,20px) 0}
+.pu-universe-intro .hero-line{font-size:clamp(20px,min(6vw,5dvh),38px);line-height:1.12}
+.pu-universe-intro .hero-note{font-size:clamp(13px,2.2dvh,18px);margin:10px 0}
+.pu-universe-intro .hero-actions{gap:8px;margin-top:clamp(10px,4dvh,28px)}
+.pu-universe-intro .hero-actions .field-link{min-height:44px}
+.pu-universe-intro .casino-banner{flex:1;min-height:0;height:auto;padding:8px 0}
+.pu-universe-intro .title-plaque{width:min(68%,590px);padding:clamp(12px,3dvh,35px) 8px}
+.pu-universe-intro .title-plaque h1{font-size:clamp(38px,min(12vw,14dvh),105px);margin:8px 0 4px}
+.pu-universe-intro .casino-entry{padding:var(--screen-gap) 0}
+.pu-universe-intro .entry-actions{margin-top:8px;gap:12px}
+.pu-universe-intro .casino-entry p{font-size:clamp(14px,2.4dvh,21px);line-height:1.25}
+.pu-audio-menu{position:relative;flex:none;color:inherit;text-transform:none;letter-spacing:normal;font:13px Arial,sans-serif}
+.pu-audio-menu summary{list-style:none;cursor:pointer;min-height:36px;display:flex;align-items:center;padding:5px 10px;border:1px solid currentColor}
+.pu-audio-menu summary::-webkit-details-marker{display:none}
+.pu-audio-panel{position:absolute;z-index:50;right:0;top:calc(100% + 6px);display:grid;gap:8px;background:var(--bg,#211e19);border:1px solid currentColor;padding:12px;width:min(270px,85vw);box-shadow:0 12px 25px #000a}
+.pu-audio-panel [role=group]{justify-content:space-between}
+.pu-audio-panel button{min-height:38px}
+.pu-audio-panel input{min-height:32px}
+.pu-screen-dialog{position:fixed;inset:0;margin:auto;width:min(92vw,820px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;background:var(--bg,#211e19);color:var(--ink,#eee5d0);border:1px solid #bca06b;padding:clamp(12px,3vw,24px);box-shadow:0 20px 40px #0009}
+.pu-screen-dialog::backdrop{background:#000b}
+.pu-screen-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.pu-screen-dialog-head h2{font:normal 24px Georgia,serif;margin:0}
+.pu-screen-dialog-head button,.pu-report-tools button,.pu-hand-strip>button{background:transparent;border:1px solid currentColor;color:inherit;font:13px Arial,sans-serif;min-height:36px;padding:6px 9px;cursor:pointer}
+.pu-screen-dialog .battle-brief,.pu-screen-dialog .table-rules,.pu-screen-dialog .war-log,.pu-screen-dialog .territory-inspector{margin:0;padding:0;max-width:none}
+.pu-screen-dialog .lease-ledger{width:100%;margin:0}
+.pu-screen-dialog .lease-ledger summary{pointer-events:auto;cursor:pointer}
+.pu-screen-dialog .lease-ledger .pot-toggle-icon{display:inline}
+.pu-screen-dialog .playing-rules{line-height:1.5}
+.pu-universe-screen dialog:not([open]){display:none!important}
+.pu-universe-screen .mode-dialog,.pu-universe-screen .casino-mode{max-height:90dvh;overflow:auto}
+.pu-universe-screen .mode-head form button{min-width:44px;min-height:44px}
+.pu-match-screen :is(.live-battle,.casino-game){margin:0;border:0;padding:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--screen-gap)}
+.pu-match-screen :is(.live-battle,.casino-game)>:is(.section-heading,.game-heading){display:flex;flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:4px 8px;margin:0;padding:0 0 4px;border-bottom:1px solid #77654e70}
+.pu-match-screen .section-heading >span,.pu-match-screen .game-heading .eyebrow{display:none}
+.pu-match-screen .section-heading h2,.pu-match-screen .game-heading h2{font:600 clamp(15px,2vw,22px)/1.2 Arial,sans-serif;margin:0}
+.pu-report-tools{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-left:auto}
+.pu-report-tools button,.pu-match-screen .return-brief,.pu-match-screen #leave-seat{width:auto;min-height:36px;margin:0;letter-spacing:0;font:13px/1.2 Arial,sans-serif;padding:5px 8px}
+.pu-match-screen #leave-seat{border:1px solid currentColor}
+.pu-match-screen :is(.war-connect,.bor-connect){align-self:center;justify-self:center;margin:0;max-width:min(100%,600px);overflow:auto;max-height:100%}
+.pu-hand-strip{display:flex;align-items:center;min-width:0;gap:4px;width:100%;max-width:100%;min-height:0}
+.pu-hand-strip>button{flex:0 0 30px;padding:0;font-size:25px;height:44px;display:none}
+.pu-hand-strip.can-page>button{display:block}
+.pu-hand-strip>button:disabled{opacity:.35}
+.pu-hand-strip>div{flex:1 1 0;min-width:0;min-height:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-inline:contain;justify-content:safe center;flex-wrap:nowrap}
+.pu-hand-strip>div>button{flex:none;max-width:none}
+.pu-match-screen .pu-card-front{padding:5%;font-size:clamp(16px,19cqw,24px)}
+.pu-match-screen .pu-card-symbol{font-size:clamp(22px,44cqw,66px)}
+.pu-match-screen .war-card-fallback,.pu-match-screen .sample-fallback{font-size:clamp(15px,4vw,23px)}
+/* WAR: dashboard, two lines, hand and controls. */
+.pu-match-screen #war-match{min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto auto;gap:var(--screen-gap)}
+.pu-match-screen .war-command,.pu-match-screen .war-hand-head{flex-wrap:nowrap;margin:0;gap:4px;font-size:clamp(11px,2vw,14px)}
+.pu-match-screen .war-command strong{font-size:clamp(11px,2.5vw,14px)}
+.pu-match-screen .war-order{margin:0;min-height:0;font-size:clamp(12px,2vw,14px);line-height:1.3;max-height:3.9em;overflow:auto;scrollbar-width:thin}
+.pu-match-screen .war-theatre{min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:4px}
+.pu-match-screen .war-side{display:flex;gap:4px;align-items:center;min-width:0}
+.pu-match-screen .war-resource{flex:1;min-width:0;padding:3px 6px}
+.pu-match-screen .war-resource-head{margin:0;font:12px/1.3 Arial,sans-serif;gap:4px;text-transform:none}
+.pu-match-screen .war-resource-head strong{font:700 15px/1.1 Arial,sans-serif}
+.pu-match-screen .war-deck-stack,.pu-match-screen .war-tent{display:none}
+.pu-match-screen .field-stage{min-height:0;min-width:0}
+.pu-match-screen .field-board{height:100%;min-height:0;padding:clamp(3px,1dvh,12px);display:grid;grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr) auto;gap:3px}
+.pu-match-screen .field-label{margin:0;font-size:11px;letter-spacing:.04em}
+.pu-match-screen .field-label small{font-size:11px}
+.pu-match-screen .formation{width:100%;height:100%;min-height:0;max-width:860px;gap:clamp(3px,1.2vw,16px);align-items:stretch}
+.pu-match-screen .war-position{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;height:100%;gap:2px}
+.pu-match-screen .declaration{font-size:12px;min-width:0;padding:1px 5px;line-height:1.1}
+.pu-match-screen .war-slot{display:grid;place-items:center;flex:1 1 0;aspect-ratio:auto;width:100%;min-height:0;max-height:142px;max-width:106px}
+.pu-match-screen .war-slot .pu-card,.pu-match-screen .war-slot .field-card,.pu-match-screen .war-slot .war-card-fallback{width:100%!important;height:100%;max-height:100%;aspect-ratio:auto;max-width:none}
+.pu-match-screen .war-slot .pu-card-front{justify-content:center;align-items:center;padding:2px}
+.pu-match-screen .war-slot .pu-card-corner:first-child{font-size:clamp(16px,21cqw,24px);font-weight:700;white-space:nowrap}
+.pu-match-screen .war-slot .pu-card-corner-bottom{display:none}
+.pu-match-screen .war-slot .pu-card-symbol{font-size:clamp(16px,36cqw,52px)}
+.pu-match-screen .war-declare{height:26px;min-height:26px;font:14px/1 Arial,sans-serif;padding:2px}
+.pu-match-screen .war-result{font:10px/1.15 Arial,sans-serif;letter-spacing:0;overflow-wrap:normal;text-transform:none}
+.pu-match-screen .no-mans-land{margin:0;font-size:10px;line-height:1.2;gap:4px}
+.pu-match-screen .no-mans-land::before,.pu-match-screen .no-mans-land::after{height:3px}
+.pu-match-screen .war-hand-head h3{font:600 14px Arial,sans-serif}
+.pu-match-screen .war-hand{min-height:0;padding:3px 2px;gap:clamp(4px,1.3vw,10px);align-items:center}
+.pu-match-screen .war-hand-card{width:clamp(55px,min(17vw,11.8dvh),96px);padding:1px}
+.pu-match-screen .war-hand-card:hover:not(:disabled){transform:none}
+.pu-match-screen .war-hand-card[aria-pressed=true]{border-color:#e8ce88;outline:1px solid #e8ce88}
+.pu-match-screen .war-controls{margin:0;display:flex;gap:5px;min-height:0;flex-wrap:nowrap}
+.pu-match-screen .war-controls .field-link{min-height:40px;min-width:0;flex:1;justify-content:center;text-align:center;letter-spacing:0;font-size:clamp(12px,2vw,14px);line-height:1.1;padding:5px}
+.pu-match-screen .war-controls:not(:has(button:not([hidden]))){display:none}
+/* BLACK OR RED: focus on the table, not the ledger or history. */
+.pu-match-screen .casino-game{--playing-card-width:clamp(55px,min(17vw,12dvh),96px)}
+.pu-match-screen #bor-match{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:var(--screen-gap)}
+.pu-match-screen .match-head{margin:0;font-size:12px;gap:4px}
+.pu-match-screen #retry-ai{min-height:32px}
+.pu-match-screen .table-layout{display:block;min-height:0;overflow:visible}
+.pu-match-screen .table-main{height:100%;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:3px}
+.pu-match-screen .seat{flex-direction:row;justify-content:space-between;gap:4px;margin:0;letter-spacing:0;font-size:12px;line-height:1.2}
+.pu-match-screen .seat>span{min-width:0}
+.pu-match-screen .seat small{display:block;font-size:11px;margin:0;line-height:1.2}
+.pu-match-screen .score-pair{gap:3px;flex:none}
+.pu-match-screen .score-pair>span{font-size:10px;padding:3px 5px;gap:4px}
+.pu-match-screen .score-pair b{font-size:16px}
+.pu-match-screen .casino-table{height:100%;width:100%;max-width:900px;max-height:100%;aspect-ratio:auto;border-radius:46% / 46%;box-shadow:inset 0 0 0 3px #2b1f19,inset 0 0 0 4px #8c6b40}
+.pu-match-screen .table-felt{inset:3%;border-radius:inherit;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:4px;padding:clamp(9px,3%,22px) clamp(12px,5%,40px)}
+.pu-match-screen .table-ring{display:none}
+.pu-match-screen .pocket{position:relative;transform:none;left:auto;top:auto;width:100%;height:100%;min-height:0;aspect-ratio:auto;gap:0;justify-content:center;overflow:visible;border-radius:5px}
+.pu-match-screen .pocket.lease{width:100%;--octagon:polygon(10% 0,90% 0,100% 14%,100% 86%,90% 100%,10% 100%,0 86%,0 14%)}
+.pu-match-screen .pocket[data-id=rent]{grid-area:1/1}
+.pu-match-screen .pocket[data-id=draw]{grid-area:1/2}
+.pu-match-screen .pocket[data-id=earning]{grid-area:1/3}
+.pu-match-screen .pocket[data-id=lease-1]{grid-area:2/1}
+.pu-match-screen .pocket[data-id=lease-2]{grid-area:2/2}
+.pu-match-screen .pocket[data-id=lease-3]{grid-area:2/3}
+.pu-match-screen .pocket[data-id=lease-4]{grid-area:3/1}
+.pu-match-screen .pocket[data-id=lease-5]{grid-area:3/2}
+.pu-match-screen .pocket[data-id=lease-6]{grid-area:3/3}
+.pu-match-screen .pocket-label{font:700 clamp(12px,2.4vw,16px)/1.1 Arial,sans-serif;letter-spacing:0;z-index:4;position:relative}
+.pu-match-screen .pocket-label small{display:inline;font:inherit}
+.pu-match-screen .pocket.occupied .pocket-label{opacity:1}
+.pu-match-screen .pocket-card{position:relative;left:auto;top:auto;width:auto;height:auto;display:none;gap:3px;justify-content:center}
+.pu-match-screen .pocket.occupied .pocket-card{display:flex}
+.pu-match-screen .pocket-card .placed-card{position:relative;left:auto!important;top:auto!important;transform:none;width:auto;aspect-ratio:auto;filter:none;animation:none;display:flex;align-items:center;gap:1px;flex-direction:column}
+.pu-match-screen .placed-face{display:none}
+.placed-rank{display:none}
+.pu-match-screen .placed-rank{display:block;border:1px solid #a88d5d;background:#eee5d1;color:#171514;border-radius:3px;padding:1px 3px;font:700 clamp(14px,3.4vw,21px)/1.1 Arial,sans-serif;white-space:nowrap}
+.pu-match-screen .placed-rank.red{color:#a02736}
+.pu-match-screen .placed-owner,.pu-match-screen .placed-card[data-owner="1"] .placed-owner{position:static;font:700 9px/1 Arial,sans-serif;padding:1px 2px;border:0}
+.pu-match-screen .table-message{margin:0;min-height:0;max-width:none;font:13px/1.25 Arial,sans-serif;max-height:3.75em;overflow:auto;scrollbar-width:thin}
+.pu-match-screen .hand-tray{padding:3px 0;margin:0;width:100%;max-width:none;min-width:0;min-height:0}
+.pu-match-screen .hand-heading h3{font:600 14px Arial,sans-serif}
+.pu-match-screen .hand-heading button{min-height:28px}
+.pu-match-screen .sample-hand{min-height:0;padding:4px 2px;gap:clamp(4px,1.2vw,10px)}
+.pu-match-screen .sample-card{width:var(--playing-card-width);flex:none}
+.pu-match-screen .sample-card:hover{transform:none}
+.pu-match-screen .sample-card[aria-pressed=true]{outline:2px solid #f4cf86;outline-offset:0;transform:none}
+.pu-match-screen .hand-hint{display:none}
+/* Tall, wide screens can keep the familiar circular geometry and rendered cards. */
+@media (min-width:1000px) and (min-height:720px){
+  .pu-match-screen .war-theatre{grid-template-columns:minmax(90px,145px) minmax(0,1fr) minmax(90px,145px);grid-template-rows:minmax(0,1fr);gap:12px}
+  .pu-match-screen .war-side{display:grid;align-content:center;gap:8px}
+  .pu-match-screen .war-resource{padding:12px}
+  .pu-match-screen .war-deck-stack,.pu-match-screen .war-tent{display:grid}
+  .pu-match-screen .war-resource-head{margin-bottom:8px}
+  .pu-match-screen .casino-table{width:min(100%, calc((100dvh - 260px)*1.2));border-radius:50%}
+  .pu-match-screen .table-felt{display:block;padding:0}
+  .pu-match-screen .table-ring{display:block}
+  .pu-match-screen .pocket,.pu-match-screen .pocket.lease{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:16%;height:22%;border-radius:14%}
+  .pu-match-screen .pocket-label{font-size:14px}
+  .pu-match-screen .pocket-card{position:relative}
+}
+@media(max-width:760px){
+  .pu-universe-screen :is(.front-header,.casino-header)>span:not(#pu-connection-anchor){display:none}
+  .pu-universe-screen .front-header .return-link,.pu-universe-screen .casino-header>a{font-size:13px;letter-spacing:0}
+  .pu-universe-screen .pu-connection-trigger,.pu-audio-menu summary{min-height:40px}
+  .pu-universe-intro .hero-actions{flex-direction:row;flex-wrap:wrap}
+  .pu-universe-intro .hero-actions>*{flex:1 1 128px;width:auto}
+  .pu-universe-intro .front-hero{align-items:flex-end}
+  .pu-match-screen .section-heading h2,.pu-match-screen .game-heading>div{display:none}
+  .pu-match-screen .pu-report-tools{margin:0;flex:1;gap:3px}
+  .pu-match-screen .pu-report-tools button,.pu-match-screen .return-brief,.pu-match-screen #leave-seat{min-height:40px;font-size:12px;padding:5px 7px}
+}
+@media (max-height:650px){
+  .pu-match-screen .war-slot .pu-card-symbol{display:none}
+  .pu-match-screen .war-slot .pu-card-front{justify-content:center}
+  .pu-match-screen .war-hand-card,.pu-match-screen .sample-card{width:clamp(54px,min(17vw,11.8dvh),78px)}
+  .pu-match-screen .pu-card-front{font-size:16px}
+  .pu-match-screen .pu-card-corner-bottom{display:none}
+  .pu-match-screen .war-slot .pu-card-corner:first-child{font-size:clamp(14px,21cqw,20px)}
+  .pu-match-screen .war-declare{height:23px;min-height:23px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  body.pu-universe-screen{--screen-gap:3px;--screen-pad:6px}
+  .pu-universe-screen>.front-header,.pu-universe-screen>.casino-header{min-height:38px;padding-block:2px}
+  .pu-universe-screen .pu-connection-trigger,.pu-audio-menu summary{min-height:34px}
+  .pu-universe-intro .front-hero{align-items:center}
+  .pu-universe-intro .hero-copy{padding:8px 20px}
+  .pu-universe-intro .hero-copy h1{font-size:clamp(52px,22dvh,110px)}
+  .pu-universe-intro .hero-note{margin:4px 0}
+  .pu-universe-intro .hero-actions{margin-top:6px}
+  .pu-universe-intro .title-plaque{padding:8px}
+  .pu-universe-intro .title-plaque h1{font-size:clamp(33px,12dvh,60px)}
+  .pu-universe-intro .plaque-rule{margin:2px}
+  .pu-universe-intro .entry-actions{margin-top:3px}
+  .pu-universe-intro .casino-button{padding:8px 18px}
+  .pu-match-screen .section-heading h2,.pu-match-screen .game-heading>div{display:none}
+  .pu-match-screen .pu-report-tools{margin-left:0;flex:1}
+  .pu-match-screen .pu-report-tools button,.pu-match-screen .return-brief,.pu-match-screen #leave-seat{min-height:30px;padding:3px 7px}
+  .pu-match-screen #war-match{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:4px 8px}
+  .pu-match-screen .war-command{grid-area:1/1}
+  .pu-match-screen .war-order{grid-area:2/1;max-height:2.6em}
+  .pu-match-screen .war-theatre{grid-area:3/1/5/2}
+  .pu-match-screen .war-hand-head{grid-area:1/2/2/3}
+  .pu-match-screen #war-match>.pu-hand-strip{grid-area:2/2/4/3;align-self:center}
+  .pu-match-screen .war-controls{grid-area:4/2}
+  .pu-match-screen .war-hand-card,.pu-match-screen .sample-card{width:clamp(55px,15dvh,68px)}
+  .pu-match-screen .war-resource{padding:1px 4px}
+  .pu-match-screen .war-resource-head{font-size:11px}
+  .pu-match-screen .war-resource-head strong{font-size:13px}
+  .pu-match-screen .field-board{gap:1px;padding:2px}
+  .pu-match-screen .field-label,.pu-match-screen .field-label small,.pu-match-screen .no-mans-land{font-size:10px}
+  .pu-match-screen .declaration{font-size:11px}
+  .pu-match-screen .war-declare{min-height:20px;height:20px;font-size:12px;padding:0}
+  .pu-match-screen .war-result{font-size:9px}
+  .pu-match-screen #bor-match{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:4px 8px}
+  .pu-match-screen .match-head{grid-area:1/1}
+  .pu-match-screen .table-layout{grid-area:2/1/4/2}
+  .pu-match-screen .table-message{grid-area:1/2;max-height:3.75em}
+  .pu-match-screen .hand-tray{grid-area:2/2/4/3;align-self:center}
+  .pu-match-screen .table-felt{padding:4px 10px;gap:3px}
+  .pu-match-screen .pocket-label{font-size:12px}
+  .pu-match-screen .placed-rank{font-size:14px;padding:0 2px}
+  .pu-match-screen .placed-owner,.pu-match-screen .placed-card[data-owner="1"] .placed-owner{font-size:8px}
+}
+@media (prefers-reduced-motion:reduce){.pu-universe-screen *{scroll-behavior:auto!important}}
+
+/* Larger, uncompressed card artwork remains available on the territory inspector. */
+.pu-inspect-card{display:flex;align-items:center;gap:12px;margin:10px 0 18px}
+.pu-inspect-face{width:clamp(88px,26vw,140px);flex:none}
+.pu-inspect-face .pu-card{width:100%!important}
+@media(min-width:1100px) and (min-height:950px){
+  .pu-match-screen .pocket-card .placed-card{position:relative;width:clamp(38px,4vw,68px);aspect-ratio:190/270}
+  .pu-match-screen .placed-face{display:block}
+  .pu-match-screen .placed-rank{display:none}
+  .pu-match-screen .placed-owner,.pu-match-screen .placed-card[data-owner="1"] .placed-owner{position:absolute;bottom:0;top:auto;right:0;background:#1c1513}
+  .pu-match-screen .pocket.occupied .pocket-label{font-size:12px}
+  .pu-match-screen .pocket-card .placed-card .pu-card-front{font-size:14px;padding:3px}
+  .pu-match-screen .pocket-card .placed-card .pu-card-symbol{font-size:clamp(19px,36cqw,28px)}
+}
+
+.pu-universe-screen>.front-header,.pu-universe-screen>.casino-header,
+.pu-universe-screen>.front-shell,.pu-universe-screen>.casino-shell{
+ padding-left:max(var(--screen-pad),env(safe-area-inset-left,0px));
+ padding-right:max(var(--screen-pad),env(safe-area-inset-right,0px));
+}
+@media(max-height:520px) and (orientation:landscape){
+ .pu-match-screen .war-slot .pu-card-corner:first-child{font-size:14px}
+}
+.pu-intro-status{flex:none;max-width:100%;margin:0;padding:5px 8px;font:13px/1.3 Arial,sans-serif;color:var(--ink);background:#362e24;border:1px solid #8e7755;overflow-wrap:anywhere}
+@media(max-height:540px) and (orientation:portrait){
+ body.pu-universe-screen{--screen-gap:3px}
+ .pu-universe-screen>.front-header,.pu-universe-screen>.casino-header{min-height:38px}
+ .pu-universe-screen .pu-connection-trigger,.pu-audio-menu summary{min-height:34px}
+ .pu-match-screen .pu-report-tools button,.pu-match-screen .return-brief,.pu-match-screen #leave-seat{min-height:34px}
+ .pu-match-screen .war-resource{padding:1px 4px}
+ .pu-match-screen .war-resource-head strong{font-size:13px}
+ .pu-match-screen .war-hand-card,.pu-match-screen .sample-card{width:54px}
+ .pu-match-screen .war-controls .field-link{min-height:34px}
+ .pu-match-screen .war-order,.pu-match-screen .table-message{max-height:2.6em}
+ .pu-match-screen .war-declare{min-height:20px;height:20px}
+ .pu-match-screen .placed-rank{font-size:14px;padding:0 2px}
+}

@@ -15,7 +15,8 @@ const directory={name:"Game rooms.",kicker:"POKER UNIVERSE / MULTIPLAYER",list:"
 // directory has a game selector and an independently controlled list filter.
 const requested=params.get("game"),scope=Object.hasOwn(themes,requested)?requested:null;
 let filter="",requestedRoom=params.get("room"),active=null,games=[],rooms=[],loaded=false;
-let stop=()=>{},busy=false,leaving=false,epoch=0,createOpen=!scope,patio=null;
+const compactRooms=matchMedia('(max-width:760px)');
+let stop=()=>{},busy=false,leaving=false,epoch=0,createOpen=!scope&&!compactRooms.matches,patio=null;
 const tableGame=id=>id==="big-two"||id==="in-between";
 const classicGame=id=>tableGame(id)||id==="ban-luck";
 function bankerLabel(value){
@@ -75,12 +76,13 @@ function applyTheme(id,waiting=false){
 }
 function endWatch(){stop();epoch++;}
 function showCreate(open,focus=false){
-  createOpen=scope?open:true;
+  const toggleable=Boolean(scope)||compactRooms.matches;
+  createOpen=toggleable?open:true;
   $("create-panel").hidden=!createOpen;
-  $("create-toggle").hidden=!scope;
+  $("create-toggle").hidden=!toggleable;
   $("create-toggle").setAttribute("aria-expanded",String(createOpen));
   $("create-toggle").textContent=createOpen?"Hide create form":"+ Create room";
-  $("close-create").hidden=!scope;
+  $("close-create").hidden=!toggleable;
   $("browser").classList.toggle("has-create",createOpen);
   if(focus&&createOpen)$("room-name").focus();
 }
@@ -139,7 +141,7 @@ function renderList(){
   if(!nodes.length){
     const empty=element("div",undefined,"room-empty");
     empty.append(element("p",loaded?themeFor(scope).empty:"Loading available rooms…","pu-muted"));
-    if(loaded&&scope){
+    if(loaded&&(scope||compactRooms.matches)){
       const create=button("Create a room",()=>showCreate(true,true),"pu-button secondary");
       empty.append(create);
     }
@@ -232,6 +234,7 @@ $("capacity").onchange=()=>{if(scope==="ban-luck")showPatioSeats($("capacity").v
 $("directory-filter").onchange=()=>{filter=$("directory-filter").value;renderList();};
 $("create-toggle").onclick=()=>showCreate(!createOpen,!createOpen);
 $("close-create").onclick=()=>{showCreate(false);$("create-toggle").focus();};
+compactRooms.addEventListener("change",()=>{if(!scope&&!active){showCreate(!compactRooms.matches);renderList();}});
 $("create").onsubmit=async e=>{
   e.preventDefault();
   if(busy||!getSession())return;
@@ -242,7 +245,7 @@ $("create").onsubmit=async e=>{
     const options={name:$("room-name").value.trim(),capacity:Number($("capacity").value)};
     if(gameId==="ban-luck")options.bankerRounds=Number($("banker-rounds").value);
     watch(await multiplayer.createRoom(gameId,options));
-    $("room-name").value="";createOpen=!scope;status("");
+    $("room-name").value="";createOpen=!scope&&!compactRooms.matches;status("");
   }catch(e){fail(e);}
   finally{busy=false;selectSeats();}
 };

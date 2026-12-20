@@ -7,12 +7,12 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 export function mountBattlefield(){
   let state=null,client=null,draft=[],busy=false,failed=false,aiError="",controller=null,session=0;
   let reveal={revealed:0,resolved:0,active:-1,playing:false};
-  let drag=null;
+  let drag=null,selected=null;
   const humanTurn=()=>state&&actor(state)===0&&!busy&&!reveal.playing;
   const make=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n;};
   function clear(root){root.querySelectorAll('.pu-card').forEach(destroyCard);root.replaceChildren();}
   function showCard(parent,id){const info=CARD_BY_ID.get(id);const placeholder=make('div','war-card-fallback',`${info.rank} ${info.symbol}`);placeholder.classList.toggle('red-ink',info.color==='red');parent.append(placeholder);createCard(id,{width:'100%'}).then(card=>{if(placeholder.isConnected)placeholder.replaceWith(card);else destroyCard(card);}).catch(()=>{});}
-  function resetDraft(){draft=Array(5).fill(null);clearDrag();}
+  function resetDraft(){draft=Array(5).fill(null);selected=null;clearDrag();}
   function clearDrag(){
     const active=drag;drag=null;
     if(active){
@@ -25,7 +25,7 @@ export function mountBattlefield(){
   }
   function selectStateText(){
     if(drag?.id)return `Dragging: ${CARD_BY_ID.get(drag.id).name}`;
-    if(humanTurn())return `${draft.filter(Boolean).length}/${state.count} deployed`;
+    if(humanTurn())return selected?`${CARD_BY_ID.get(selected).rank}${CARD_BY_ID.get(selected).symbol} selected • tap a position`:`${draft.filter(Boolean).length}/${state.count} deployed`;
     return '';
   }
   function updateGhost(x,y){if(drag?.ghost)drag.ghost.style.transform=`translate(${x-drag.offsetX}px, ${y-drag.offsetY}px)`;}
@@ -38,13 +38,13 @@ export function mountBattlefield(){
   function placeCard(id,index){
     if(!humanTurn()||!Number.isInteger(index)||index<0||index>=state.count||!state.players[0].hand.includes(id))return;
     const existing=draft.find(o=>o?.id===id);
-    clearCardFromDraft(id);draft[index]=existing||{id,declared:rank(id)};render();
+    clearCardFromDraft(id);draft[index]=existing||{id,declared:rank(id)};selected=null;render();
   }
   function beginDrag(id,sourceIndex,source,event){
     if(!humanTurn()||drag)return;
     const rect=source.getBoundingClientRect();
     const ghost=make('div','war-drag-ghost');ghost.style.width=`${rect.width}px`;showCard(ghost,id);document.body.append(ghost);
-    drag={id,sourceIndex,source,pointer:event.pointerId,ghost,offsetX:event.clientX-rect.left,offsetY:event.clientY-rect.top};
+    drag={id,sourceIndex,source,pointer:event.pointerId,ghost,startX:event.clientX,startY:event.clientY,offsetX:event.clientX-rect.left,offsetY:event.clientY-rect.top};
     source.classList.add('drag-origin');document.body.classList.add('war-dragging');
     // Keep the captured source and draft intact until pointerup or cancellation.
     try{source.setPointerCapture?.(event.pointerId);}catch{}
@@ -52,7 +52,8 @@ export function mountBattlefield(){
   }
   function endDrag(event){
     if(!drag||event.pointerId!==drag.pointer)return;
-    const {id,sourceIndex}=drag;
+    const {id,sourceIndex,startX,startY}=drag;
+    if(Math.hypot(event.clientX-startX,event.clientY-startY)<6){clearDrag();if(sourceIndex!==null&&selected&&selected!==id){placeCard(selected,sourceIndex);return;}selected=selected===id?null:id;render();return;}
     const target=slotFromPoint(event.clientX,event.clientY);
     const onHand=!!document.elementFromPoint(event.clientX,event.clientY)?.closest('#war-hand');
     clearDrag();
@@ -96,7 +97,7 @@ export function mountBattlefield(){
       :busy?'Enemy commander is planning…'
       :s.phase==='revealed'?'Combat resolved. Winners returned to decks, losses removed, ties in recovery. Advance to the next turn.'
       :s.phase==='recovery'?'No engagement. Advance to the next turn.'
-      :humanTurn()?(s.phase==='defend'?'Press, drag and drop your cards. Defenders also choose declared ranks.':'Press, drag and drop your counter deployment.'):'Awaiting enemy orders.';
+      :humanTurn()?(s.phase==='defend'?'Drag or tap a card, then its position. Choose declared ranks.':'Drag or tap a card, then its position.'):'Awaiting enemy orders.';
 
     for(const [rootId,who] of [['war-enemy',1],['war-player',0]]){
       const root=$(rootId); clear(root);
@@ -121,7 +122,14 @@ export function mountBattlefield(){
             cardBox.classList.add('empty-card'); cardBox.textContent=active?`0${i+1}`:'—';
           }
         } else { cardBox.classList.add('inactive'); cardBox.textContent='—'; }
-        if(interactive && humanTurn()) cardBox.setAttribute('aria-label',`Deployment position ${i+1}`);
+        if(interactive && humanTurn()) {
+          cardBox.setAttribute('aria-label',`Deployment position ${i+1}${o?' '+CARD_BY_ID.get(o.id).name:''}`);
+          cardBox.setAttribute('role','button');cardBox.tabIndex=0;
+          const tap=()=>{if(selected)placeCard(selected,i);else if(o){selected=o.id;render();}};
+          // Occupied draggable slots use pointerup; empty slots use normal click.
+          cardBox.addEventListener('click',e=>{if(!o||e.detail===0)tap();});
+          cardBox.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap();}});
+        }
         const resultClass=resultClassFor(who,i); if(resultClass) {cardBox.classList.add(resultClass); if(i===reveal.active) cardBox.classList.add('result-active');}
         slot.append(cardBox);
 
@@ -143,10 +151,11 @@ export function mountBattlefield(){
       }
     }
 
-    const hand=$('war-hand'); clear(hand);
+    const hand=$('war-hand'),scroll=hand.scrollLeft; clear(hand);
     for(const id of mine.hand){
-      const used=s.orders[0]?.some(o=>o.id===id)||draft.some(o=>o?.id===id); const b=make('button','war-hand-card'); b.type='button'; b.disabled=!humanTurn()||Boolean(used); b.setAttribute('aria-label',CARD_BY_ID.get(id).name); b.classList.toggle('used',Boolean(used)); if(drag?.id===id)b.classList.add('drag-origin'); showCard(b,id); if(!used&&humanTurn()) bindDraggable(b,id,null); hand.append(b);
+      const used=s.orders[0]?.some(o=>o.id===id)||draft.some(o=>o?.id===id); const b=make('button','war-hand-card'); b.type='button'; b.disabled=!humanTurn()||Boolean(used); b.setAttribute('aria-label',CARD_BY_ID.get(id).name); b.classList.toggle('used',Boolean(used)); b.setAttribute('aria-pressed',String(selected===id));b.addEventListener('click',e=>{if(e.detail===0&&humanTurn()&&!used){selected=selected===id?null:id;render();}}); if(drag?.id===id)b.classList.add('drag-origin'); showCard(b,id); if(!used&&humanTurn()) bindDraggable(b,id,null); hand.append(b);
     }
+    hand.scrollLeft=scroll;
     $('war-selection').textContent=selectStateText();
     $('war-commit').hidden=!humanTurn(); $('war-commit').disabled=draft.filter(Boolean).length!==s.count; $('war-clear').hidden=!humanTurn(); $('war-next').hidden=!(!busy && !reveal.playing && ((s.phase==='revealed' && s.settled) || s.phase==='recovery' || ended)); $('war-next').textContent=ended?'New mission →':'Next turn →'; $('war-retry').hidden=!failed;
     const log=$('war-log'); log.replaceChildren(...s.log.slice(-12).map(x=>make('li','',x)));
