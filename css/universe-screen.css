@@ -17,20 +17,24 @@ body.pu-universe-screen{
 .pu-universe-screen .pu-connection-trigger{min-height:36px}
 .pu-universe-screen>.front-footer,.pu-universe-screen>.casino-footer{display:none}
 .pu-universe-screen>.front-shell,.pu-universe-screen>.casino-shell{width:100%;max-width:1520px;height:100%;min-height:0;padding:0 var(--screen-pad) var(--screen-gap);margin:0 auto;display:grid;grid-template-rows:minmax(0,1fr)}
-.pu-universe-intro{height:100%;min-height:0;display:flex;flex-direction:column;gap:var(--screen-gap);overflow:auto;overscroll-behavior:contain}
-.pu-universe-intro .front-hero{min-height:0;height:100%;flex:1;align-items:center}
-.pu-universe-intro .hero-copy{padding:clamp(12px,4dvh,48px) clamp(12px,5vw,64px);max-width:100%}
-.pu-universe-intro .hero-copy h1{font-size:clamp(64px,min(25vw,25dvh),228px);margin:clamp(4px,2dvh,20px) 0}
-.pu-universe-intro .hero-line{font-size:clamp(20px,min(6vw,5dvh),38px);line-height:1.12}
-.pu-universe-intro .hero-note{font-size:clamp(13px,2.2dvh,18px);margin:10px 0}
-.pu-universe-intro .hero-actions{gap:8px;margin-top:clamp(10px,4dvh,28px)}
-.pu-universe-intro .hero-actions .field-link{min-height:44px}
-.pu-universe-intro .casino-banner{flex:1;min-height:0;height:auto;padding:8px 0}
-.pu-universe-intro .title-plaque{width:min(68%,590px);padding:clamp(12px,3dvh,35px) 8px}
-.pu-universe-intro .title-plaque h1{font-size:clamp(38px,min(12vw,14dvh),105px);margin:8px 0 4px}
-.pu-universe-intro .casino-entry{padding:var(--screen-gap) 0}
-.pu-universe-intro .entry-actions{margin-top:8px;gap:12px}
-.pu-universe-intro .casino-entry p{font-size:clamp(14px,2.4dvh,21px);line-height:1.25}
+/* Static intro wrapper: no layout box on desktop. On mobile, the early
+   bootstrap applies the compact shell before the page's first visible paint. */
+.pu-universe-intro{display:contents}
+.pu-universe-screen > :is(.front-shell,.casino-shell) > :is(#battle-brief,#table-rules){display:none}
+.pu-universe-screen .pu-universe-intro{height:100%;min-height:0;display:flex;flex-direction:column;gap:var(--screen-gap);overflow:auto;overscroll-behavior:contain}
+.pu-universe-screen .pu-universe-intro .front-hero{min-height:0;height:100%;flex:1;align-items:center}
+.pu-universe-screen .pu-universe-intro .hero-copy{padding:clamp(12px,4dvh,48px) clamp(12px,5vw,64px);max-width:100%}
+.pu-universe-screen .pu-universe-intro .hero-copy h1{font-size:clamp(64px,min(25vw,25dvh),228px);margin:clamp(4px,2dvh,20px) 0}
+.pu-universe-screen .pu-universe-intro .hero-line{font-size:clamp(20px,min(6vw,5dvh),38px);line-height:1.12}
+.pu-universe-screen .pu-universe-intro .hero-note{font-size:clamp(13px,2.2dvh,18px);margin:10px 0}
+.pu-universe-screen .pu-universe-intro .hero-actions{gap:8px;margin-top:clamp(10px,4dvh,28px)}
+.pu-universe-screen .pu-universe-intro .hero-actions .field-link{min-height:44px}
+.pu-universe-screen .pu-universe-intro .casino-banner{flex:1;min-height:0;height:auto;padding:8px 0}
+.pu-universe-screen .pu-universe-intro .title-plaque{width:min(68%,590px);padding:clamp(12px,3dvh,35px) 8px}
+.pu-universe-screen .pu-universe-intro .title-plaque h1{font-size:clamp(38px,min(12vw,14dvh),105px);margin:8px 0 4px}
+.pu-universe-screen .pu-universe-intro .casino-entry{padding:var(--screen-gap) 0}
+.pu-universe-screen .pu-universe-intro .entry-actions{margin-top:8px;gap:12px}
+.pu-universe-screen .pu-universe-intro .casino-entry p{font-size:clamp(14px,2.4dvh,21px);line-height:1.25}
 .pu-audio-menu{position:relative;flex:none;color:inherit;text-transform:none;letter-spacing:normal;font:13px Arial,sans-serif}
 .pu-audio-menu summary{list-style:none;cursor:pointer;min-height:36px;display:flex;align-items:center;padding:5px 10px;border:1px solid currentColor}
 .pu-audio-menu summary::-webkit-details-marker{display:none}
@@ -168,10 +172,11 @@ body.pu-universe-screen{
 @media(max-width:760px){
   .pu-universe-screen :is(.front-header,.casino-header)>span:not(#pu-connection-anchor){display:none}
   .pu-universe-screen .front-header .return-link,.pu-universe-screen .casino-header>a{font-size:13px;letter-spacing:0}
+  .pu-universe-screen>.front-header,.pu-universe-screen>.casino-header{min-height:48px}
   .pu-universe-screen .pu-connection-trigger,.pu-audio-menu summary{min-height:40px}
-  .pu-universe-intro .hero-actions{flex-direction:row;flex-wrap:wrap}
-  .pu-universe-intro .hero-actions>*{flex:1 1 128px;width:auto}
-  .pu-universe-intro .front-hero{align-items:flex-end}
+  .pu-universe-screen .pu-universe-intro .hero-actions{flex-direction:row;flex-wrap:wrap}
+  .pu-universe-screen .pu-universe-intro .hero-actions>*{flex:1 1 128px;width:auto}
+  .pu-universe-screen .pu-universe-intro .front-hero{align-items:flex-end}
   .pu-match-screen .section-heading h2,.pu-match-screen .game-heading>div{display:none}
   .pu-match-screen .pu-report-tools{margin:0;flex:1;gap:3px}
   .pu-match-screen .pu-report-tools button,.pu-match-screen .return-brief,.pu-match-screen #leave-seat{min-height:40px;font-size:12px;padding:5px 7px}
@@ -189,16 +194,16 @@ body.pu-universe-screen{
   body.pu-universe-screen{--screen-gap:3px;--screen-pad:6px}
   .pu-universe-screen>.front-header,.pu-universe-screen>.casino-header{min-height:38px;padding-block:2px}
   .pu-universe-screen .pu-connection-trigger,.pu-audio-menu summary{min-height:34px}
-  .pu-universe-intro .front-hero{align-items:center}
-  .pu-universe-intro .hero-copy{padding:8px 20px}
-  .pu-universe-intro .hero-copy h1{font-size:clamp(52px,22dvh,110px)}
-  .pu-universe-intro .hero-note{margin:4px 0}
-  .pu-universe-intro .hero-actions{margin-top:6px}
-  .pu-universe-intro .title-plaque{padding:8px}
-  .pu-universe-intro .title-plaque h1{font-size:clamp(33px,12dvh,60px)}
-  .pu-universe-intro .plaque-rule{margin:2px}
-  .pu-universe-intro .entry-actions{margin-top:3px}
-  .pu-universe-intro .casino-button{padding:8px 18px}
+  .pu-universe-screen .pu-universe-intro .front-hero{align-items:center}
+  .pu-universe-screen .pu-universe-intro .hero-copy{padding:8px 20px}
+  .pu-universe-screen .pu-universe-intro .hero-copy h1{font-size:clamp(52px,22dvh,110px)}
+  .pu-universe-screen .pu-universe-intro .hero-note{margin:4px 0}
+  .pu-universe-screen .pu-universe-intro .hero-actions{margin-top:6px}
+  .pu-universe-screen .pu-universe-intro .title-plaque{padding:8px}
+  .pu-universe-screen .pu-universe-intro .title-plaque h1{font-size:clamp(33px,12dvh,60px)}
+  .pu-universe-screen .pu-universe-intro .plaque-rule{margin:2px}
+  .pu-universe-screen .pu-universe-intro .entry-actions{margin-top:3px}
+  .pu-universe-screen .pu-universe-intro .casino-button{padding:8px 18px}
   .pu-match-screen .section-heading h2,.pu-match-screen .game-heading>div{display:none}
   .pu-match-screen .pu-report-tools{margin-left:0;flex:1}
   .pu-match-screen .pu-report-tools button,.pu-match-screen .return-brief,.pu-match-screen #leave-seat{min-height:30px;padding:3px 7px}

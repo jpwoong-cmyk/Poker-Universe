@@ -7,16 +7,34 @@
   <link rel="stylesheet" href="war.css">
   <link rel="stylesheet" href="../../cards/shared/card-base.css">
   <link rel="stylesheet" href="war-play.css">
-  <script type="module" src="war.js?v=mobile-only-1"></script>
+  <script type="module" src="war.js?v=first-paint-1"></script>
   <link rel="stylesheet" href="../../AI/ai-selector.css">
-  <link rel="stylesheet" href="../../css/universe-screen.css?v=mobile-only-1">
+  <link rel="stylesheet" href="../../css/universe-screen.css?v=first-paint-1">
 </head>
 <body class="war-front">
+  <script>
+    // Choose the device presentation before parsing any visible game content.
+    // A narrow desktop window is still desktop; the admin preview is intentional.
+    (() => {
+      let preview = false;
+      try {
+        preview = window.self !== window.top &&
+          /\/admin\/mobile-preview(?:\/index\.html|\/)?$/.test(window.parent.location.pathname);
+      } catch (_) {}
+      const device = navigator.userAgentData?.mobile === true ||
+        /Android|iPhone|iPad|iPod|Windows Phone|Mobile|Tablet/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const compact = preview || device;
+      document.body.dataset.puLayout = compact ? 'compact' : 'desktop';
+      document.body.classList.toggle('pu-universe-screen', compact);
+    })();
+  </script>
   <header class="front-header">
     <a href="../../index.html#universes" class="return-link">← Gateway</a>
     <span>UNIVERSE 02 / FIELD BRIEF</span>
   <span id="pu-connection-anchor"></span></header>
   <main class="front-shell">
+    <div class="pu-universe-intro">
     <section class="front-hero" aria-labelledby="war-title">
       <div class="hero-copy">
         <p class="kicker">THE FRONT LINE / WAR</p>
@@ -33,6 +51,7 @@
       <span class="hero-stamp" aria-hidden="true">SECTOR 02<br>CONTESTED</span>
     </section>
 
+    </div>
     <section class="battle-brief" id="battle-brief" aria-labelledby="brief-title">
       <div class="section-heading">
         <h2 id="brief-title" class="battlefield-word"><span class="b">B</span><span class="a-shot">A</span><span class="t-rifle">T</span><span class="t-rifle second">T</span><span class="rest">LEFIELD</span></h2>

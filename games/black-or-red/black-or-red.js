@@ -1,4 +1,4 @@
-import {setupUniverseScreen,setupHandPager,compactUniverse} from '../../core/universe-screen.js?v=mobile-only-1';
+import {setupUniverseScreen,setupHandPager,compactUniverse} from '../../core/universe-screen.js?v=first-paint-1';
 import {mountUniverseAudio} from '../../core/universe-audio.js?v=room-music-1';
 import {createCard,destroyCard} from '../../cards/shared/card-core.js';
 import {CARD_BY_ID} from '../../cards/shared/deck.js';
@@ -41,8 +41,8 @@ function renderPots(){
   for(const c of COLORS)$(`lease-${c}-total`).textContent=totals[c];
 }
 const ledger=$('lease-ledger'),wideLedger=matchMedia('(min-width: 1000px)');
-function syncLedger(){ledger.open=compactUniverse.matches||wideLedger.matches;$('lease-pot-toggle').tabIndex=!compactUniverse.matches&&wideLedger.matches?-1:0;}
-ledger.addEventListener('toggle',()=>{if(!compactUniverse.matches&&wideLedger.matches&&!ledger.open)ledger.open=true;});
+function syncLedger(){ledger.open=compactUniverse||wideLedger.matches;$('lease-pot-toggle').tabIndex=!compactUniverse&&wideLedger.matches?-1:0;}
+ledger.addEventListener('toggle',()=>{if(!compactUniverse&&wideLedger.matches&&!ledger.open)ledger.open=true;});
 wideLedger.addEventListener('change',syncLedger);syncLedger();
 function render(){if(!state)return;renderPots();for(const [i,seat,counts] of [[0,'.player-seat','your-reserves'],[1,'.opponent-seat','enemy-reserves']]){const p=state.players[i];for(const c of COLORS)board.querySelector(`${seat} .${c}-score b`).textContent=p.score[c];$(counts).textContent=`${p.hand.length} hand · ${p.deck.length} deck`;}
   $('move-count').textContent=`MOVE ${String(state.ended?state.move:state.move+1).padStart(2,'0')}`;$('turn-status').textContent=state.ended?'FINAL SCORES':failed?'OPPONENT CONNECTION FAILED':state.turn===0?'YOUR TURN':'OPPONENT TURN';$('retry-ai').hidden=!failed;
@@ -81,4 +81,4 @@ const intro=mountUniverseAudio({header:document.querySelector('.casino-header'),
 
 const screen=setupUniverseScreen({board,intro:[document.querySelector('.casino-banner'),document.querySelector('.casino-entry')],rules:$('table-rules'),header:document.querySelector('.casino-header'),reports:[{node:$('lease-ledger'),title:'Lease pots'},{node:$('territory-inspector'),title:'Territory'},{node:document.querySelector('.territory-inspector:last-child'),title:'History'}]});
 setupHandPager(hand);
-compactUniverse.addEventListener('change',syncLedger);syncLedger();
+syncLedger();

@@ -6,13 +6,31 @@
   <title>BLACK OR RED · Poker Universe</title>
   <link rel="stylesheet" href="../../cards/shared/card-base.css">
   <link rel="stylesheet" href="black-or-red.css">
-  <script type="module" src="black-or-red.js?v=mobile-only-1"></script>
+  <script type="module" src="black-or-red.js?v=first-paint-1"></script>
   <link rel="stylesheet" href="../../AI/ai-selector.css">
-  <link rel="stylesheet" href="../../css/universe-screen.css?v=mobile-only-1">
+  <link rel="stylesheet" href="../../css/universe-screen.css?v=first-paint-1">
 </head>
 <body class="bor-page">
+  <script>
+    // Choose the device presentation before parsing any visible game content.
+    // A narrow desktop window is still desktop; the admin preview is intentional.
+    (() => {
+      let preview = false;
+      try {
+        preview = window.self !== window.top &&
+          /\/admin\/mobile-preview(?:\/index\.html|\/)?$/.test(window.parent.location.pathname);
+      } catch (_) {}
+      const device = navigator.userAgentData?.mobile === true ||
+        /Android|iPhone|iPad|iPod|Windows Phone|Mobile|Tablet/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const compact = preview || device;
+      document.body.dataset.puLayout = compact ? 'compact' : 'desktop';
+      document.body.classList.toggle('pu-universe-screen', compact);
+    })();
+  </script>
   <header class="casino-header"><a href="../../index.html#universes">← Gateway</a><span>POKER UNIVERSE / 03</span><span id="pu-connection-anchor"></span></header>
   <main class="casino-shell">
+    <div class="pu-universe-intro">
     <section class="casino-banner" aria-labelledby="bor-title">
       <div class="banner-frame" aria-hidden="true"><svg viewBox="0 0 1000 400" preserveAspectRatio="none"><rect class="frame-line" x="3" y="3" width="994" height="394" rx="7" pathLength="100"/><rect class="frame-glint" x="3" y="3" width="994" height="394" rx="7" pathLength="100"/></svg></div>
       <div class="ace-motion" aria-hidden="true">
@@ -30,6 +48,7 @@
       <p>Every card is an investment. Every territory is an opportunity.</p>
       <div class="entry-actions"><button type="button" class="casino-button primary" id="take-seat" aria-haspopup="dialog">Take your seat <span aria-hidden="true">→</span></button><a class="casino-link" href="#table-rules">How to play ↓</a></div>
     </section>
+    </div>
     <section class="table-rules" id="table-rules" aria-labelledby="rules-title">
       <div class="section-label"><span></span><h2 id="rules-title">The house rules</h2><span></span></div>
       <div class="rule-strip">
