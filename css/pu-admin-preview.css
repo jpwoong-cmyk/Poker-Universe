@@ -1,0 +1,68 @@
+/* Standalone desktop testing utility; never loaded by game screens. */
+.preview-page{--bg:#111210;--ink:#eee8d9;--muted:#aaa79c;--gold:#c4a66c;--line:#39382f;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;line-height:1.4}
+.preview-page [hidden]{display:none!important}
+.preview-header{padding:14px clamp(16px,3vw,42px);gap:16px;flex-direction:row;align-items:center;background:#151613}
+.preview-heading{display:flex;align-items:center;gap:14px;min-width:0}
+.preview-heading .brand-logo{width:37px;height:37px}
+.preview-heading h1{font:600 20px/1.2 Arial,sans-serif;letter-spacing:0;margin:0}
+.preview-heading p{font-size:12px;color:var(--muted);margin-top:3px}
+.preview-header nav{gap:18px;justify-content:flex-end}
+.preview-header nav a{color:var(--ink)}
+.preview-main{width:100%;max-width:none;padding:0;flex:1;display:flex;flex-direction:column;margin:0}
+.preview-gate{max-width:600px;width:calc(100% - 32px);padding:24px;margin:40px auto;border:1px solid var(--line);background:#191a16}
+.preview-gate h2{font:28px Georgia,serif;margin:0 0 10px}
+.preview-gate p{color:var(--muted);margin:0 0 16px;line-height:1.5}
+.preview-gate>a,.preview-gate>button{margin-right:12px}
+.preview-workspace{display:flex;flex-direction:column;min-width:0;flex:1}
+.preview-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:12px;padding:13px clamp(12px,3vw,42px);border-bottom:1px solid var(--line);background:#181915}
+.preview-field{min-width:0}
+.preview-field label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.preview-toolbar select,.preview-toolbar input[type=number]{
+  display:block;max-width:100%;height:39px;background:#111210;color:var(--ink);border:1px solid #48473d;border-radius:3px;font-size:13px;padding:8px 9px
+}
+.preview-toolbar select{width:100%;min-width:0}
+.page-field{flex:1 1 165px;max-width:320px}
+.device-field{flex:1 1 195px;max-width:275px}
+.preview-size{display:flex;gap:6px;align-items:end;margin:0;flex-wrap:wrap}
+.preview-size input{width:78px}
+.size-x{align-self:end;padding-bottom:10px;color:var(--muted);font-size:13px}
+.preview-actions{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.preview-button{
+  display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:8px 12px;white-space:nowrap;
+  border:1px solid #655b42;border-radius:3px;background:#22231e;color:var(--ink);font:13px Arial,sans-serif;cursor:pointer
+}
+.preview-button:hover{background:var(--gold);color:#111210}
+.preview-button:disabled{opacity:.5;cursor:not-allowed}
+.preview-page :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.preview-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:43px;padding:9px clamp(12px,3vw,42px);font-size:12px;border-bottom:1px solid var(--line)}
+.preview-location{color:var(--muted);overflow-wrap:anywhere;min-width:0}
+.preview-measurements{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.preview-measure{font-variant-numeric:tabular-nums;color:var(--gold)}
+.preview-fit{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
+.preview-fit input{width:15px;height:15px;accent-color:var(--gold);margin:0}
+.preview-stage{
+  position:relative;display:flex;justify-content:safe center;align-items:safe flex-start;overflow:auto;
+  min-height:340px;height:calc(100vh - 215px);height:calc(100dvh - 215px);flex:1 0 auto;
+  padding:14px;background:#22231e;overscroll-behavior:contain
+}
+.preview-device{
+  position:relative;flex:none;width:390px;height:844px;background:#10110f;border-radius:0;
+  outline:1px solid #716346;box-shadow:0 4px 20px #0006;overflow:hidden
+}
+#preview-frame{display:block;position:absolute;inset:0;border:0;width:390px;height:844px;background:#111210;transform-origin:top left;max-width:none;max-height:none}
+.preview-footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;padding:8px clamp(12px,3vw,42px);font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
+.preview-footer strong{color:var(--ink)}
+.preview-footer p{margin:0}
+#preview-status{color:var(--gold)}
+@media(max-width:760px){
+  .preview-header{padding:12px;gap:10px}
+  .preview-heading .brand-logo{width:29px;height:29px}
+  .preview-heading h1{font-size:17px}
+  .preview-heading p{font-size:11px}
+  .preview-header nav{gap:10px}
+  .preview-header nav a{font-size:11px}
+  .preview-toolbar{gap:10px}
+  .page-field,.device-field{max-width:none}
+  .preview-actions{margin-left:0}
+  .preview-stage{height:calc(100dvh - 285px);min-height:320px}
+}

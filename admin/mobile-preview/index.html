@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Mobile preview | Poker Universe</title>
+<link rel="stylesheet" href="../../css/site.css">
+<link rel="stylesheet" href="../../css/pu-admin-preview.css?v=1">
+<script type="module" src="../../core/pu-admin-preview.js?v=1"></script>
+</head>
+<body class="preview-page">
+<header class="preview-header">
+  <div class="preview-heading">
+    <a class="brand" href="../../index.html" aria-label="Poker Universe Gateway"><img class="brand-logo" src="../../j.brand.png" alt="jDeaMouse"></a>
+    <div><h1>Mobile preview</h1><p>Responsive testing · Poker Universe</p></div>
+  </div>
+  <nav aria-label="Preview navigation"><a href="../../account/index.html">Exit preview</a><a href="../../index.html">Gateway</a></nav>
+</header>
+<main class="preview-main">
+  <section id="preview-gate" class="preview-gate" aria-labelledby="gate-heading">
+    <h2 id="gate-heading">Checking your account...</h2>
+    <p id="gate-message" role="status">Verifying the signed-in player.</p>
+    <a id="gate-signin" class="preview-button" href="../../account/index.html" hidden>Sign in</a>
+    <a id="gate-profile" href="../../account/index.html" hidden>Back to profile</a>
+    <button id="gate-retry" type="button" class="preview-button" hidden>Try again</button>
+  </section>
+  <section id="preview-workspace" class="preview-workspace" aria-label="Mobile testing tool" hidden>
+    <div class="preview-toolbar">
+      <div class="preview-field page-field">
+        <label for="preview-page">Page</label>
+        <select id="preview-page">
+          <option value="index.html">Gateway</option>
+          <option value="lounge/index.html">Lounge</option>
+          <option value="rooms/index.html">All game rooms</option>
+          <option value="games/war/index.html">WAR</option>
+          <option value="rooms/index.html?game=war">WAR multiplayer</option>
+          <option value="games/black-or-red/index.html">Black or Red</option>
+          <option value="rooms/index.html?game=black-or-red">Black or Red multiplayer</option>
+          <option value="rooms/index.html?game=big-two">Dai Di</option>
+          <option value="rooms/index.html?game=ban-luck">Ban Luck</option>
+          <option value="rooms/index.html?game=in-between">In-Between</option>
+          <option value="account/index.html">Profile</option>
+          <option value="" disabled hidden>Other site page</option>
+        </select>
+      </div>
+      <div class="preview-field device-field">
+        <label for="preview-device">Viewport preset</label>
+        <select id="preview-device">
+          <option value="320x568">Small phone · 320 × 568</option>
+          <option value="375x667">Compact phone · 375 × 667</option>
+          <option value="390x844" selected>Phone · 390 × 844</option>
+          <option value="412x915">Android-size · 412 × 915</option>
+          <option value="430x932">Large phone · 430 × 932</option>
+          <option value="768x1024">Tablet · 768 × 1024</option>
+          <option value="custom">Custom size</option>
+        </select>
+      </div>
+      <form class="preview-size" id="preview-size" aria-label="Custom viewport dimensions">
+        <div class="preview-field"><label for="preview-width">Width (px)</label><input id="preview-width" type="number" min="240" max="1920" step="1" value="390" required></div>
+        <span aria-hidden="true" class="size-x">×</span>
+        <div class="preview-field"><label for="preview-height">Height (px)</label><input id="preview-height" type="number" min="240" max="2160" step="1" value="844" required></div>
+        <button class="preview-button" type="submit">Apply</button>
+      </form>
+      <div class="preview-actions">
+        <button id="preview-rotate" type="button" class="preview-button">Rotate</button>
+        <button id="preview-reload" type="button" class="preview-button">Reload</button>
+        <button id="preview-desktop" type="button" class="preview-button">Open desktop</button>
+      </div>
+    </div>
+    <div class="preview-meta">
+      <span id="preview-location" class="preview-location" aria-live="polite">Gateway</span>
+      <div class="preview-measurements">
+        <span id="preview-measure" class="preview-measure">390 × 844 CSS px</span>
+        <label class="preview-fit"><input id="preview-fit" type="checkbox" checked> Fit to window</label>
+      </div>
+    </div>
+    <div class="preview-stage" id="preview-stage" aria-label="Interactive website preview">
+      <div class="preview-device" id="preview-device-frame">
+        <iframe id="preview-frame" title="Poker Universe mobile viewport" allow="autoplay; clipboard-write; fullscreen" referrerpolicy="same-origin"></iframe>
+      </div>
+    </div>
+    <div class="preview-footer">
+      <p><strong>Live site:</strong> room, chat and account actions are real. Preview size never changes your normal desktop view.</p>
+      <span id="preview-status" role="status"></span>
+    </div>
+  </section>
+</main>
+</body>
+</html>
