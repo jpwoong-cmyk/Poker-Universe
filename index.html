@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Poker Universe — The Grand Plaza</title>
 <link rel="stylesheet" href="AI/ai-selector.css">
-<link rel="stylesheet" href="plaza/plaza.css?v=0.8-overlays">
+<link rel="stylesheet" href="plaza/plaza.css?v=0.9-layout">
 </head>
 <body>
 <div class="shell">
@@ -19,7 +19,7 @@
 </header>
 <main class="world" id="world">
 <canvas id="scene" tabindex="0" aria-label="Explorable isometric plaza. Click a floor tile to walk, click an attendant for game information. Arrow keys or WASD move, E interacts with nearby objects. Use the Places menu for accessible navigation."></canvas>
-<div class="heading"><small>POKER UNIVERSE / SOCIAL WORLD</small><h1>The Grand Plaza.</h1><p id="where">Arrival garden walk · Simulated visitors</p></div>
+<div class="heading"><small>POKER UNIVERSE / SOCIAL WORLD</small><h1>The Grand Plaza.</h1><p id="where">Arrival · Welcome entrance · Simulated visitors</p></div>
 <div class="mapPanel"><div class="mapTitle">District map</div><canvas id="miniMap" width="208" height="158" aria-label="District map. Tap to walk to a destination."></canvas><div id="crowdStatus">Loading visitors…</div><div id="visibleStatus"></div></div><aside id="places" class="panel" hidden><button class="close" id="closePlaces" aria-label="Close places">×</button><h2>Places</h2><p>Choose a destination and walk there.</p><div class="directory" id="destinations"></div></aside>
 <div class="controls" aria-label="Camera controls"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="center" aria-label="Center on player" title="Center on player">◎</button><button class="fit" id="fit">Fit map</button></div>
 <div class="hint">Click / tap to walk · drag to pan · WASD / arrows · E to interact</div>
@@ -43,6 +43,6 @@
 </dialog>
 <span id="pu-connection-anchor" hidden></span>
 <script defer src="plaza/services.js?v=0.8-overlays"></script>
-<script defer src="plaza/plaza.js?v=0.8-overlays"></script>
+<script defer src="plaza/plaza.js?v=0.9-layout"></script>
 </body>
 </html>

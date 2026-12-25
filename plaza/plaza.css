@@ -95,3 +95,7 @@
 #places:not([hidden]){animation:places-in .22s cubic-bezier(.2,.75,.3,1)}
 @keyframes places-in{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){#places:not([hidden]){animation:none!important}}
+
+/* Community desk: retain the existing dialog theme. */
+.suggestionDraft{display:block;width:100%;min-height:135px;resize:vertical;max-height:40vh;border:1px solid #6a806d;background:#15251e;color:#f1e8d0;padding:12px;font:inherit;line-height:1.6;border-radius:4px;touch-action:manipulation}
+.suggestionDraft:focus-visible{outline:2px solid #d8b878;outline-offset:2px}
