@@ -45,23 +45,65 @@ const defaults={broad:{body:'body-light',hair:'hair-short',top:'top-blue',bottom
 const forBuild=b=>CATALOG.filter(i=>i.build===b||i.build==='all');
 const isPremium=i=>i.source==='gacha'||i.source==='aura';
 const basicOwned=CATALOG.filter(i=>i.source==='starter'||i.build!=='all'&&defaults[i.build]?.[i.slot]===i.id).map(i=>i.key);
-const newState=()=>({credits:120,build:'broad',looks:{broad:{...defaults.broad},slim:{...defaults.slim}},owned:[...basicOwned],giftQty:{}});
+const newState=()=>({build:'broad',looks:{broad:{...defaults.broad},slim:{...defaults.slim}},owned:[...basicOwned],giftQty:{}});
 let state=newState();
 let identity={mode:"pending",username:"Guest",user_id:null};
 const isPlayerAccount=()=>identity.mode==="player";
 const accountKey=key=>key+":"+identity.user_id;
 function ownedItem(i){return i.source==='mira'?(state.giftQty[i.id]||0)>0:state.owned.includes(i.key)}
-function loadAccountState(){try{let old=JSON.parse(localStorage.getItem(accountKey('pu-plaza-v04'))||'null');if(old&&typeof old==='object'){
- state.credits=clamp(Math.floor(Number(old.credits)||0),0,9999);state.owned=[...new Set([...basicOwned,...(Array.isArray(old.owned)?old.owned.filter(k=>CATALOG.some(i=>i.key===k&&i.source!=='mira'&&i.source!=='npc')):[])])];
- for(let i of CATALOG.filter(i=>i.source==='mira')){let q=Math.floor(Number(old.giftQty?.[i.id])||0);if(q>0)state.giftQty[i.id]=clamp(q,0,999)}
+// Do not import demo holdings or balances. Only starter items are available until the live inventory service is released.
+function loadAccountState(){try{const old=JSON.parse(localStorage.getItem(accountKey('pu-plaza-starter-v17'))||'null');if(old&&typeof old==='object'){
  state.build=old.build==='slim'?'slim':'broad';
  for(let build of ['broad','slim'])for(let slot of Object.keys(defaults[build])){let value=old.looks?.[build]?.[slot];if(value===''&&!defaults[build][slot])state.looks[build][slot]='';else if(forBuild(build).some(i=>i.slot===slot&&i.id===value&&ownedItem(i)))state.looks[build][slot]=value}
 }}catch{}}
-function save(){if(isPlayerAccount())try{localStorage.setItem(accountKey('pu-plaza-v04'),JSON.stringify(state))}catch{}$('#credits').textContent=state.credits}
-function grantItem(i){if(i.source==='mira')state.giftQty[i.id]=(state.giftQty[i.id]||0)+1;else if(!state.owned.includes(i.key))state.owned.push(i.key)}
+function save(){if(isPlayerAccount())try{localStorage.setItem(accountKey('pu-plaza-starter-v17'),JSON.stringify({build:state.build,looks:state.looks}))}catch{}}
+function grantStarterItem(i){if(i&&i.source!=='mira'&&!state.owned.includes(i.key))state.owned.push(i.key)}
 function equipItem(i){if(!isPlayerAccount()||!ownedItem(i))return false;let b=i.build==='all'?state.build:i.build;state.build=b;state.looks[b][i.slot]=i.id;save();return true}
-function buyItem(i){if(!isPlayerAccount())return false;if(i.source!=='mira'&&i.source!=='teddy')return false;if(i.source==='teddy'&&ownedItem(i))return equipItem(i);if(state.credits<i.price)return false;state.credits-=i.price;grantItem(i);equipItem(i);save();return true}
-function sendGift(i,bot){if(!isPlayerAccount())return false;if(i.source!=='mira'||!bots.includes(bot)||!ownedItem(i))return false;state.giftQty[i.id]--;if(!state.giftQty[i.id])for(let b of ['broad','slim'])if(state.looks[b][i.slot]===i.id)state.looks[b][i.slot]=defaults[b][i.slot]||'';bot.art.look[i.slot]=i.id;save();return true}
+// Wallet is an independent server-only value, never copied into state or localStorage.
+let wallet={status:'idle',balance:null,activity:[],error:''}, walletRequest=null;
+const formatCredits=n=>Number.isSafeInteger(n)?n.toLocaleString('en-SG'):'—';
+const walletBalanceText=()=>wallet.status==='ready'?formatCredits(wallet.balance)+' PU Credits':wallet.status==='loading'?'Loading PU Credits…':'PU Credits unavailable';
+function paintWallet(){
+ const button=$('#walletBtn'), amount=$('#credits');
+ button.hidden=!isPlayerAccount();
+ amount.textContent=wallet.status==='ready'?formatCredits(wallet.balance):'—';
+ button.title=wallet.status==='ready'?'View PU Credits and recent transactions':wallet.status==='error'?wallet.error:'Loading your wallet';
+ button.setAttribute('aria-label',wallet.status==='ready'?walletBalanceText()+'. View wallet':walletBalanceText()+'. View wallet');
+}
+function refreshWallet(){
+ if(!isPlayerAccount())return Promise.resolve();
+ if(walletRequest)return walletRequest;
+ const current=identity;
+ wallet={status:'loading',balance:null,activity:[],error:''};paintWallet();
+ const task=(async()=>{
+  try{
+   const data=await window.PUWallet.read();
+   if(identity!==current)return;
+   if(data.user_id!==current.user_id)throw new Error('Wallet account mismatch. Sign in again.');
+   wallet={status:'ready',balance:data.balance,activity:data.activity,error:''};
+  }catch(e){if(identity!==current)return;wallet={status:'error',balance:null,activity:[],error:e.message||'Wallet unavailable. Try again.'}}
+  finally{if(identity===current){walletRequest=null;paintWallet();if(dlg.open&&$('#dialogTitle').textContent==='PU Credits')renderWalletBody();}}
+ })();
+ walletRequest=task;
+ return task;
+}
+function renderWalletBody(){
+ const body=$('#dialogBody');body.replaceChildren();
+ body.append(el('div',walletBalanceText(),'room-note'));
+ if(wallet.status==='error')body.append(el('p',wallet.error));
+ if(wallet.status==='ready'){
+  body.append(el('h3','Recent transactions'));
+  if(!wallet.activity.length)body.append(el('p','No transactions yet.'));
+  else for(const entry of wallet.activity){
+   const sign=entry.delta>0?'+':'';
+   const date=new Date(entry.created_at).toLocaleString('en-SG',{timeZone:'Asia/Singapore'});
+   body.append(el('div',sign+formatCredits(entry.delta)+' PU Credits · '+entry.reason+' · '+date,'lookLine'));
+  }
+ }
+ body.append(el('p','PU Credits have no cash value. Game rewards and shopping will open in later updates.'));
+ const refresh=action(body,'Refresh balance',refreshWallet,'primary');refresh.disabled=wallet.status==='loading';
+}
+function openWallet(){if(!isPlayerAccount())return;openDialog('PU Credits','Player wallet',null);renderWalletBody();refreshWallet()}
 const npcStyle={
  welcome:{build:'broad',look:{...defaults.broad,top:'npc-suit',bottom:'bottom-pants',shoes:'shoes-normal',hair:'hair-short',held:'',headwear:''}},
  war:{build:'broad',look:{...defaults.broad,body:'body-deep',hair:'hair-spiky',top:'top-teal',headwear:'head-cap',held:''}},
@@ -513,7 +555,7 @@ function openWelcome(n){
  for(let [id,desc] of [['war','Read, bluff and outthink your opponent.'],['bor','Control territory and manage resources.'],['big-two','Classic Big Two: empty your hand first.'],['ban-luck','Approach 21 without going over.'],['in-between','Predict the next card between two others.'],['capitalism','Company strategy · Coming soon']]){
   let host=npcs.find(x=>x.id===id),btn=el('button','','welcomeGame');btn.type='button';btn.append(el('strong',host.title),el('small',desc));btn.onclick=()=>{dlg.close();goNPC(host)};list.append(btn)
  }
- body.append(list,el('h3','Make the plaza your own'),el('p','Find Mira and Teddy at their shared General Shop, try on outfits, and showcase demo trophies along the hall. Visit the Community office to prepare feedback. Visitors, plaza speech, credits and cosmetics are simulated locally. To meet real players, open the live Lounge or a game room.'));
+ body.append(list,el('h3','Make the plaza your own'),el('p','Find Mira and Teddy at their shared General Shop, try on outfits, and showcase demo trophies along the hall. Visit the Community office to prepare feedback. Visitors and plaza speech are simulated locally. Your PU Credits wallet is linked to your account. Shops are currently previews. To meet real players, open the live Lounge or a game room.'));
  let actions=el('div','','actions');body.append(actions);action(actions,'Explore the plaza',()=>dlg.close(),'primary');link(actions,'Enter live Lounge','lounge/index.html');link(actions,'Open game directory','gateway.html#universes');
 }
 
@@ -788,16 +830,35 @@ function openWardrobe(){if(!isPlayerAccount()){guestPrompt("Sign in to use this 
  let items=forBuild(state.build).filter(i=>i.slot===wardrobeSlot&&i.source!=='npc');if(!defaults[state.build][wardrobeSlot])items.unshift({id:'',name:'None',rarity:'Common',source:'starter',key:null,slot:wardrobeSlot,build:state.build});
  for(let item of items){let owned=!item.key||ownedItem(item),worn=state.looks[state.build][wardrobeSlot]===item.id,b=el('button','','item'+(worn?' selected':''));b.append(itemPreview(item,100),el('b',item.name),el('span',item.rarity,'rarity '+item.rarity.toLowerCase()),el('small',worn?'Equipped':owned?'Equip':sourceNames[item.source]));b.onclick=()=>{if(!owned){notify('Find this item at '+sourceNames[item.source]+'.');return}state.looks[state.build][wardrobeSlot]=item.id;save();openWardrobe()};b.setAttribute('aria-pressed',String(worn));list.append(b)}
  body.append(el('small','Sprite art by Gridwright; original accessory overlays are temporary game art.'))}
-function purchaseCard(list,i,refresh){let card=el('div','','item stockItem');card.append(itemPreview(i,106),el('b',i.name),el('small',i.source==='mira'?'In bag: '+(state.giftQty[i.id]||0):ownedItem(i)?'Owned':i.price+' UC'));let price=action(card,i.source==='mira'?'Buy · '+i.price+' UC':ownedItem(i)?'Equip':'Buy · '+i.price+' UC',()=>{if(buyItem(i)){notify(i.name+(i.source==='mira'?' purchased and equipped.':' equipped.'));refresh()}},'primary');price.disabled=(!ownedItem(i)||i.source==='mira')&&state.credits<i.price;list.append(card)}
-function giftBody(body){body.replaceChildren(el('p','Gifts to hold, wear or send to another visitor.'),el('div','Balance: '+state.credits+' UC · Items can be bought more than once.','room-note'));let list=el('div','','items shopItems');for(let i of CATALOG.filter(i=>i.source==='mira'))purchaseCard(list,i,()=>giftBody(body));body.append(list);let actions=el('div','','actions');action(actions,'My wardrobe',openWardrobe);action(actions,'Visit Teddy',()=>{dlg.close();goNPC(npcs.find(n=>n.id==='clothes'))});body.append(actions,el('small','To gift an item, tap a simulated visitor and choose one from your inventory. Real player transfers will be connected later.'))}
-function clothesBody(body){body.replaceChildren(el('p','Everyday fashion. Affordable, fixed-price shirts, jeans, pants, slippers, shoes and singlets.'),el('div','Balance: '+state.credits+' UC','room-note'));buildSwitch(body,()=>clothesBody(body));for(let [slot,title] of [['top','Shirts & singlets'],['bottom','Jeans & pants'],['shoes','Shoes & slippers']]){body.append(el('h3',title));let list=el('div','','items shopItems');for(let i of forBuild(state.build).filter(i=>i.source==='teddy'&&i.slot===slot))purchaseCard(list,i,()=>clothesBody(body));body.append(list)}let actions=el('div','','actions');action(actions,'My wardrobe',openWardrobe);action(actions,'Visit Mira',()=>{dlg.close();goNPC(npcs.find(n=>n.id==='gifts'))});body.append(actions)}
-function openCapsule(tier='gacha'){if(!isPlayerAccount()){guestPrompt("Sign in to use this player feature.");return}if(!['gacha','aura'].includes(tier))tier='gacha';let cost=tier==='aura'?80:35;openDialog('Capsule machine','Exclusive cosmetics',null);let body=$('#dialogBody'),tabs=el('div','','slotTabs');action(tabs,'Exclusive accessories',()=>openCapsule('gacha'),tier==='gacha'?'active':'');action(tabs,'Luxury auras',()=>openCapsule('aura'),tier==='aura'?'active':'');body.append(tabs);let pool=forBuild(state.build).filter(i=>i.source===tier&&!ownedItem(i));body.append(el('p',tier==='aura'?'Expensive cosmetic auras with animated glows.':'Spectacles, watches, limited headwear and accessories. Everyday clothing is sold only by Teddy.'),el('div',pool.length?pool.length+' remaining rewards · '+(100/pool.length).toFixed(1)+'% each · '+state.credits+' UC available':'All compatible items collected.','room-note'));
- if(pool.length){let list=el('div','','items shopItems');for(let i of pool){let card=el('div','','item');card.append(itemPreview(i,102),el('b',i.name),el('span',i.rarity,'rarity '+i.rarity.toLowerCase()));list.append(card)}body.append(list);let btn=action(body,'Open capsule · '+cost+' UC',()=>{if(state.credits<cost||!pool.length)return;let remaining=pool.filter(i=>!ownedItem(i));if(!remaining.length)return;let i=remaining[Math.floor(Math.random()*remaining.length)];state.credits-=cost;grantItem(i);equipItem(i);save();openDialog('Unlocked: '+i.name,'Exclusive reward',playerArt());let result=$('#dialogBody');result.append(el('p','Added to your wardrobe and equipped. No gameplay advantage.'));action(result,'Back to capsule',()=>openCapsule(tier),'primary');action(result,'Continue exploring',()=>dlg.close())},'primary');btn.disabled=state.credits<cost}
- body.append(el('small','No duplicate rewards within this demo. UC is local, has no cash value and cannot be purchased or cashed out.'))}
-function inspectBot(b){if(!isPlayerAccount()){openDialog(b.name,'Simulated visitor',b.art);$('#dialogBody').append(el('p','This visitor is exploring the plaza. Sign in to exchange demo gifts.'));return}openDialog(b.name,'Simulated visitor',b.art);playerDialogBot=b;let body=$('#dialogBody');body.append(el('p','This simulated visitor explores the plaza, talks with other guests and visits game and shop attendants. Give a gift from your inventory to see them hold or wear it.'));let list=el('div','','slotTabs');let gifts=CATALOG.filter(i=>i.source==='mira'&&ownedItem(i));for(let i of gifts)action(list,'Gift '+i.name+' ('+state.giftQty[i.id]+')',()=>{if(sendGift(i,b)){notify('Gift sent to '+b.name+' in this demo.');inspectBot(b)}});body.append(list);if(!gifts.length)body.append(el('small','No gifts in your inventory. Buy gifts from Mira in the General Shop.'));for(let [slot,id] of Object.entries(b.art.look)){if(!id)continue;let i=forBuild(b.art.build).find(i=>i.id===id);if(i)body.append(el('div',(slotNames[slot]||slot)+': '+i.name,'lookLine'))}}
+function purchaseCard(list,i,refresh){
+ let card=el('div','','item stockItem'),owned=ownedItem(i);
+ card.append(itemPreview(i,106),el('b',i.name),el('small',owned?'Starter item':'Planned price: '+i.price+' PU Credits'));
+ let button=action(card,owned?'Equip':'Coming soon',()=>{if(owned&&equipItem(i)){notify(i.name+' equipped.');refresh()}},'primary');
+ button.disabled=!owned;list.append(card)
+}
+function giftBody(body){
+ body.replaceChildren(el('p','Gifts to hold, wear or send to another player.'),el('div','Gift purchases and transfers are coming soon. No credits will be deducted.','room-note'));
+ let list=el('div','','items shopItems');for(let i of CATALOG.filter(i=>i.source==='mira'))purchaseCard(list,i,()=>giftBody(body));body.append(list);
+ let actions=el('div','','actions');action(actions,'My wardrobe',openWardrobe);action(actions,'Visit Teddy',()=>{dlg.close();goNPC(npcs.find(n=>n.id==='clothes'))});body.append(actions)
+}
+function clothesBody(body){
+ body.replaceChildren(el('p','Everyday fashion. Browse the clothing collection and equip your starter items.'),el('div','Live purchases are coming soon. No credits will be deducted.','room-note'));
+ buildSwitch(body,()=>clothesBody(body));for(let [slot,title] of [['top','Shirts & singlets'],['bottom','Jeans & pants'],['shoes','Shoes & slippers']]){body.append(el('h3',title));let list=el('div','','items shopItems');for(let i of forBuild(state.build).filter(i=>i.source==='teddy'&&i.slot===slot))purchaseCard(list,i,()=>clothesBody(body));body.append(list)}
+ let actions=el('div','','actions');action(actions,'My wardrobe',openWardrobe);action(actions,'Visit Mira',()=>{dlg.close();goNPC(npcs.find(n=>n.id==='gifts'))});body.append(actions)
+}
+function openCapsule(tier='gacha'){
+ if(!isPlayerAccount()){guestPrompt("Sign in to use this player feature.");return}
+ if(!['gacha','aura'].includes(tier))tier='gacha';let cost=tier==='aura'?80:35;
+ openDialog('Capsule machine','Exclusive cosmetics',null);let body=$('#dialogBody'),tabs=el('div','','slotTabs');
+ action(tabs,'Exclusive accessories',()=>openCapsule('gacha'),tier==='gacha'?'active':'');action(tabs,'Luxury auras',()=>openCapsule('aura'),tier==='aura'?'active':'');body.append(tabs);
+ body.append(el('p','Browse upcoming cosmetic rewards. Capsules cannot yet be purchased.'),el('div','Planned cost: '+cost+' PU Credits','room-note'));
+ let list=el('div','','items shopItems');for(let i of forBuild(state.build).filter(i=>i.source===tier)){let card=el('div','','item');card.append(itemPreview(i,102),el('b',i.name),el('span',i.rarity,'rarity '+i.rarity.toLowerCase()));list.append(card)}body.append(list);
+ let button=action(body,'Capsules coming soon',()=>{},'primary');button.disabled=true;
+}
+function inspectBot(b){openDialog(b.name,'Simulated visitor',b.art);playerDialogBot=b;$('#dialogBody').append(el('p','This simulated visitor explores the plaza, talks with other guests and visits game and shop attendants. Gifting to real players will be available in a later update.'))}
 function openCrowd(){openDialog('Crowd simulator','Local performance test',null);let body=$('#dialogBody');body.append(el('p','Simulated visitors walk around, meet game and shop attendants, chat with one another and enter or leave through Arrival. They are not real online players.'));let buttons=el('div','','crowdButtons');body.append(buttons);for(let n of [0,20,50,100])action(buttons,n+' visitors',()=>{setCrowd(n);dlg.close();notify(n+' simulated visitors active')},n===crowdSetting?'primary':'');body.append(el('p',crowdStats.hostChats+' attendant conversations · '+crowdStats.peerChats+' visitor conversations · '+crowdStats.arrivals+' arrivals · '+crowdStats.departures+' departures'));body.append(el('div','Player-to-player collisions are disabled. Static furniture still blocks movement. Use the map or Places to explore. The FPS display is an estimate, not a real-network test.','room-note'))}
 
-function openHelp(){openDialog('Explore the plaza','Controls',playerArt());const body=$('#dialogBody');body.append(el('p','Click or tap an open floor tile to walk. Meet Elias at Arrival to learn what Poker Universe is about. Tap an attendant or mounted game poster to approach and open their conversation. Tap a seat to sit. Select an honour plinth to showcase a demo trophy.'));body.append(el('p','The camera follows your character as they walk. Drag to pan; scroll or pinch to zoom. Use the minimap, Fit map, Places, or Center on player to navigate. Arrow keys or WASD move; E interacts.'));body.append(el('p','The plaza currently uses simulated visitors and local speech, credits, cosmetics and trophies. Sign in, real chat and live waiting rooms are available from Menu or the game attendants. Starter character identity is saved to your account. Demo inventory and rewards remain local. Sprite art by Gridwright.'));if(isPlayerAccount())action(body,'Reset local demo cosmetics & credits',()=>{if(confirm('Reset this demo only?')){state=newState();if(identity.appearance){const a=identity.appearance;state.build=a.build;for(const slot of ["body","hair","top","bottom","shoes"]){state.looks[a.build][slot]=a[slot];const item=CATALOG.find(i=>i.build===a.build&&i.id===a[slot]);if(item)grantItem(item)}}save();openHelp()}})}
+function openHelp(){openDialog('Explore the plaza','Controls',playerArt());const body=$('#dialogBody');body.append(el('p','Click or tap an open floor tile to walk. Meet Elias at Arrival to learn what Poker Universe is about. Tap an attendant or mounted game poster to approach and open their conversation. Tap a seat to sit. Select an honour plinth to showcase a demo trophy.'));body.append(el('p','The camera follows your character as they walk. Drag to pan; scroll or pinch to zoom. Use the minimap, Fit map, Places, or Center on player to navigate. Arrow keys or WASD move; E interacts.'));body.append(el('p','The plaza currently uses simulated visitors, local speech and demo trophy displays. Sign in, real chat and live waiting rooms are available from Menu or the game attendants. Your starter character and PU Credits wallet are saved to your account. Shopping and game rewards are coming soon. Sprite art by Gridwright.'));if(isPlayerAccount())action(body,'Reset starter outfit',()=>{if(confirm('Reset your local outfit to your saved starter appearance? Your PU Credits are not affected.')){state=newState();if(identity.appearance){const a=identity.appearance;state.build=a.build;for(const slot of ["body","hair","top","bottom","shoes"]){state.looks[a.build][slot]=a[slot];const item=CATALOG.find(i=>i.build===a.build&&i.id===a[slot]);if(item)grantStarterItem(item)}}save();openHelp()}})}
 
 function openGameDirectory(){
  openDialog('Game directory','Choose your world',null);
@@ -830,7 +891,7 @@ function openMainMenu(){
  link(actions,'All live waiting rooms','rooms/index.html');
  link(actions,'Game directory','gateway.html#universes');
  actions.append(el('div','Player systems','menu-divider'));
- if(isPlayerAccount()){link(actions,'Profile','account/index.html');action(actions,'Sign out',()=>{dlg.close();window.PUEntrance?.logout()})}else action(actions,'Sign in / Create account',()=>{dlg.close();window.PUEntrance?.openAuth()},'primary');
+ if(isPlayerAccount()){action(actions,'PU Credits',openWallet);link(actions,'Profile','account/index.html');action(actions,'Sign out',()=>{dlg.close();window.PUEntrance?.logout()})}else action(actions,'Sign in / Create account',()=>{dlg.close();window.PUEntrance?.openAuth()},'primary');
  link(actions,'Card collection & game statistics','account/index.html#collection');
  link(actions,'Achievements','gateway.html#achievements');
  link(actions,'AI connection','gateway.html?connection=1');
@@ -841,6 +902,8 @@ function openMainMenu(){
  body.append(el('small','The Mouse Has Ideas. · IMAGINATION IN CREATION · © 2026 jDeaMouse. All rights reserved.','menu-credit'));
 }
 $('#menuBtn').onclick=openMainMenu;
+$('#walletBtn').onclick=openWallet;
+window.addEventListener('focus',()=>{if(isPlayerAccount())refreshWallet()});
 $('#dialogClose').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg){let r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});dlg.addEventListener('close',()=>{if(dlg.open)return;playerDialogNPC=null;playerDialogBot=null;if(!document.querySelector('dialog[open]'))canvas.focus({preventScroll:true})});
 $('#wardrobeBtn').onclick=openWardrobe;$('#crowdBtn').onclick=openCrowd;$('#helpBtn').onclick=openHelp;$('#placesBtn').onclick=()=>$('#places').hidden=!$('#places').hidden;$('#closePlaces').onclick=()=>$('#places').hidden=true;
 for(let n of npcs){let b=el('button','','destination'),sym=el('span',n.symbol,'sym'),info=el('span'),arrow=el('span','›');info.append(el('strong',n.title),el('small',n.subtitle));b.append(sym,info,arrow);b.onclick=()=>goNPC(n);$('#destinations').append(b)}
@@ -880,11 +943,11 @@ new ResizeObserver(resize).observe(world);resize();const spriteReadyPromise=init
 function applyIdentity(profile){
  if(isPlayerAccount())savePlazaPosition();
  identity=profile?{mode:'player',username:profile.username,user_id:profile.user_id,appearance:profile.appearance}:{mode:'guest',username:'Guest',user_id:null};
- state=newState();honorState={};
- if(profile){const a=profile.appearance;state.build=a.build;for(const slot of ['body','hair','top','bottom','shoes']){state.looks[a.build][slot]=a[slot];const item=CATALOG.find(i=>i.build===a.build&&i.id===a[slot]);if(item)grantItem(item)}loadAccountState();loadHonor()}
- else state.credits=0;
+ state=newState();honorState={};wallet={status:'idle',balance:null,activity:[],error:''};walletRequest=null;
+ if(profile){const a=profile.appearance;state.build=a.build;for(const slot of ['body','hair','top','bottom','shoes']){state.looks[a.build][slot]=a[slot];const item=CATALOG.find(i=>i.build===a.build&&i.id===a[slot]);if(item)grantStarterItem(item)}loadAccountState();loadHonor()}
+
  route=[];arrival=null;seatMotion=null;player.x=12.5;player.y=12.5;player.sit=null;player.walk=false;player.speech='';player.facing='sw';if(profile)restorePlazaPosition();centerPlayer(true);
- $('#chat').disabled=!profile;$('#chatForm').querySelector('button').disabled=!profile;$('#chat').placeholder=profile?'Say something… (local only)':'Sign in to chat';save();drawMiniMap();
+ $('#chat').disabled=!profile;$('#chatForm').querySelector('button').disabled=!profile;$('#chat').placeholder=profile?'Say something… (local only)':'Sign in to chat';save();drawMiniMap();paintWallet();if(profile)refreshWallet();
 }
 window.PUPlazaIdentity={
  ready:spriteReadyPromise,

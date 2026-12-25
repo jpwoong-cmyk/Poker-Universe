@@ -5,7 +5,7 @@
 <title>Poker Universe — The Grand Plaza</title>
 <link rel="stylesheet" href="AI/ai-selector.css">
 <link rel="stylesheet" href="css/creator-brand.css?v=plaza-brand-16">
-<link rel="stylesheet" href="plaza/plaza.css?v=0.16-arrival">
+<link rel="stylesheet" href="plaza/plaza.css?v=0.17-wallet">
 <link rel="stylesheet" href="entrance/entrance.css?v=16">
 </head>
 <body class="pu-entry-active">
@@ -24,7 +24,7 @@
 <header class="topbar">
   <div class="brand"><img class="brand-logo" src="j.brand.png" alt="jDeaMouse"><div class="brand-text"><div class="brandname">Poker Universe<span>.</span></div><div class="creator-line">jDeaMouse · IMAGINATION IN CREATION</div></div></div>
   <div class="headtools">
-    <span class="credits" title="Demo credits saved only on this browser. No cash value."><span class="coin" aria-hidden="true">U</span><b id="credits">120</b> <span class="credit-label">Demo UC</span></span>
+    <button class="credits" id="walletBtn" type="button" aria-haspopup="dialog" aria-label="View PU Credits wallet" hidden><span class="coin" aria-hidden="true">U</span><b id="credits" aria-live="polite">—</b> <span class="credit-label">PU Credits</span></button>
     <button id="crowdBtn" aria-label="Crowd simulator">Crowd <b id="crowdCount">20</b></button>
     <button id="helpBtn">How to play</button>
     <button id="menuBtn" aria-haspopup="dialog" aria-label="Open Poker Universe menu">Menu <span aria-hidden="true">☰</span></button>
@@ -58,7 +58,8 @@
 <span id="pu-connection-anchor" hidden></span>
 <script defer src="plaza/services.js?v=16"></script>
 <script defer src="plaza/community.js?v=0.10-experience"></script>
-<script defer src="plaza/plaza.js?v=0.16-arrival"></script>
+<script defer src="plaza/wallet.js?v=17"></script>
+<script defer src="plaza/plaza.js?v=0.17-wallet"></script>
 <script type="module" src="entrance/entrance.js?v=16"></script>
 </body>
 </html>

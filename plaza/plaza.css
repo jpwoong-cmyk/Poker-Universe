@@ -136,3 +136,6 @@
  .service-head{gap:6px}
  .service-heading h2{font-size:19px}
 }
+
+/* Live wallet: retain the plaza header sizing and respect the Guest state. */
+#walletBtn[hidden]{display:none!important}#walletBtn{background:none;border-color:transparent;padding:5px 7px}#walletBtn:hover,#walletBtn:focus-visible{border-color:#b8a06b;background:#26382d}
