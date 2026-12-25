@@ -47,19 +47,21 @@ const isPremium=i=>i.source==='gacha'||i.source==='aura';
 const basicOwned=CATALOG.filter(i=>i.source==='starter'||i.build!=='all'&&defaults[i.build]?.[i.slot]===i.id).map(i=>i.key);
 const newState=()=>({credits:120,build:'broad',looks:{broad:{...defaults.broad},slim:{...defaults.slim}},owned:[...basicOwned],giftQty:{}});
 let state=newState();
+let identity={mode:"pending",username:"Guest",user_id:null};
+const isPlayerAccount=()=>identity.mode==="player";
+const accountKey=key=>key+":"+identity.user_id;
 function ownedItem(i){return i.source==='mira'?(state.giftQty[i.id]||0)>0:state.owned.includes(i.key)}
-try{let old=JSON.parse(localStorage.getItem('pu-plaza-v04')||localStorage.getItem('pu-plaza-v03')||'null');if(old&&typeof old==='object'){
+function loadAccountState(){try{let old=JSON.parse(localStorage.getItem(accountKey('pu-plaza-v04'))||'null');if(old&&typeof old==='object'){
  state.credits=clamp(Math.floor(Number(old.credits)||0),0,9999);state.owned=[...new Set([...basicOwned,...(Array.isArray(old.owned)?old.owned.filter(k=>CATALOG.some(i=>i.key===k&&i.source!=='mira'&&i.source!=='npc')):[])])];
  for(let i of CATALOG.filter(i=>i.source==='mira')){let q=Math.floor(Number(old.giftQty?.[i.id])||0);if(q>0)state.giftQty[i.id]=clamp(q,0,999)}
  state.build=old.build==='slim'?'slim':'broad';
  for(let build of ['broad','slim'])for(let slot of Object.keys(defaults[build])){let value=old.looks?.[build]?.[slot];if(value===''&&!defaults[build][slot])state.looks[build][slot]='';else if(forBuild(build).some(i=>i.slot===slot&&i.id===value&&ownedItem(i)))state.looks[build][slot]=value}
-}}catch{}
-function save(){try{localStorage.setItem('pu-plaza-v04',JSON.stringify(state))}catch{}$('#credits').textContent=state.credits}
-save();
+}}catch{}}
+function save(){if(isPlayerAccount())try{localStorage.setItem(accountKey('pu-plaza-v04'),JSON.stringify(state))}catch{}$('#credits').textContent=state.credits}
 function grantItem(i){if(i.source==='mira')state.giftQty[i.id]=(state.giftQty[i.id]||0)+1;else if(!state.owned.includes(i.key))state.owned.push(i.key)}
-function equipItem(i){if(!ownedItem(i))return false;let b=i.build==='all'?state.build:i.build;state.build=b;state.looks[b][i.slot]=i.id;save();return true}
-function buyItem(i){if(i.source!=='mira'&&i.source!=='teddy')return false;if(i.source==='teddy'&&ownedItem(i))return equipItem(i);if(state.credits<i.price)return false;state.credits-=i.price;grantItem(i);equipItem(i);save();return true}
-function sendGift(i,bot){if(i.source!=='mira'||!bots.includes(bot)||!ownedItem(i))return false;state.giftQty[i.id]--;if(!state.giftQty[i.id])for(let b of ['broad','slim'])if(state.looks[b][i.slot]===i.id)state.looks[b][i.slot]=defaults[b][i.slot]||'';bot.art.look[i.slot]=i.id;save();return true}
+function equipItem(i){if(!isPlayerAccount()||!ownedItem(i))return false;let b=i.build==='all'?state.build:i.build;state.build=b;state.looks[b][i.slot]=i.id;save();return true}
+function buyItem(i){if(!isPlayerAccount())return false;if(i.source!=='mira'&&i.source!=='teddy')return false;if(i.source==='teddy'&&ownedItem(i))return equipItem(i);if(state.credits<i.price)return false;state.credits-=i.price;grantItem(i);equipItem(i);save();return true}
+function sendGift(i,bot){if(!isPlayerAccount())return false;if(i.source!=='mira'||!bots.includes(bot)||!ownedItem(i))return false;state.giftQty[i.id]--;if(!state.giftQty[i.id])for(let b of ['broad','slim'])if(state.looks[b][i.slot]===i.id)state.looks[b][i.slot]=defaults[b][i.slot]||'';bot.art.look[i.slot]=i.id;save();return true}
 const npcStyle={
  welcome:{build:'broad',look:{...defaults.broad,top:'npc-suit',bottom:'bottom-pants',shoes:'shoes-normal',hair:'hair-short',held:'',headwear:''}},
  war:{build:'broad',look:{...defaults.broad,body:'body-deep',hair:'hair-spiky',top:'top-teal',headwear:'head-cap',held:''}},
@@ -84,12 +86,12 @@ const TROPHIES=[
 ];
 const HONOR_LOCATIONS=[[2.4,18.3],[2.4,23.3],[2.4,28.3],[60.3,18.3],[60.3,23.3],[60.3,28.3]];
 const honorStorage='pu-plaza-honor-v05';let honorState={};
-try{let val=JSON.parse(localStorage.getItem(honorStorage)||'{}');let used=new Set();for(let i=0;i<HONOR_LOCATIONS.length;i++){let id=val['honor-'+(i+1)];if(TROPHIES.some(t=>t.id===id)&&!used.has(id)){honorState['honor-'+(i+1)]=id;used.add(id)}}}catch{}
-function saveHonor(){try{localStorage.setItem(honorStorage,JSON.stringify(honorState))}catch{}}
+function loadHonor(){try{let val=JSON.parse(localStorage.getItem(accountKey(honorStorage))||'{}');let used=new Set();for(let i=0;i<HONOR_LOCATIONS.length;i++){let id=val['honor-'+(i+1)];if(TROPHIES.some(t=>t.id===id)&&!used.has(id)){honorState['honor-'+(i+1)]=id;used.add(id)}}}catch{}}
+function saveHonor(){if(isPlayerAccount())try{localStorage.setItem(accountKey(honorStorage),JSON.stringify(honorState))}catch{}}
 function shownTrophy(o){return TROPHIES.find(t=>t.id===honorState[o.id])}
-function displayTrophy(o,t){if(!o||o.type!=='honor'||!TROPHIES.some(v=>v.id===t?.id))return false;for(let [slot,id] of Object.entries(honorState))if(id===t.id)delete honorState[slot];honorState[o.id]=t.id;saveHonor();return true}
-function clearTrophy(o){delete honorState[o.id];saveHonor()}
-function trophyOwner(){try{return (localStorage.getItem('pu-name')||'You').trim().slice(0,20)||'You'}catch{return 'You'}}
+function displayTrophy(o,t){if(!isPlayerAccount()||!o||o.type!=='honor'||!TROPHIES.some(v=>v.id===t?.id))return false;for(let [slot,id] of Object.entries(honorState))if(id===t.id)delete honorState[slot];honorState[o.id]=t.id;saveHonor();return true}
+function clearTrophy(o){if(!isPlayerAccount())return;delete honorState[o.id];saveHonor()}
+function trophyOwner(){return identity.username}
 function trophyArt(c,t,sx,sy,scale=1){c.save();c.translate(sx,sy);c.scale(scale,scale);const metallic=t.color,edge='#4f4532',light='#f2dfa2';let g=c.createLinearGradient(-15,0,15,0);g.addColorStop(0,'#746045');g.addColorStop(.30,metallic);g.addColorStop(.58,light);g.addColorStop(1,metallic);
  // plinth and foot are common across trophy models.
  poly(c,[[-10,-2],[10,-2],[13,3],[-13,3]],'#8b7754',edge);f(c,-13,3,26,4,'#403b2c');f(c,-8,-6,16,5,metallic);f(c,-3,-13,6,8,metallic);
@@ -110,7 +112,7 @@ function drawHonor(c,o){let {x,y,w,d}=o,[sx,sy]=project(x+w/2,y+d/2),t=shownTrop
 function goHonor(o){$('#places').hidden=true;walkTo(o.x+o.w/2,o.y+o.d/2,()=>openHonor(o),true)}
 function goBillboard(o=objects.find(o=>o.type==='billboard')){$('#places').hidden=true;walkTo(o.x+o.w/2,o.y+o.d/2,()=>openBillboard(o),true)}
 function openBillboard(){openDialog('Poker Universe','Not What You Think It Is.',null);let body=$('#dialogBody');let poster=document.createElement('canvas');poster.width=760;poster.height=342;poster.className='billboardPreview';updateBanner(now);poster.getContext('2d').drawImage(billboardArt,0,0);body.append(poster,el('p','One deck. Familiar tables. Unfamiliar worlds.'));link(body,'Open game directory','gateway.html#universes')}
-function openHonor(o){openDialog('Honour display '+o.number,'Grand Plaza · Trophy collection',null);let body=$('#dialogBody'),t=shownTrophy(o);body.append(el('div',t?t.name+' · '+trophyOwner():'This display is available.','room-note'),el('p','Choose a trophy to showcase. These are demonstration collectibles, not match achievements.'));let list=el('div','','items shopItems');
+function openHonor(o){if(!isPlayerAccount()){guestPrompt("Sign in to use this player feature.");return}openDialog('Honour display '+o.number,'Grand Plaza · Trophy collection',null);let body=$('#dialogBody'),t=shownTrophy(o);body.append(el('div',t?t.name+' · '+trophyOwner():'This display is available.','room-note'),el('p','Choose a trophy to showcase. These are demonstration collectibles, not match achievements.'));let list=el('div','','items shopItems');
  for(let tr of TROPHIES){let place=Object.entries(honorState).find(([id,v])=>v===tr.id)?.[0],card=el('div','','item stockItem');let icon=document.createElement('canvas');icon.width=106;icon.height=88;icon.className='lookPreview';trophyArt(icon.getContext('2d'),tr,53,70,1.45);card.append(icon,el('b',tr.name),el('small',tr.description));let b=action(card,place===o.id?'Displayed here':place?'Move to this display':'Display trophy',()=>{if(displayTrophy(o,tr)){notify('Trophy placed on display.');openHonor(o)}},place===o.id?'':'primary');b.disabled=place===o.id;list.append(card)}
  body.append(list);if(t)action(body,'Remove from display',()=>{clearTrophy(o);notify('Trophy returned to the demonstration collection.');openHonor(o)},'');body.append(el('small','Showcases are saved in this browser only. Actual account trophies and shared plaza occupancy will be connected later.'))}
 
@@ -351,7 +353,7 @@ let creatorSignKey=null;
 function drawCompanySign(c,o){
  const art=creatorSignArt,ac=art.getContext('2d'),logo=document.querySelector('.brand-logo'),ready=!!(logo&&logo.complete&&logo.naturalWidth);
  if(creatorSignKey!==ready){creatorSignKey=ready;ac.fillStyle='#172a24';ac.fillRect(0,0,720,190);ac.strokeStyle='#d2b476';ac.lineWidth=3;ac.strokeRect(7,7,706,176);ac.strokeStyle='#9f8a53';ac.lineWidth=1;ac.strokeRect(14,14,692,162);
-  if(ready){ac.fillStyle='#eadfc5';ac.fillRect(24,25,142,140);ac.strokeStyle='#c5a76a';ac.strokeRect(24,25,142,140);let h=128,w=h*logo.naturalWidth/logo.naturalHeight;ac.drawImage(logo,24+(142-w)/2,31,w,h)}else{text(ac,'jDeaMouse',92,78,20,'#dfc58d')}
+  if(ready){ac.save();ac.filter='invert(1)';let h=128,w=h*logo.naturalWidth/logo.naturalHeight;ac.drawImage(logo,24+(142-w)/2,31,w,h);ac.restore()}else{text(ac,'jDeaMouse',92,78,20,'#dfc58d')}
   ac.fillStyle='#f0e4c9';ac.font='38px Georgia,serif';ac.textAlign='left';ac.textBaseline='middle';ac.fillText('The Mouse Has Ideas.',184,59);
   ac.font='19px monospace';ac.fillStyle='#d8bd85';ac.fillText('IMAGINATION IN CREATION',184,105);
   ac.font='15px system-ui,sans-serif';ac.fillStyle='#c3c2ab';ac.fillText('© 2026 jDeaMouse. All rights reserved.',184,145);
@@ -407,10 +409,20 @@ function label(c,t,sx,sy,active=false){c.font='600 10px system-ui';let w=c.measu
 // Image-based rendering. Each game texture is a cropped and integrated animation strip,
 // not a distributed source asset pack. The same slot IDs can later address licensed full-pack textures.
 const spriteImages=new Map();let spritesReady=false;
-function initSprites(){return Promise.all(Object.entries(SPRITE_TEXTURES).map(([k,src])=>new Promise((res,rej)=>{let im=new Image();im.onload=()=>{spriteImages.set(k,im);res()};im.onerror=()=>rej(new Error('Unable to load sprite '+k));im.src=src;}))).then(()=>{buildSuitTexture();spritesReady=true})}
+function initSprites(){return Promise.all(Object.entries(SPRITE_TEXTURES).map(([k,src])=>new Promise((res,rej)=>{let im=new Image();im.onload=()=>{spriteImages.set(k,im);res()};im.onerror=()=>rej(new Error('Unable to load sprite '+k));im.src=src;}))).then(()=>{buildSuitTexture();buildGuestTextures();spritesReady=true})}
 const spriteClips={idle:{offset:0,frames:4,fps:6},walk:{offset:4,frames:8,fps:10},sit:{offset:12,frames:4,fps:5},talk:{offset:16,frames:4,fps:6},wave:{offset:20,frames:6,fps:10}};
 const spriteRows={s:0,sw:1,w:2,nw:3,n:4,ne:5,e:6,se:7};
-function playerArt(){return {build:state.build,look:state.looks[state.build]}}
+function buildGuestTextures(){
+ for(const [slot,src] of [['top','top-white'],['bottom','bottom-pants'],['shoes','shoes-normal']]){
+  const im=spriteImages.get('broad/'+src),out=document.createElement('canvas');out.width=im.width;out.height=im.height;
+  const c=out.getContext('2d');c.drawImage(im,0,0);const data=c.getImageData(0,0,out.width,out.height),d=data.data;
+  for(let i=0;i<d.length;i+=4)if(d[i+3]){const v=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];const light=v<48?Math.round(v*.85+16):Math.round(155+100*v/255);d[i]=light;d[i+1]=light;d[i+2]=Math.min(255,light+4)}
+  c.putImageData(data,0,0);spriteImages.set('broad/guest-white-'+slot,out)
+ }
+}
+function playerArt(){return identity.mode!=='player'?{build:'broad',look:{...defaults.broad,top:'guest-white-top',bottom:'guest-white-bottom',shoes:'guest-white-shoes',held:''}}:{build:state.build,look:state.looks[state.build]}}
+function guestPrompt(message){openDialog('Join Poker Universe','Player access',playerArt());const body=$('#dialogBody');body.append(el('p',message),el('small','Guests can explore, sit and speak with attendants. An account is needed to play and personalise your character.'));action(body,'Sign in / Create account',()=>{dlg.close();window.PUEntrance?.openAuth()},'primary')}
+
 function artFor(n){return n.art||npcStyle[n.id]||playerArt()}
 const OVERLAY_ANCHORS={"hand":[[[26,36],[26,35.5],[26,35],[26,35.5],[26.5,34],[26,34.5],[25.5,35.5],[26.5,36.5],[26.5,37.5],[26.5,36.5],[25.5,35.5],[26,34.5],[29.5,44.5],[29,44.5],[29,44.5],[29,44.5],[28.5,34.5],[27,33.5],[28,34],[28.5,35.5],[22.5,20],[21,21],[21,21],[22.5,19.5],[24.5,21],[24.5,20]],[[27,34],[27,33.5],[27,33.5],[27,33.5],null,[27.5,32],[26.5,34],[25.5,34],[25,34.5],[25.5,34],[26.5,34],[27.5,32],[26.5,43.5],[26,43.5],[26,43.5],[26,43.5],[25.5,33.5],[24,31],[25,32.5],[26,33.5],[24.5,16.5],[23.5,16],[23.5,16],[25,16],[26,17.5],[26,18]],[null,null,null,null,[34,32.5],null,null,[27.5,32],[27.5,32.5],[27.5,32],null,null,[26,40.5],[26,40.5],[26,40.5],[26,40.5],[25.5,30.5],[24.5,28],[25,29],[26,30.5],[30.5,14.5],[30.5,14],[30.5,14],[31,14.5],[31,15.5],[30.5,15.5]],[null,null,[35.5,33],null,[37,34],[37,34.5],[36,34],null,null,null,[36,34],[37,34.5],null,null,null,null,null,[28.5,26],null,null,[37,16],[38,16.5],[38.5,15.5],[37.5,16],[36.5,17.5],[36.5,17]],[[37,36.5],[37,35.5],[37,35.5],null,[36.5,36.5],[37,36.5],[37.5,35],[37,34.5],[36,34.5],[37,34.5],[37.5,35],[37,36.5],null,null,[35.5,41],null,null,null,null,null,[40.5,19],[42,20],[42,20],[40.5,19.5],[38.5,19.5],[38.5,20]],[[36,37.5],[36,37.5],[36,36.5],[36,37.5],[34,38.5],[34.5,37.5],[36.5,38.5],[38,35.5],[38.5,35],[38,35.5],[36.5,38.5],[35,37.5],[37.5,40],null,[37,43],null,[38.5,29.5],[39.5,29],[38.5,30.5],[38.5,32],[38.5,22.5],[39.5,24],[39.5,24],[38.5,23],[37,23],[37,22.5]],[[32,38],[32,37.5],[32.5,37.5],[32,37.5],[30,37.5],[29.5,37.5],[32,38],[34.5,37.5],[36,37.5],[34.5,37.5],[33,37.5],[30,37.5],[37,43],[36.5,44],[37,44],[37,43.5],[37.5,33.5],[38.5,32],[38,33],[37,34],[33,24.5],[32.5,25.5],[32.5,25.5],[32,24],[32,23],[32.5,23.5]],[[28,37.5],[28,37.5],[28,36.5],[28,37],[26.5,36.5],[26.5,36.5],[27.5,37.5],[30,37.5],[31,38.5],[30,37.5],[27.5,37.5],[26.5,36.5],[33.5,45],[34,44.5],[33.5,44.5],[34,44.5],[34,35],[34,33.5],[34,34.5],[34,35],[26,23],[25,24.5],[24.5,24.5],[25.5,22.5],[27,22],[27,22]]],"broad":[[[32,22],[32,22],[32,21],[32,22],[32,23],[32,23],[32,22],[32,23],[32,23],[32,23],[32,22],[32,23],[32,32],[32,31],[32,31],[32,31],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22]],[[32,22],[32,22],[32,21],[32,22],[32,23],[32,22],[32,22],[32,22],[32,23],[32,22],[32,22],[32,22],[32,32],[32,31],[32,31],[32,31],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22]],[[32,22],[32,22],[32,21],[32,22],[32,22],[32,22],[32,22],[32,22],[32,23],[32,22],[32,22],[32,22],[32,32],[32,31],[32,31],[32,31],[32,22],[32,22],[32,22],[32,22],[32,21],[32,20],[32,20],[32,21],[32,22],[32,22]],[[32,22],[32,22],[32,21],[32,22],[32,22],[32,22],[32,21],[32,22],[32,22],[32,22],[32,21],[32,22],[32,31],[32,31],[32,31],[32,31],[32,22],[32,22],[32,22],[32,22],[32,21],[32,21],[32,22],[32,22],[32,22],[32,22]],[[32,22],[32,21],[32,21],[32,22],[32,22],[32,22],[32,21],[32,22],[32,22],[32,22],[32,21],[32,22],[32,31],[32,31],[32,30],[32,31],[32,22],[32,22],[32,22],[32,22],[32,21],[32,22],[32,22],[32,22],[32,22],[32,22]],[[32,22],[32,22],[32,21],[32,22],[32,22],[32,22],[32,21],[32,22],[32,22],[32,22],[32,21],[32,22],[32,31],[32,31],[32,31],[32,31],[32,22],[32,22],[32,22],[32,22],[32,21],[32,21],[32,21],[32,22],[32,22],[32,21]],[[32,22],[32,22],[32,21],[32,22],[32,23],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22],[32,32],[32,31],[32,31],[32,31],[32,22],[32,22],[32,22],[32,22],[32,21],[32,21],[32,21],[32,22],[32,22],[32,21]],[[32,22],[32,22],[32,21],[32,22],[32,23],[32,22],[32,22],[32,22],[32,23],[32,22],[32,22],[32,22],[32,32],[32,31],[32,31],[32,31],[32,22],[32,22],[32,22],[32,22],[32,21],[32,21],[32,22],[32,22],[32,22],[32,22]]],"slim":[[[32,23],[32,23],[32,22],[32,23],[32,24],[32,23],[32,23],[32,23],[32,24],[32,23],[32,23],[32,23],[32,32],[32,32],[32,32],[32,32],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23]],[[32,23],[32,23],[32,22],[32,23],[32,24],[32,23],[32,23],[32,23],[32,24],[32,23],[32,23],[32,23],[32,32],[32,32],[32,31],[32,32],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23]],[[32,23],[32,22],[32,22],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,32],[32,32],[32,31],[32,32],[32,23],[32,23],[32,23],[32,23],[32,22],[32,21],[32,21],[32,21],[32,23],[32,23]],[[32,23],[32,22],[32,22],[32,23],[32,23],[32,23],[32,22],[32,23],[32,23],[32,23],[32,22],[32,23],[32,32],[32,32],[32,31],[32,32],[32,23],[32,23],[32,23],[32,23],[32,22],[32,22],[32,23],[32,23],[32,23],[32,23]],[[32,23],[32,22],[32,22],[32,23],[32,23],[32,22],[32,22],[32,22],[32,23],[32,22],[32,22],[32,22],[32,32],[32,32],[32,31],[32,32],[32,23],[32,23],[32,23],[32,23],[32,22],[32,22],[32,23],[32,23],[32,23],[32,22]],[[32,23],[32,22],[32,22],[32,23],[32,23],[32,23],[32,22],[32,23],[32,23],[32,23],[32,22],[32,23],[32,32],[32,32],[32,31],[32,32],[32,23],[32,23],[32,23],[32,23],[32,22],[32,22],[32,22],[32,23],[32,23],[32,22]],[[32,23],[32,22],[32,22],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,32],[32,32],[32,31],[32,32],[32,23],[32,23],[32,23],[32,23],[32,22],[32,22],[32,22],[32,23],[32,23],[32,22]],[[32,23],[32,23],[32,22],[32,23],[32,24],[32,23],[32,23],[32,23],[32,24],[32,23],[32,23],[32,23],[32,32],[32,32],[32,31],[32,32],[32,23],[32,23],[32,23],[32,23],[32,22],[32,22],[32,23],[32,23],[32,23],[32,23]]]};
 // Small original accessory sprites rendered in 64px character-cell coordinates.
@@ -487,7 +499,7 @@ function drawPerson(c,n,isPlayer=false,isBot=false){let anchor=seatVisual(n),[x,
  if(!anchor.sit){ellipse(c,x,y+3,12,5,'#0d1c1655');if(isPlayer)ellipse(c,x,y+2,17,8,null,'#e5c781')}
  let art=isPlayer?playerArt():artFor(n),sitting=anchor.sit,walking=!!n.walk,face=n.facing||'se',nearby=Math.hypot(player.x-n.x,player.y-n.y)<3.3,clock=isPlayer?now:simClock,speaking=n.speech&&clock<n.speechUntil,activeTalk=isPlayer?speaking:clock<(n.talkUntil||0);
  if(n.id==='welcome'&&bowAmount()>0)drawBowing(c,x,y,art,face,bowAmount());else avatar(c,x,y,art,walking,sitting,face,1.88,n.phase||0,activeTalk?'talk':'idle');
- let name=isPlayer?'You':n.id==='welcome'?'Elias · Welcome':n.name,ly=y-(sitting?62:81),w=0;
+ let name=isPlayer?identity.username:n.id==='welcome'?'Elias · Welcome':n.name,ly=y-(sitting?62:81),w=0;
  if(!isBot||nearby||zoom*fitScale>=1.42||speaking&&zoom*fitScale>=.76)w=label(c,name,x,ly,isPlayer||n.id==='welcome');
  if(!isPlayer&&opacity>.35)hits.push({id:n.id,x:x-Math.max(w/2,22),y:y-91,w:Math.max(w,44),h:98,npc:isBot?null:n,bot:isBot?n:null});
  if(speaking&&(isPlayer||zoom*fitScale>=.65||nearby)&&opacity>.5)speechLayer.push({n,x,y,isPlayer,opacity});c.restore();
@@ -514,7 +526,7 @@ function changeZoom(ratio,point=[vw/2,vh/2]){let p=screenToWorld(...point);zoom=
 function visible(x,y,w=1,d=1){let p=project(x+w/2,y+d/2),[sx,sy]=worldToScreen(...p),s=zoom*fitScale;let margin=Math.max(140,(w+d)*32)*s;return sx>-margin&&sx<vw+margin&&sy>-margin&&sy<vh+margin}
 let lastHUD=0,frameRate=60;
 function shopLayer(){return 0}
-function render(t){now=t;const rawDt=(t-last)/1000,dt=Math.min(rawDt,.065);last=t;update(dt);if(rawDt>0&&rawDt<1)frameRate=.94*frameRate+.06/rawDt;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);let s=fitScale*zoom;ctx.save();ctx.translate(camX,camY);ctx.scale(s,s);ctx.imageSmoothingEnabled=true;
+function render(t){now=t;if(document.body.classList.contains("pu-entry-active")){last=t;requestAnimationFrame(render);return}const rawDt=(t-last)/1000,dt=Math.min(rawDt,.065);last=t;update(dt);if(rawDt>0&&rawDt<1)frameRate=.94*frameRate+.06/rawDt;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);let s=fitScale*zoom;ctx.save();ctx.translate(camX,camY);ctx.scale(s,s);ctx.imageSmoothingEnabled=true;
  // Copy only the viewed part of the pre-rendered floor bitmap.
  let left=clamp(Math.floor(-camX/s),0,WORLD_W),top=clamp(Math.floor(-camY/s),0,WORLD_H),right=clamp(Math.ceil((vw-camX)/s),0,WORLD_W),bottom=clamp(Math.ceil((vh-camY)/s),0,WORLD_H);
  if(right>left&&bottom>top)ctx.drawImage(backdrop,left,top,right-left,bottom-top,left,top,right-left,bottom-top);
@@ -691,7 +703,7 @@ function drawBannerReflection(c,t){
  const [sx,sy]=project(o.x+o.w*.5,o.y+.8),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  c.save();c.translate(sx,sy);c.scale(146,39);let alpha=reduced?.12:.12+.035*Math.sin(t/1400),g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(243,209,142,'+alpha+')');g.addColorStop(1,'rgba(243,209,142,0)');c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
 }
-function update(dt){if(document.querySelector("dialog[open]")){player.walk=false}else if(animateSeat(dt)){}else if(route.length&&advance(player,route,dt,5.0)){marker=null;const cb=arrival;arrival=null;if(cb)player.facing='se';cb?.()}else if(!route.length)player.walk=false;
+function update(dt){if(identity.mode==="pending"||document.body.classList.contains("pu-entry-active"))return;if(document.querySelector("dialog[open]")){player.walk=false}else if(animateSeat(dt)){}else if(route.length&&advance(player,route,dt,5.0)){marker=null;const cb=arrival;arrival=null;if(cb)player.facing='se';cb?.()}else if(!route.length)player.walk=false;
  if(follow){let [a,b]=project(player.x,player.y,18),s=fitScale*zoom,tx=vw/2-a*s,ty=vh/2-b*s;camX+=(tx-camX)*Math.min(1,dt*9);camY+=(ty-camY)*Math.min(1,dt*9)}
  updateCrowd(dt);updateSweepBots(dt);
  let t=tiles.get(key(Math.floor(player.x),Math.floor(player.y)))||'path',loc=zoneById[t]?.name||'Connecting avenue';if($('#where').textContent!==loc+' · Simulated visitors')$('#where').textContent=loc+' · Simulated visitors';
@@ -710,11 +722,11 @@ canvas.addEventListener('pointerup',e=>{pointers.delete(e.pointerId);if(pointers
 canvas.addEventListener('pointercancel',()=>{pointers.clear();gesture=null});
 canvas.addEventListener('wheel',e=>{e.preventDefault();changeZoom(e.deltaY<0?1.12:1/1.12,[e.offsetX,e.offsetY])},{passive:false});
 function interact(){let choices=[...npcs.map(n=>({d:Math.hypot(n.x-player.x,n.y-player.y),f:()=>goNPC(n)})),...objects.filter(o=>o.type==='capsule').map(o=>({d:Math.hypot(o.x+o.w/2-player.x,o.y+o.d/2-player.y),f:()=>goCapsule(o)})),...seats.map(s=>({d:Math.hypot(s.x-player.x,s.y-player.y),f:()=>goSeat(s)})),...objects.filter(o=>o.type==='honor'||o.type==='billboard').map(o=>({d:Math.hypot(o.x+o.w/2-player.x,o.y+o.d/2-player.y),f:()=>o.type==='honor'?goHonor(o):goBillboard(o)}))].sort((a,b)=>a.d-b.d);if(choices[0].d<=2.2)choices[0].f();else notify('Walk near an attendant, seat, display or capsule machine first.')}
-document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||['INPUT','TEXTAREA','BUTTON','A','IFRAME'].includes(document.activeElement?.tagName))return;let k=e.key.toLowerCase();let dirs={arrowup:[-1,0],w:[-1,0],arrowdown:[1,0],s:[1,0],arrowleft:[0,1],a:[0,1],arrowright:[0,-1],d:[0,-1]};if(dirs[k]){e.preventDefault();let [dx,dy]=dirs[k];if(!route.length&&!seatMotion){if(player.sit)stand(()=>walkTo(Math.floor(player.x)+dx,Math.floor(player.y)+dy));else walkTo(Math.floor(player.x)+dx,Math.floor(player.y)+dy);if(zoom>1)follow=true}}else if(k==='e'){e.preventDefault();interact()}});
+document.addEventListener('keydown',e=>{if(document.body.classList.contains('pu-entry-active')||document.querySelector('dialog[open]')||['INPUT','TEXTAREA','BUTTON','A','IFRAME'].includes(document.activeElement?.tagName))return;let k=e.key.toLowerCase();let dirs={arrowup:[-1,0],w:[-1,0],arrowdown:[1,0],s:[1,0],arrowleft:[0,1],a:[0,1],arrowright:[0,-1],d:[0,-1]};if(dirs[k]){e.preventDefault();let [dx,dy]=dirs[k];if(!route.length&&!seatMotion){if(player.sit)stand(()=>walkTo(Math.floor(player.x)+dx,Math.floor(player.y)+dy));else walkTo(Math.floor(player.x)+dx,Math.floor(player.y)+dy);if(zoom>1)follow=true}}else if(k==='e'){e.preventDefault();interact()}});
 $('#minus').onclick=()=>changeZoom(1/1.22);$('#plus').onclick=()=>changeZoom(1.22);$('#fit').onclick=fitMap;$('#center').onclick=()=>centerPlayer(true);
 $('#sitBtn').onclick=()=>{if(seatMotion)return;if(player.sit){stand()}else{let best=seats.map(s=>({s,d:Math.hypot(s.x-player.x,s.y-player.y)})).sort((a,b)=>a.d-b.d)[0];goSeat(best.s)}};
 $('#interactBtn').onclick=interact;
-$('#chatForm').onsubmit=e=>{e.preventDefault();let m=$('#chat').value.trim();if(!m)return;player.speech=m;player.speechUntil=now+6500;$('#chat').value='';canvas.focus({preventScroll:true})};
+$('#chatForm').onsubmit=e=>{e.preventDefault();if(!isPlayerAccount())return;let m=$('#chat').value.trim();if(!m)return;player.speech=m;player.speechUntil=now+6500;$('#chat').value='';canvas.focus({preventScroll:true})};
 function openDialog(title,tag,art){playerDialogNPC=null;playerDialogBot=null;$('#dialogTitle').textContent=title;$('#dialogTag').textContent=tag;let p=$('#portrait').getContext('2d');p.clearRect(0,0,68,86);if(art)avatar(p,34,79,art.build?art:artFor(art),false,false,'se',1.45);else{p.fillStyle='#263e34';p.fillRect(0,0,68,78);text(p,'✦',34,39,35,'#dbbc7e')};$('#dialogBody').classList.remove('wardrobeBody');$('#dialogBody').replaceChildren();let switching=dlg.open;if(!switching)dlg.showModal();else window.PUPlazaServices?.animateContent($('#dialogBody'))}
 function el(tag,textContent,className){let e=document.createElement(tag);if(textContent)e.textContent=textContent;if(className)e.className=className;return e}
 function action(parent,t,fn,cls){let b=el('button',t,cls);b.type='button';b.onclick=fn;parent.append(b);return b}
@@ -723,6 +735,7 @@ function link(parent,t,url){
  a.addEventListener('click',e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   const u=new URL(a.href);
+  if(!isPlayerAccount()&&(u.pathname.startsWith(new URL('account/',gameBase).pathname)||u.searchParams.get('connection')==='1')){e.preventDefault();dlg.close();window.PUEntrance?.openAuth();return}
   if(u.pathname===new URL('gateway.html',gameBase).pathname){
    if(u.hash==='#universes'){e.preventDefault();openGameDirectory();return}
    if(u.hash==='#achievements'){e.preventDefault();openAchievements();return}
@@ -742,9 +755,9 @@ function openNPC(n){
  if(n.id==='welcome'){openWelcome(n);return}
  openDialog(n.name,n.title.toUpperCase(),n);playerDialogNPC=n;
  let body=$('#dialogBody');body.append(el('p',n.dialog));
- if(n.id==='community'){communityBody(body);return}
-  if(n.id==='gifts'){giftBody(body);return}
- if(n.id==='clothes'){clothesBody(body);return}
+ if(n.id==='community'){if(!isPlayerAccount()){guestPrompt('Sign in to send suggestions to the Community Office.');return}communityBody(body);return}
+  if(n.id==='gifts'){if(!isPlayerAccount()){guestPrompt('Mira sells gifts and bags. Sign in to browse and collect them.');return}giftBody(body);return}
+ if(n.id==='clothes'){if(!isPlayerAccount()){guestPrompt('Teddy sells everyday clothes. Sign in to personalise your outfit.');return}clothesBody(body);return}
  if(n.coming){body.append(el('div','Capitalism is coming soon. No rooms or gameplay are connected yet.','room-note'));return}
  const rooms='rooms/index.html?game='+encodeURIComponent(n.game);
  let actions=el('div','','actions');body.append(actions);
@@ -770,7 +783,7 @@ function drawLookPreview(art,size=106){let c=document.createElement('canvas');c.
 function showLook(build,look){return {build,look}}
 function itemPreview(i,size=105){let b=i.build==='all'?state.build:i.build;return drawLookPreview(showLook(b,{...state.looks[b],[i.slot]:i.id}),size)}
 function buildSwitch(parent,fn){let b=el('div','','buildButtons');for(let type of ['broad','slim']){let btn=action(b,type==='broad'?'Broad':'Slim',()=>{state.build=type;save();fn()},state.build===type?'primary':'');btn.setAttribute('aria-pressed',String(state.build===type))}parent.append(b)}
-function openWardrobe(){openDialog('Wardrobe','Character & collection',playerArt());let body=$('#dialogBody');body.classList.add('wardrobeBody');let preview=el('div','','wardrobeHero'),textBox=el('div');textBox.append(el('h3',state.build==='broad'?'Broad build':'Slim build'),el('small','Combine clothes, gifts, accessories and aura.'));buildSwitch(textBox,()=>{wardrobeSlot='top';openWardrobe()});preview.append(drawLookPreview(playerArt(),144),textBox);body.append(preview);
+function openWardrobe(){if(!isPlayerAccount()){guestPrompt("Sign in to use this player feature.");return}openDialog('Wardrobe','Character & collection',playerArt());let body=$('#dialogBody');body.classList.add('wardrobeBody');let preview=el('div','','wardrobeHero'),textBox=el('div');textBox.append(el('h3',state.build==='broad'?'Broad build':'Slim build'),el('small','Combine clothes, gifts, accessories and aura.'));buildSwitch(textBox,()=>{wardrobeSlot='top';openWardrobe()});preview.append(drawLookPreview(playerArt(),144),textBox);body.append(preview);
  let slots=Object.keys(defaults[state.build]);if(!slots.includes(wardrobeSlot))wardrobeSlot='top';let tabs=el('div','','slotTabs');for(let slot of slots){let bt=action(tabs,slotNames[slot]||slot,()=>{wardrobeSlot=slot;openWardrobe()},slot===wardrobeSlot?'active':'');bt.setAttribute('aria-pressed',String(slot===wardrobeSlot))}body.append(tabs);let list=el('div','','items wardrobeItems');body.append(list);
  let items=forBuild(state.build).filter(i=>i.slot===wardrobeSlot&&i.source!=='npc');if(!defaults[state.build][wardrobeSlot])items.unshift({id:'',name:'None',rarity:'Common',source:'starter',key:null,slot:wardrobeSlot,build:state.build});
  for(let item of items){let owned=!item.key||ownedItem(item),worn=state.looks[state.build][wardrobeSlot]===item.id,b=el('button','','item'+(worn?' selected':''));b.append(itemPreview(item,100),el('b',item.name),el('span',item.rarity,'rarity '+item.rarity.toLowerCase()),el('small',worn?'Equipped':owned?'Equip':sourceNames[item.source]));b.onclick=()=>{if(!owned){notify('Find this item at '+sourceNames[item.source]+'.');return}state.looks[state.build][wardrobeSlot]=item.id;save();openWardrobe()};b.setAttribute('aria-pressed',String(worn));list.append(b)}
@@ -778,13 +791,13 @@ function openWardrobe(){openDialog('Wardrobe','Character & collection',playerArt
 function purchaseCard(list,i,refresh){let card=el('div','','item stockItem');card.append(itemPreview(i,106),el('b',i.name),el('small',i.source==='mira'?'In bag: '+(state.giftQty[i.id]||0):ownedItem(i)?'Owned':i.price+' UC'));let price=action(card,i.source==='mira'?'Buy · '+i.price+' UC':ownedItem(i)?'Equip':'Buy · '+i.price+' UC',()=>{if(buyItem(i)){notify(i.name+(i.source==='mira'?' purchased and equipped.':' equipped.'));refresh()}},'primary');price.disabled=(!ownedItem(i)||i.source==='mira')&&state.credits<i.price;list.append(card)}
 function giftBody(body){body.replaceChildren(el('p','Gifts to hold, wear or send to another visitor.'),el('div','Balance: '+state.credits+' UC · Items can be bought more than once.','room-note'));let list=el('div','','items shopItems');for(let i of CATALOG.filter(i=>i.source==='mira'))purchaseCard(list,i,()=>giftBody(body));body.append(list);let actions=el('div','','actions');action(actions,'My wardrobe',openWardrobe);action(actions,'Visit Teddy',()=>{dlg.close();goNPC(npcs.find(n=>n.id==='clothes'))});body.append(actions,el('small','To gift an item, tap a simulated visitor and choose one from your inventory. Real player transfers will be connected later.'))}
 function clothesBody(body){body.replaceChildren(el('p','Everyday fashion. Affordable, fixed-price shirts, jeans, pants, slippers, shoes and singlets.'),el('div','Balance: '+state.credits+' UC','room-note'));buildSwitch(body,()=>clothesBody(body));for(let [slot,title] of [['top','Shirts & singlets'],['bottom','Jeans & pants'],['shoes','Shoes & slippers']]){body.append(el('h3',title));let list=el('div','','items shopItems');for(let i of forBuild(state.build).filter(i=>i.source==='teddy'&&i.slot===slot))purchaseCard(list,i,()=>clothesBody(body));body.append(list)}let actions=el('div','','actions');action(actions,'My wardrobe',openWardrobe);action(actions,'Visit Mira',()=>{dlg.close();goNPC(npcs.find(n=>n.id==='gifts'))});body.append(actions)}
-function openCapsule(tier='gacha'){if(!['gacha','aura'].includes(tier))tier='gacha';let cost=tier==='aura'?80:35;openDialog('Capsule machine','Exclusive cosmetics',null);let body=$('#dialogBody'),tabs=el('div','','slotTabs');action(tabs,'Exclusive accessories',()=>openCapsule('gacha'),tier==='gacha'?'active':'');action(tabs,'Luxury auras',()=>openCapsule('aura'),tier==='aura'?'active':'');body.append(tabs);let pool=forBuild(state.build).filter(i=>i.source===tier&&!ownedItem(i));body.append(el('p',tier==='aura'?'Expensive cosmetic auras with animated glows.':'Spectacles, watches, limited headwear and accessories. Everyday clothing is sold only by Teddy.'),el('div',pool.length?pool.length+' remaining rewards · '+(100/pool.length).toFixed(1)+'% each · '+state.credits+' UC available':'All compatible items collected.','room-note'));
+function openCapsule(tier='gacha'){if(!isPlayerAccount()){guestPrompt("Sign in to use this player feature.");return}if(!['gacha','aura'].includes(tier))tier='gacha';let cost=tier==='aura'?80:35;openDialog('Capsule machine','Exclusive cosmetics',null);let body=$('#dialogBody'),tabs=el('div','','slotTabs');action(tabs,'Exclusive accessories',()=>openCapsule('gacha'),tier==='gacha'?'active':'');action(tabs,'Luxury auras',()=>openCapsule('aura'),tier==='aura'?'active':'');body.append(tabs);let pool=forBuild(state.build).filter(i=>i.source===tier&&!ownedItem(i));body.append(el('p',tier==='aura'?'Expensive cosmetic auras with animated glows.':'Spectacles, watches, limited headwear and accessories. Everyday clothing is sold only by Teddy.'),el('div',pool.length?pool.length+' remaining rewards · '+(100/pool.length).toFixed(1)+'% each · '+state.credits+' UC available':'All compatible items collected.','room-note'));
  if(pool.length){let list=el('div','','items shopItems');for(let i of pool){let card=el('div','','item');card.append(itemPreview(i,102),el('b',i.name),el('span',i.rarity,'rarity '+i.rarity.toLowerCase()));list.append(card)}body.append(list);let btn=action(body,'Open capsule · '+cost+' UC',()=>{if(state.credits<cost||!pool.length)return;let remaining=pool.filter(i=>!ownedItem(i));if(!remaining.length)return;let i=remaining[Math.floor(Math.random()*remaining.length)];state.credits-=cost;grantItem(i);equipItem(i);save();openDialog('Unlocked: '+i.name,'Exclusive reward',playerArt());let result=$('#dialogBody');result.append(el('p','Added to your wardrobe and equipped. No gameplay advantage.'));action(result,'Back to capsule',()=>openCapsule(tier),'primary');action(result,'Continue exploring',()=>dlg.close())},'primary');btn.disabled=state.credits<cost}
  body.append(el('small','No duplicate rewards within this demo. UC is local, has no cash value and cannot be purchased or cashed out.'))}
-function inspectBot(b){openDialog(b.name,'Simulated visitor',b.art);playerDialogBot=b;let body=$('#dialogBody');body.append(el('p','This simulated visitor explores the plaza, talks with other guests and visits game and shop attendants. Give a gift from your inventory to see them hold or wear it.'));let list=el('div','','slotTabs');let gifts=CATALOG.filter(i=>i.source==='mira'&&ownedItem(i));for(let i of gifts)action(list,'Gift '+i.name+' ('+state.giftQty[i.id]+')',()=>{if(sendGift(i,b)){notify('Gift sent to '+b.name+' in this demo.');inspectBot(b)}});body.append(list);if(!gifts.length)body.append(el('small','No gifts in your inventory. Buy gifts from Mira in the General Shop.'));for(let [slot,id] of Object.entries(b.art.look)){if(!id)continue;let i=forBuild(b.art.build).find(i=>i.id===id);if(i)body.append(el('div',(slotNames[slot]||slot)+': '+i.name,'lookLine'))}}
+function inspectBot(b){if(!isPlayerAccount()){openDialog(b.name,'Simulated visitor',b.art);$('#dialogBody').append(el('p','This visitor is exploring the plaza. Sign in to exchange demo gifts.'));return}openDialog(b.name,'Simulated visitor',b.art);playerDialogBot=b;let body=$('#dialogBody');body.append(el('p','This simulated visitor explores the plaza, talks with other guests and visits game and shop attendants. Give a gift from your inventory to see them hold or wear it.'));let list=el('div','','slotTabs');let gifts=CATALOG.filter(i=>i.source==='mira'&&ownedItem(i));for(let i of gifts)action(list,'Gift '+i.name+' ('+state.giftQty[i.id]+')',()=>{if(sendGift(i,b)){notify('Gift sent to '+b.name+' in this demo.');inspectBot(b)}});body.append(list);if(!gifts.length)body.append(el('small','No gifts in your inventory. Buy gifts from Mira in the General Shop.'));for(let [slot,id] of Object.entries(b.art.look)){if(!id)continue;let i=forBuild(b.art.build).find(i=>i.id===id);if(i)body.append(el('div',(slotNames[slot]||slot)+': '+i.name,'lookLine'))}}
 function openCrowd(){openDialog('Crowd simulator','Local performance test',null);let body=$('#dialogBody');body.append(el('p','Simulated visitors walk around, meet game and shop attendants, chat with one another and enter or leave through Arrival. They are not real online players.'));let buttons=el('div','','crowdButtons');body.append(buttons);for(let n of [0,20,50,100])action(buttons,n+' visitors',()=>{setCrowd(n);dlg.close();notify(n+' simulated visitors active')},n===crowdSetting?'primary':'');body.append(el('p',crowdStats.hostChats+' attendant conversations · '+crowdStats.peerChats+' visitor conversations · '+crowdStats.arrivals+' arrivals · '+crowdStats.departures+' departures'));body.append(el('div','Player-to-player collisions are disabled. Static furniture still blocks movement. Use the map or Places to explore. The FPS display is an estimate, not a real-network test.','room-note'))}
 
-function openHelp(){openDialog('Explore the plaza','Controls',playerArt());const body=$('#dialogBody');body.append(el('p','Click or tap an open floor tile to walk. Meet Elias at Arrival to learn what Poker Universe is about. Tap an attendant or mounted game poster to approach and open their conversation. Tap a seat to sit. Select an honour plinth to showcase a demo trophy.'));body.append(el('p','The camera follows your character as they walk. Drag to pan; scroll or pinch to zoom. Use the minimap, Fit map, Places, or Center on player to navigate. Arrow keys or WASD move; E interacts.'));body.append(el('p','The plaza currently uses simulated visitors and local speech, credits, cosmetics and trophies. Sign in, real chat and live waiting rooms are available from Menu or the game attendants. Character synchronisation, secure plaza inventory and game rewards are not connected yet. Sprite art by Gridwright.'));action(body,'Reset local demo cosmetics & credits',()=>{if(confirm('Reset this demo only?')){state=newState();save();openHelp()}})}
+function openHelp(){openDialog('Explore the plaza','Controls',playerArt());const body=$('#dialogBody');body.append(el('p','Click or tap an open floor tile to walk. Meet Elias at Arrival to learn what Poker Universe is about. Tap an attendant or mounted game poster to approach and open their conversation. Tap a seat to sit. Select an honour plinth to showcase a demo trophy.'));body.append(el('p','The camera follows your character as they walk. Drag to pan; scroll or pinch to zoom. Use the minimap, Fit map, Places, or Center on player to navigate. Arrow keys or WASD move; E interacts.'));body.append(el('p','The plaza currently uses simulated visitors and local speech, credits, cosmetics and trophies. Sign in, real chat and live waiting rooms are available from Menu or the game attendants. Starter character identity is saved to your account. Demo inventory and rewards remain local. Sprite art by Gridwright.'));if(isPlayerAccount())action(body,'Reset local demo cosmetics & credits',()=>{if(confirm('Reset this demo only?')){state=newState();if(identity.appearance){const a=identity.appearance;state.build=a.build;for(const slot of ["body","hair","top","bottom","shoes"]){state.looks[a.build][slot]=a[slot];const item=CATALOG.find(i=>i.build===a.build&&i.id===a[slot]);if(item)grantItem(item)}}save();openHelp()}})}
 
 function openGameDirectory(){
  openDialog('Game directory','Choose your world',null);
@@ -817,7 +830,7 @@ function openMainMenu(){
  link(actions,'All live waiting rooms','rooms/index.html');
  link(actions,'Game directory','gateway.html#universes');
  actions.append(el('div','Player systems','menu-divider'));
- link(actions,'Profile / Sign in','account/index.html');
+ if(isPlayerAccount()){link(actions,'Profile','account/index.html');action(actions,'Sign out',()=>{dlg.close();window.PUEntrance?.logout()})}else action(actions,'Sign in / Create account',()=>{dlg.close();window.PUEntrance?.openAuth()},'primary');
  link(actions,'Card collection & game statistics','account/index.html#collection');
  link(actions,'Achievements','gateway.html#achievements');
  link(actions,'AI connection','gateway.html?connection=1');
@@ -835,7 +848,7 @@ for(let [title,sub,symbol,fn] of [...objects.filter(o=>o.type==='capsule').map(o
 const plazaPositionKey='pu-plaza-position-v2';
 function restorePlazaPosition(){
  try{
-  const p=JSON.parse(sessionStorage.getItem(plazaPositionKey)||'null');
+  const p=JSON.parse(sessionStorage.getItem(accountKey(plazaPositionKey))||'null');
   if(p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.x<DIST_W&&p.y>=0&&p.y<DIST_H&&valid(p.x,p.y)){
    player.x=p.x+.5;player.y=p.y+.5;
    if(['se','nw','sw','ne'].includes(p.facing))player.facing=p.facing;
@@ -843,6 +856,7 @@ function restorePlazaPosition(){
  }catch{}
 }
 function savePlazaPosition(){
+ if(!isPlayerAccount())return;
  try{
   let x=Math.floor(player.x),y=Math.floor(player.y);
   // A sitting animation may occupy furniture. Save a walkable position instead.
@@ -850,10 +864,9 @@ function savePlazaPosition(){
    const p=nearestPath(player.x,player.y,3);
    if(!p)return;x=p.xx;y=p.yy;
   }
-  sessionStorage.setItem(plazaPositionKey,JSON.stringify({x,y,facing:player.facing}));
+  sessionStorage.setItem(accountKey(plazaPositionKey),JSON.stringify({x,y,facing:player.facing}));
  }catch{}
 }
-restorePlazaPosition();
 window.addEventListener('pagehide',savePlazaPosition);
 function handleGatewayHash(){
  // Existing game Back links use #universes. Give them the plaza's destination list.
@@ -861,4 +874,25 @@ function handleGatewayHash(){
 }
 handleGatewayHash();
 window.addEventListener('hashchange',handleGatewayHash);
-new ResizeObserver(resize).observe(world);resize();initSprites().then(()=>{setCrowd(20);last=performance.now();drawMiniMap();requestAnimationFrame(render)}).catch(e=>{notify("Character textures failed to load.");console.error(e);requestAnimationFrame(render)});
+new ResizeObserver(resize).observe(world);resize();const spriteReadyPromise=initSprites();spriteReadyPromise.then(()=>{setCrowd(20);last=performance.now();drawMiniMap();requestAnimationFrame(render)}).catch(e=>{notify("Character textures failed to load.");console.error(e);requestAnimationFrame(render)});
+
+// Entry flow shares the exact renderer and sprite catalog with the live plaza.
+function applyIdentity(profile){
+ if(isPlayerAccount())savePlazaPosition();
+ identity=profile?{mode:'player',username:profile.username,user_id:profile.user_id,appearance:profile.appearance}:{mode:'guest',username:'Guest',user_id:null};
+ state=newState();honorState={};
+ if(profile){const a=profile.appearance;state.build=a.build;for(const slot of ['body','hair','top','bottom','shoes']){state.looks[a.build][slot]=a[slot];const item=CATALOG.find(i=>i.build===a.build&&i.id===a[slot]);if(item)grantItem(item)}loadAccountState();loadHonor()}
+ else state.credits=0;
+ route=[];arrival=null;seatMotion=null;player.x=12.5;player.y=12.5;player.sit=null;player.walk=false;player.speech='';player.facing='sw';if(profile)restorePlazaPosition();centerPlayer(true);
+ $('#chat').disabled=!profile;$('#chatForm').querySelector('button').disabled=!profile;$('#chat').placeholder=profile?'Say something… (local only)':'Sign in to chat';save();drawMiniMap();
+}
+window.PUPlazaIdentity={
+ ready:spriteReadyPromise,
+ options:build=>Object.fromEntries(['body','hair','top','bottom','shoes'].map(slot=>[slot,CATALOG.filter(i=>i.build===build&&i.slot===slot).map(i=>({id:i.id,name:i.name}))])),
+ defaults:build=>({build,...Object.fromEntries(['body','hair','top','bottom','shoes'].map(k=>[k,defaults[build][k]]))}),
+ preview:(canvas,a,facing='se',walking=false)=>{const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);const scale=Math.min(canvas.width/46,canvas.height/55);avatar(c,canvas.width/2,canvas.height*.78,{build:a.build,look:{...a,held:'held-deck'}},walking,false,facing,scale)},
+ poster:posterArt,
+ enterGuest:()=>applyIdentity(null),
+ enterPlayer:profile=>applyIdentity(profile),
+ current:()=>({...identity})
+};

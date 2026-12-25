@@ -1,4 +1,4 @@
-import {request,getSession,setSession,safeReturn,byId,element} from "./pu-api.js";
+import {request,getSession,setSession,safeReturn,byId,element} from "./pu-api.js?v=16";
 const $=byId,status=$("status");let mode="login",busy=false,changing=false,saving=false,currentUsername="";
 const plazaEmbedded=window.frameElement?.id==="plazaServiceFrame";
 const next=safeReturn();$("continue-link").href=next;
@@ -25,6 +25,7 @@ $("passcode-form").onsubmit=async e=>{
   }catch(e){if(e.status===401){authView();message("Your session expired. Please sign in again.");}else note.textContent=e.message;}
   finally{changing=false;$("change-passcode").disabled=false;}
 };
-$("logout").onclick=async()=>{if(saving)return;saving=true;try{await request("logout");setSession("");authView();message("Signed out.");}catch(e){if(e.status===401){setSession("");authView();}message(e.message);}finally{saving=false;}};
+$("logout").onclick=async()=>{if(saving)return;saving=true;try{await request("logout");setSession("");authView();message("Signed out.");if(parent!==window)parent.postMessage({type:"pu-session-changed"},location.origin);else location.assign(new URL("../index.html",import.meta.url));}catch(e){if(e.status===401){setSession("");authView();}message(e.message);}finally{saving=false;}};
 window.PUPlazaLifecycle={beforeClose:async()=>!busy&&!changing&&!saving&&$("codes").hidden,blockedMessage:()=>!$("codes").hidden?"Save your new passcode and recovery code, then choose I’ve saved both codes.":"Wait for the account operation to finish."};
-if(getSession())profile().catch(e=>{authView();message(e.message);});else{authView();if(new URL(location.href).searchParams.get("mode")==="register")toggle("register");message("");}
+if(!getSession()&&parent===window){const u=new URL("../index.html",import.meta.url);u.searchParams.set("entry",new URL(location.href).searchParams.get("mode")==="register"?"create":"login");const target=new URL(location.href).searchParams.get("return");if(target)u.searchParams.set("return",safeReturn());location.replace(u.href)}
+else if(getSession())profile().catch(e=>{authView();message(e.message);});else{authView();if(new URL(location.href).searchParams.get("mode")==="register")toggle("register");message("");}

@@ -134,7 +134,10 @@
       const a=e.target.closest?.("a[href]");if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
       const u=new URL(a.href);
       if(isRoot(u)){
-        e.preventDefault();e.stopImmediatePropagation();close(false);
+        e.preventDefault();e.stopImmediatePropagation();
+        if(u.searchParams.has("entry")){const mode=u.searchParams.get("mode")==="register"?"create":"login";const ret=u.searchParams.get("return");let resume=null;try{const target=new URL(ret||"",root);if(classify(target))resume=()=>open(target,backTo)}catch{}
+        close(false).then(()=>{if(!modal.open)window.PUEntrance?.openAuth(mode,resume)});}
+        else close(false);
       }
     },true);
     doc.addEventListener("keydown",e=>{
@@ -190,6 +193,6 @@
   const url=new URL(location.href);
   if(url.searchParams.get("connection")==="1"){
     url.searchParams.delete("connection");history.replaceState(null,"",url);
-    openAI();
+    // The entrance now gates AI access; open the connection from the signed-in plaza menu.
   }
 })();

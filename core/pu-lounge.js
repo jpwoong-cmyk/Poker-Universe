@@ -1,4 +1,4 @@
-import {request,getSession,setSession,signInUrl,roomUrl,byId,element,button,poll} from "./pu-api.js";
+import {request,getSession,setSession,signInUrl,roomUrl,byId,element,button,poll} from "./pu-api.js?v=16";
 const $=byId;
 let stop=()=>{}, leaving=false, busy=false, serial=0, lastRendered=0, latestIds="", member=false, syncing=null;
 $("sign-in").href=signInUrl();

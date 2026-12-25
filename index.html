@@ -4,11 +4,23 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Poker Universe — The Grand Plaza</title>
 <link rel="stylesheet" href="AI/ai-selector.css">
-<link rel="stylesheet" href="css/creator-brand.css?v=plaza-brand-11">
-<link rel="stylesheet" href="plaza/plaza.css?v=0.11-brand">
+<link rel="stylesheet" href="css/creator-brand.css?v=plaza-brand-16">
+<link rel="stylesheet" href="plaza/plaza.css?v=0.16-arrival">
+<link rel="stylesheet" href="entrance/entrance.css?v=16">
 </head>
-<body>
-<div class="shell">
+<body class="pu-entry-active">
+<section id="puEntrance" class="pu-entrance" aria-label="Poker Universe arrival">
+ <canvas id="puCorridor" aria-hidden="true"></canvas>
+ <div class="entry-film-shade"></div>
+ <div class="entry-top"><img src="j.brand.png" alt="jDeaMouse" class="entry-mark"><span>POKER UNIVERSE</span><button id="entrySkip" type="button" hidden>Skip entrance →</button></div>
+ <div id="entryView" class="entry-view">
+  <div class="entry-welcome"><p class="entry-kicker">THE GRAND PLAZA</p><h1>Welcome to<br>Poker Universe.</h1><p>One familiar deck. A universe of possibilities.</p><button id="entryStart" class="entry-primary" type="button">Begin the experience →</button><button id="entrySilent" class="entry-link" type="button">Continue without sound</button><p id="entryBootStatus" role="status">Preparing the entrance…</p></div>
+ </div>
+ <div class="entry-subtitle" id="entrySubtitle" aria-live="polite" hidden></div>
+ <div class="entry-film-controls" id="entryFilmControls" hidden><button id="entryMute" type="button">Mute narration</button><div class="entry-progress" aria-hidden="true"><i id="entryProgress"></i></div></div>
+ <div class="entry-black" aria-hidden="true"></div>
+</section>
+<div class="shell" inert>
 <header class="topbar">
   <div class="brand"><img class="brand-logo" src="j.brand.png" alt="jDeaMouse"><div class="brand-text"><div class="brandname">Poker Universe<span>.</span></div><div class="creator-line">jDeaMouse · IMAGINATION IN CREATION</div></div></div>
   <div class="headtools">
@@ -44,8 +56,9 @@
  </div>
 </dialog>
 <span id="pu-connection-anchor" hidden></span>
-<script defer src="plaza/services.js?v=0.8-overlays"></script>
+<script defer src="plaza/services.js?v=16"></script>
 <script defer src="plaza/community.js?v=0.10-experience"></script>
-<script defer src="plaza/plaza.js?v=0.11-brand"></script>
+<script defer src="plaza/plaza.js?v=0.16-arrival"></script>
+<script type="module" src="entrance/entrance.js?v=16"></script>
 </body>
 </html>

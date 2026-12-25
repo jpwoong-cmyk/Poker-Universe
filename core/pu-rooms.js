@@ -1,4 +1,4 @@
-import {request,getSession,signInUrl,roomUrl,byId,element,button,poll} from "./pu-api.js";
+import {request,getSession,signInUrl,roomUrl,byId,element,button,poll} from "./pu-api.js?v=16";
 import {multiplayer} from "./multiplayer.js?v=classic-tables-1";
 import {mountPatio} from "./classics-patio.js?v=classic-tables-1";
 

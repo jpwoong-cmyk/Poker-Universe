@@ -5,8 +5,8 @@ const key="poker-universe.session.v1";
 export const getSession=()=>sessionStorage.getItem(key)||"";
 export function setSession(value){if(value)sessionStorage.setItem(key,value);else sessionStorage.removeItem(key);}
 export function signInUrl(returnTo=location.href){
-  const u=new URL("account/index.html",root);
-  u.searchParams.set("return",returnTo); return u.href;
+  const u=new URL("index.html",root);
+  u.searchParams.set("entry","login"); u.searchParams.set("return",returnTo); return u.href;
 }
 export function safeReturn(){
   const value=new URL(location.href).searchParams.get("return");

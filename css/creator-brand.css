@@ -53,8 +53,7 @@
   }
 }
 
-/* The same original transparent mouse artwork, on a readable ivory plate.
-   Scoped to the new branding so existing room/profile/collection logos are untouched. */
+/* The original transparent mark, lightened for dark surfaces. */
 .pu-brand-mark {
   display: block;
   width: 38px;
@@ -62,10 +61,10 @@
   flex: 0 0 auto;
   box-sizing: border-box;
   object-fit: contain;
-  padding: 2px;
-  border: 1px solid #b39a64;
-  border-radius: 3px;
-  background: #eadfc5;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  filter: invert(1);
 }
 .pu-game-brand {
   display: inline-flex;
@@ -136,3 +135,5 @@
 @media(max-width:360px) {
   .pu-universe-screen .pu-game-brand span { font-size: 10px; }
 }
+
+.capitalism-page .pu-brand-mark{filter:none}
