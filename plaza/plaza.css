@@ -41,3 +41,57 @@
  .topbar .brandname{font-size:14px}
 }
 
+
+/* Service pop-ups: the canvas is never replaced; real pages render inside a
+   same-origin frame, with one shared title/close bar and no duplicate nav. */
+.plaza-service{position:fixed;inset:0;margin:auto;width:min(95vw,1080px);max-width:none;height:min(88dvh,820px);max-height:calc(100dvh - 24px);padding:0;border:1px solid #a98e5b;border-radius:10px;background:#18251f;color:var(--ivory);box-shadow:0 24px 80px #000a;overflow:hidden;--popup-offset:16px}
+.plaza-service[open]{display:flex;flex-direction:column}
+.plaza-service[data-view=profile]{width:min(95vw,900px)}
+.plaza-service[data-view=collection]{width:min(95vw,820px)}
+.plaza-service[data-view=lounge]{--popup-offset:12px}
+.service-head{display:flex;align-items:center;gap:12px;padding:12px 15px;background:#21352b;border-bottom:1px solid #50634f;flex:none}
+.service-heading{flex:1;min-width:0}
+.service-heading h2{font:normal clamp(20px,3vw,30px)/1.1 Georgia,serif;margin:4px 0 0;overflow-wrap:anywhere}
+.service-heading .eyebrow{font-size:9px;letter-spacing:1px}
+#serviceClose{font:24px/1 system-ui;min-width:40px;min-height:40px;padding:6px}
+#serviceBack{padding:7px 10px;min-height:40px;white-space:nowrap}
+.service-stage{position:relative;flex:1;min-height:0;overflow:hidden}
+#plazaServiceFrame{border:0;width:100%;height:100%;display:block;background:#18251f}
+.plaza-service.is-loading #plazaServiceFrame{visibility:hidden;pointer-events:none}
+.service-loading{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;color:#d3b67d;font-size:13px;background:#18251f}
+.service-spinner{width:24px;height:24px;border:2px solid #45574a;border-top-color:#d0b277;border-radius:50%;animation:plaza-spin .85s linear infinite}
+@keyframes plaza-spin{to{transform:rotate(360deg)}}
+.service-status{padding:10px 14px;background:#29382c;border-bottom:1px solid #776e53;color:#e8d4a5;flex:none;font-size:13px}
+.service-confirm-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+#pu-connection-anchor[hidden]{display:none!important}
+.pu-connection-dialog{border-radius:9px;background:#18251f}
+.dialog,.plaza-service,.pu-connection-dialog{opacity:0;transform:translateY(var(--popup-offset,12px)) scale(.985);transition:opacity .22s ease,transform .24s cubic-bezier(.2,.75,.3,1),display .24s allow-discrete,overlay .24s allow-discrete}
+.dialog[open],.plaza-service[open],.pu-connection-dialog[open]{opacity:1;transform:translateY(0) scale(1)}
+.dialog::backdrop,.plaza-service::backdrop,.pu-connection-dialog::backdrop{background:#09120d00;backdrop-filter:blur(0px);transition:background .24s ease,backdrop-filter .24s ease,display .24s allow-discrete,overlay .24s allow-discrete}
+.dialog[open]::backdrop,.plaza-service[open]::backdrop,.pu-connection-dialog[open]::backdrop{background:#09120dbb;backdrop-filter:blur(3px)}
+@starting-style{
+ .dialog[open],.plaza-service[open],.pu-connection-dialog[open]{opacity:0;transform:translateY(var(--popup-offset,12px)) scale(.985)}
+ .dialog[open]::backdrop,.plaza-service[open]::backdrop,.pu-connection-dialog[open]::backdrop{background:#09120d00;backdrop-filter:blur(0px)}
+}
+@supports not (transition-behavior:allow-discrete){
+ .dialog[open],.plaza-service[open],.pu-connection-dialog[open]{animation:plaza-in .24s cubic-bezier(.2,.75,.3,1)}
+ @keyframes plaza-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+}
+@media(max-width:720px){
+ .plaza-service,.plaza-service[data-view=profile],.plaza-service[data-view=collection]{width:calc(100vw - 16px);height:calc(100dvh - 22px);max-height:none}
+ .service-head{gap:8px;padding:10px}
+ #serviceBack span{display:none}
+ #serviceBack,#serviceClose{min-width:36px;min-height:36px;padding:5px 8px}
+ .service-heading .eyebrow{font-size:8px;letter-spacing:.6px}
+}
+@media(prefers-reduced-motion:reduce){
+ .dialog[open],.plaza-service[open],.pu-connection-dialog[open],.service-spinner{animation:none!important;transition:none!important}
+ .dialog::backdrop,.plaza-service::backdrop,.pu-connection-dialog::backdrop{transition:none!important}
+}
+
+.plaza-service.is-exiting{opacity:0!important;transform:translateY(10px) scale(.985)!important;transition:none!important}
+.plaza-service.is-exiting::backdrop{background:#09120d00;backdrop-filter:blur(0px)}
+
+#places:not([hidden]){animation:places-in .22s cubic-bezier(.2,.75,.3,1)}
+@keyframes places-in{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){#places:not([hidden]){animation:none!important}}

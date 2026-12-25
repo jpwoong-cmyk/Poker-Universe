@@ -16,7 +16,7 @@ const directory={name:"Game rooms.",kicker:"POKER UNIVERSE / MULTIPLAYER",list:"
 const requested=params.get("game"),scope=Object.hasOwn(themes,requested)?requested:null;
 let filter="",requestedRoom=params.get("room"),active=null,games=[],rooms=[],loaded=false;
 const compactRooms=matchMedia('(max-width:760px)');
-let stop=()=>{},busy=false,leaving=false,epoch=0,createOpen=!scope&&!compactRooms.matches,patio=null;
+let stop=()=>{},busy=false,leaving=false,syncing=null,epoch=0,createOpen=!scope&&!compactRooms.matches,patio=null;
 const tableGame=id=>id==="big-two"||id==="in-between";
 const classicGame=id=>tableGame(id)||id==="ban-luck";
 function bankerLabel(value){
@@ -212,8 +212,8 @@ function watch(r,focus=true){
   const view=epoch;
   stop=poll(async()=>{
     if(busy||leaving||!active)return;
-    const next=await multiplayer.room(r.id);
-    if(view===epoch&&active&&!leaving)renderRoom(next);
+    const pending=multiplayer.room(r.id);syncing=pending;
+    try{const next=await pending;if(view===epoch&&active&&!leaving)renderRoom(next);}finally{if(syncing===pending)syncing=null;}
   },e=>{if(view===epoch)fail(e);},8000);
 }
 async function join(id){
@@ -264,17 +264,23 @@ $("copy").onclick=async()=>{
   try{await navigator.clipboard.writeText(roomUrl({room:active.id}));status("Room link copied.");}
   catch{status("Copy this page's address to share the room.");}
 };
-async function leave(url){
-  if(leaving||busy)return;
+async function leave(url,closeOnly=false){
+  if(leaving||busy)return false;
   leaving=true;endWatch();
   const previous=active;
   try{
+    if(syncing)await syncing.catch(()=>{});
     if(previous)await multiplayer.leaveRoom(previous.id);
     active=null;requestedRoom=null;
-    if(url){location.assign(url);return;}
-    history.replaceState(null,"",browseUrl());leaving=false;browse();status("Room left.");
-  }catch(e){leaving=false;fail(e);if(active)watch(active,false);}
+    if(url){location.assign(url);return true;}
+    if(closeOnly)return true;
+    history.replaceState(null,"",browseUrl());leaving=false;browse();status("Room left.");return true;
+  }catch(e){leaving=false;fail(e);if(active)watch(active,false);return false;}
 }
+window.PUPlazaLifecycle={
+  beforeClose:()=>leave(null,true),
+  confirmation:()=>active?(active.is_host?"Close the room for everyone and return to the plaza?":"Leave this waiting room and return to the plaza?"):""
+};
 $("leave").onclick=()=>leave();
 document.querySelectorAll("[data-leave]").forEach(a=>a.addEventListener("click",e=>{
   if(!active||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;

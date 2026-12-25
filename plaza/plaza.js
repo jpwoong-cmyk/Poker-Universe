@@ -586,7 +586,7 @@ function updateCrowd(dt){simClock+=Math.max(0,dt)*1000;
  for(let planned=0,seen=0;planned<3&&seen<bots.length;seen++){let b=bots[wanderCursor++%bots.length];if(!b||b.mode!=='idle'||b.next>simClock||dlg.open&&playerDialogBot===b)continue;chooseVisitorAction(b);planned++}
  updateGreeting();
 }
-function update(dt){if(animateSeat(dt)){}else if(route.length&&advance(player,route,dt,5.0)){marker=null;const cb=arrival;arrival=null;if(cb)player.facing='se';cb?.()}else if(!route.length)player.walk=false;
+function update(dt){if(document.querySelector("dialog[open]")){player.walk=false}else if(animateSeat(dt)){}else if(route.length&&advance(player,route,dt,5.0)){marker=null;const cb=arrival;arrival=null;if(cb)player.facing='se';cb?.()}else if(!route.length)player.walk=false;
  if(follow){let [a,b]=project(player.x,player.y,18),s=fitScale*zoom,tx=vw/2-a*s,ty=vh/2-b*s;camX+=(tx-camX)*Math.min(1,dt*9);camY+=(ty-camY)*Math.min(1,dt*9)}
  updateCrowd(dt);
  let t=tiles.get(key(Math.floor(player.x),Math.floor(player.y)))||'path',loc=zoneById[t]?.name||'Connecting avenue';if($('#where').textContent!==loc+' · Simulated visitors')$('#where').textContent=loc+' · Simulated visitors';
@@ -605,15 +605,32 @@ canvas.addEventListener('pointerup',e=>{pointers.delete(e.pointerId);if(pointers
 canvas.addEventListener('pointercancel',()=>{pointers.clear();gesture=null});
 canvas.addEventListener('wheel',e=>{e.preventDefault();changeZoom(e.deltaY<0?1.12:1/1.12,[e.offsetX,e.offsetY])},{passive:false});
 function interact(){let choices=[...npcs.map(n=>({d:Math.hypot(n.x-player.x,n.y-player.y),f:()=>goNPC(n)})),{d:Math.hypot(32.6-player.x,23.8-player.y),f:goCapsule},...seats.map(s=>({d:Math.hypot(s.x-player.x,s.y-player.y),f:()=>goSeat(s)})),...objects.filter(o=>o.type==='honor'||o.type==='billboard').map(o=>({d:Math.hypot(o.x+o.w/2-player.x,o.y+o.d/2-player.y),f:()=>o.type==='honor'?goHonor(o):goBillboard(o)}))].sort((a,b)=>a.d-b.d);if(choices[0].d<=2.2)choices[0].f();else notify('Walk near an attendant, seat, display or capsule machine first.')}
-document.addEventListener('keydown',e=>{if(dlg.open||['INPUT','TEXTAREA','BUTTON','A'].includes(document.activeElement?.tagName))return;let k=e.key.toLowerCase();let dirs={arrowup:[-1,0],w:[-1,0],arrowdown:[1,0],s:[1,0],arrowleft:[0,1],a:[0,1],arrowright:[0,-1],d:[0,-1]};if(dirs[k]){e.preventDefault();let [dx,dy]=dirs[k];if(!route.length&&!seatMotion){if(player.sit)stand(()=>walkTo(Math.floor(player.x)+dx,Math.floor(player.y)+dy));else walkTo(Math.floor(player.x)+dx,Math.floor(player.y)+dy);if(zoom>1)follow=true}}else if(k==='e'){e.preventDefault();interact()}});
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||['INPUT','TEXTAREA','BUTTON','A','IFRAME'].includes(document.activeElement?.tagName))return;let k=e.key.toLowerCase();let dirs={arrowup:[-1,0],w:[-1,0],arrowdown:[1,0],s:[1,0],arrowleft:[0,1],a:[0,1],arrowright:[0,-1],d:[0,-1]};if(dirs[k]){e.preventDefault();let [dx,dy]=dirs[k];if(!route.length&&!seatMotion){if(player.sit)stand(()=>walkTo(Math.floor(player.x)+dx,Math.floor(player.y)+dy));else walkTo(Math.floor(player.x)+dx,Math.floor(player.y)+dy);if(zoom>1)follow=true}}else if(k==='e'){e.preventDefault();interact()}});
 $('#minus').onclick=()=>changeZoom(1/1.22);$('#plus').onclick=()=>changeZoom(1.22);$('#fit').onclick=fitMap;$('#center').onclick=()=>centerPlayer(true);
 $('#sitBtn').onclick=()=>{if(seatMotion)return;if(player.sit){stand()}else{let best=seats.map(s=>({s,d:Math.hypot(s.x-player.x,s.y-player.y)})).sort((a,b)=>a.d-b.d)[0];goSeat(best.s)}};
 $('#interactBtn').onclick=interact;
 $('#chatForm').onsubmit=e=>{e.preventDefault();let m=$('#chat').value.trim();if(!m)return;player.speech=m;player.speechUntil=now+6500;$('#chat').value='';canvas.focus({preventScroll:true})};
-function openDialog(title,tag,art){playerDialogNPC=null;playerDialogBot=null;$('#dialogTitle').textContent=title;$('#dialogTag').textContent=tag;let p=$('#portrait').getContext('2d');p.clearRect(0,0,68,86);if(art)avatar(p,34,79,art.build?art:artFor(art),false,false,'se',1.45);else{p.fillStyle='#263e34';p.fillRect(0,0,68,78);text(p,'✦',34,39,35,'#dbbc7e')};$('#dialogBody').classList.remove('wardrobeBody');$('#dialogBody').replaceChildren();if(!dlg.open)dlg.showModal()}
+function openDialog(title,tag,art){playerDialogNPC=null;playerDialogBot=null;$('#dialogTitle').textContent=title;$('#dialogTag').textContent=tag;let p=$('#portrait').getContext('2d');p.clearRect(0,0,68,86);if(art)avatar(p,34,79,art.build?art:artFor(art),false,false,'se',1.45);else{p.fillStyle='#263e34';p.fillRect(0,0,68,78);text(p,'✦',34,39,35,'#dbbc7e')};$('#dialogBody').classList.remove('wardrobeBody');$('#dialogBody').replaceChildren();let switching=dlg.open;if(!switching)dlg.showModal();else window.PUPlazaServices?.animateContent($('#dialogBody'))}
 function el(tag,textContent,className){let e=document.createElement(tag);if(textContent)e.textContent=textContent;if(className)e.className=className;return e}
 function action(parent,t,fn,cls){let b=el('button',t,cls);b.type='button';b.onclick=fn;parent.append(b);return b}
-function link(parent,t,url){let a=el('a',t);a.href=new URL(url,gameBase).href;parent.append(a);return a}
+function link(parent,t,url){
+ let a=el('a',t);a.href=new URL(url,gameBase).href;parent.append(a);
+ a.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  const u=new URL(a.href);
+  if(u.pathname===new URL('gateway.html',gameBase).pathname){
+   if(u.hash==='#universes'){e.preventDefault();openGameDirectory();return}
+   if(u.hash==='#achievements'){e.preventDefault();openAchievements();return}
+   if(u.searchParams.get('connection')==='1'&&window.PUPlazaServices){e.preventDefault();dlg.close();window.PUPlazaServices.openAI(openMainMenu);return}
+  }
+  const originNPC=playerDialogNPC;
+  if(window.PUPlazaServices?.accepts(u)){
+   e.preventDefault();dlg.close();
+   window.PUPlazaServices.open(u,originNPC?()=>openNPC(originNPC):openMainMenu);
+  }
+ });
+ return a
+}
 function openNPC(n){
  if(n.conversation)endConversation(n.conversation);
  n.facing=facingToward(n,player);
@@ -657,6 +674,30 @@ function openCrowd(){openDialog('Crowd simulator','Local performance test',null)
 
 function openHelp(){openDialog('Explore the district','Controls',playerArt());const body=$('#dialogBody');body.append(el('p','Click or tap an open floor tile to walk. Meet Elias at Arrival to learn what Poker Universe is about. Tap an attendant or mounted game poster to approach and open their conversation. Tap a seat to sit. Select an honour plinth to showcase a demo trophy.'));body.append(el('p','The camera follows your character as they walk. Drag to pan; scroll or pinch to zoom. Use the minimap, Fit map, Places, or Center on player to navigate. Arrow keys or WASD move; E interacts.'));body.append(el('p','The plaza currently uses simulated visitors and local speech, credits, cosmetics and trophies. Sign in, real chat and live waiting rooms are available from Menu or the game attendants. Character synchronisation, secure plaza inventory and game rewards are not connected yet. Sprite art by Gridwright.'));action(body,'Reset local demo cosmetics & credits',()=>{if(confirm('Reset this demo only?')){state=newState();save();openHelp()}})}
 
+function openGameDirectory(){
+ openDialog('Game directory','Choose your world',null);
+ const body=$('#dialogBody');
+ for(const [group,ids] of [['Universes',['war','bor','capitalism']],['Classics',['big-two','ban-luck','in-between']]]){
+  body.append(el('h3',group));
+  const entries=el('div','','directory');
+  for(const id of ids){
+   const n=npcs.find(n=>n.id===id),b=el('button','','destination'),info=el('span');
+   info.append(el('strong',n.title),el('small',n.coming?'Coming soon':n.ai?'Rules & AI · waiting rooms':'Waiting rooms · gameplay coming soon'));
+   b.type='button';b.append(el('span',n.symbol,'sym'),info,el('span','›'));
+   b.onclick=()=>{dlg.close();goNPC(n)};entries.append(b);
+  }
+  body.append(entries)
+ }
+ const actions=el('div','','actions');body.append(actions);action(actions,'Back to menu',openMainMenu);
+}
+function openAchievements(){
+ openDialog('Achievements','Player progression',null);
+ const body=$('#dialogBody');
+ body.append(el('p','Achievement unlocks and Deck Points will become available when game progression is connected.'));
+ const actions=el('div','','actions');body.append(actions);
+ link(actions,'View your actual card collection & game statistics','account/index.html#collection');
+ action(actions,'Back to menu',openMainMenu);
+}
 function openMainMenu(){
  openDialog('Poker Universe','Main menu',null);
  const body=$('#dialogBody'),actions=el('div','','actions plaza-menu');body.append(actions);
@@ -674,7 +715,7 @@ function openMainMenu(){
  body.append(el('small','The Mouse Has Ideas. · IMAGINATION IN CREATION · © 2026 jDeaMouse. All rights reserved.','menu-credit'));
 }
 $('#menuBtn').onclick=openMainMenu;
-$('#dialogClose').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg){let r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});dlg.addEventListener('close',()=>{playerDialogNPC=null;playerDialogBot=null;canvas.focus({preventScroll:true})});
+$('#dialogClose').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg){let r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});dlg.addEventListener('close',()=>{if(dlg.open)return;playerDialogNPC=null;playerDialogBot=null;if(!document.querySelector('dialog[open]'))canvas.focus({preventScroll:true})});
 $('#wardrobeBtn').onclick=openWardrobe;$('#crowdBtn').onclick=openCrowd;$('#helpBtn').onclick=openHelp;$('#placesBtn').onclick=()=>$('#places').hidden=!$('#places').hidden;$('#closePlaces').onclick=()=>$('#places').hidden=true;
 for(let n of npcs){let b=el('button','','destination'),sym=el('span',n.symbol,'sym'),info=el('span'),arrow=el('span','›');info.append(el('strong',n.title),el('small',n.subtitle));b.append(sym,info,arrow);b.onclick=()=>goNPC(n);$('#destinations').append(b)}
 for(let [title,sub,symbol,fn] of [['Capsule machine','Exclusive accessories & luxury auras','✦',goCapsule],['Social seating','Relax in the central lounge','▤',()=>{$('#places').hidden=true;goSeat(seats[0])}],['Poker Universe floating banner','View the animated gateway flag','♦',()=>goBillboard()],['Honour gallery','Showcase your demo trophies','✦',()=>goHonor(objects.find(o=>o.type==='honor'))]]){let b=el('button','','destination'),info=el('span');info.append(el('strong',title),el('small',sub));b.append(el('span',symbol,'sym'),info,el('span','›'));b.onclick=fn;$('#destinations').append(b)}

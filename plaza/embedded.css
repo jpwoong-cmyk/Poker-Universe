@@ -1,0 +1,32 @@
+/* Applied only by the Grand Plaza to its same-origin service iframe. */
+html.pu-plaza-embedded{color-scheme:dark;min-height:100%;scrollbar-color:#776e53 #18251f}
+.pu-plaza-embedded body{min-height:100%;margin:0;background:#18251f;overflow-x:hidden}
+.pu-plaza-embedded body>header,.pu-plaza-embedded body>footer{display:none!important}
+.pu-plaza-embedded body:not(.pu-rooms-page){--bg:#18251f;--ink:#eee9db;--muted:#aab9ac;--gold:#d0b277;--line:#43584a}
+.pu-plaza-embedded body:not(.pu-rooms-page) .pu-panel{background:#1e3027;border-color:#536151}
+.pu-plaza-embedded body:not(.pu-rooms-page) .pu-main input,
+.pu-plaza-embedded body:not(.pu-rooms-page) .pu-main select{background:#14231d;border-color:#536151}
+.pu-plaza-embedded .pu-main{width:100%;max-width:none;min-height:0;padding:16px clamp(12px,3vw,28px) 28px;margin:0}
+.pu-plaza-embedded .pu-main>p.eyebrow,.pu-plaza-embedded .pu-main>h1,.pu-plaza-embedded .pu-main>p.tagline{display:none}
+.pu-plaza-embedded .pu-main .pu-auth{margin:8px auto 20px}
+.pu-plaza-embedded .pu-main #gate{margin-top:0!important}
+.pu-plaza-embedded .pu-main .pu-grid{margin-top:12px}
+.pu-plaza-embedded .pu-main .pu-chat-panel{min-height:330px}
+.pu-plaza-embedded .pu-main .pu-messages{max-height:44vh}
+.pu-plaza-embedded .plaza-embedded-actions{display:flex;justify-content:flex-end;margin-bottom:8px}
+.pu-plaza-embedded .plaza-embedded-actions button{border:1px solid #776e53;background:transparent;color:#e5cd97;padding:7px 12px}
+.pu-plaza-embedded[data-plaza-view="collection"] .pu-settings{display:none}
+.pu-plaza-embedded[data-plaza-view="collection"] #profile .pu-grid{grid-template-columns:minmax(0,1fr)}
+.pu-plaza-embedded[data-plaza-view="collection"] #collection{width:100%;margin:0}
+.pu-plaza-embedded .room-main{max-width:none}
+.pu-plaza-embedded .room-hero{padding:0;margin:0 0 12px;min-height:0}
+.pu-plaza-embedded .room-hero .room-hero-text{max-width:none}
+.pu-plaza-embedded .room-hero h1{font-size:clamp(25px,4.5vw,39px);line-height:1.1;margin:0 0 8px}
+.pu-plaza-embedded .room-hero .eyebrow{display:none}
+.pu-plaza-embedded .room-hero .room-desc{margin:0}
+@media(max-width:700px){
+ .pu-plaza-embedded .pu-main{padding:12px 11px 24px}
+ .pu-plaza-embedded .pu-main .pu-messages{min-height:180px;max-height:40vh}
+ .pu-plaza-embedded .pu-main .pu-grid{margin-top:8px}
+ .pu-plaza-embedded .pu-main .pu-chat-panel{min-height:300px}
+}

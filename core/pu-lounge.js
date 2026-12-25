@@ -1,6 +1,6 @@
 import {request,getSession,setSession,signInUrl,roomUrl,byId,element,button,poll} from "./pu-api.js";
 const $=byId;
-let stop=()=>{}, leaving=false, busy=false, serial=0, lastRendered=0, latestIds="", member=false;
+let stop=()=>{}, leaving=false, busy=false, serial=0, lastRendered=0, latestIds="", member=false, syncing=null;
 $("sign-in").href=signInUrl();
 const registerUrl=new URL(signInUrl());registerUrl.searchParams.set("mode","register");
 $("register").href=registerUrl.href;
@@ -18,14 +18,15 @@ function setMode(signedIn){
   $("send").disabled=!signedIn||busy;
 }
 async function leave(url,logout=false){
-  if(leaving)return;leaving=true;stop();
+  if(leaving)return false;if(busy){status("Please wait for your message to finish sending.");return false;}leaving=true;stop();
+  if(syncing)await syncing.catch(()=>{});
   try{
     if(getSession())await request(logout?"logout":"lounge_leave",{}, {keepalive:true});
     if(logout)setSession("");
-    location.assign(url);
+    if(url)location.assign(url);return true;
   }catch(e){
-    if(e.status===401){setSession("");location.assign(url);return;}
-    leaving=false;status("Couldn't confirm exit: "+e.message);start();
+    if(e.status===401){setSession("");if(url)location.assign(url);return true;}
+    leaving=false;status("Couldn't confirm exit: "+e.message);start();return false;
   }
 }
 document.querySelectorAll("[data-exit]").forEach(a=>a.addEventListener("click",e=>{
@@ -74,8 +75,8 @@ function start(){
   stop=poll(async()=>{
     if(busy||leaving)return;
     const seq=++serial;
-    const data=await request(signedIn?"lounge_sync":"lounge_guest");
-    render(data,seq,signedIn);status("");
+    const pending=request(signedIn?"lounge_sync":"lounge_guest");syncing=pending;
+    try{const data=await pending;render(data,seq,signedIn);if(!leaving)status("");}finally{if(syncing===pending)syncing=null;}
   },e=>fail(e,signedIn),signedIn?8000:15000);
 }
 $("composer").onsubmit=async e=>{
@@ -85,6 +86,7 @@ $("composer").onsubmit=async e=>{
     const seq=++serial,data=await request("lounge_send",{body});render(data,seq,true);$("message").value="";status("");
   }catch(e){fail(e);}finally{busy=false;$("send").disabled=!member;}
 };
+window.PUPlazaLifecycle={beforeClose:()=>leave(null),confirmation:()=>""};
 setMode(false);start();
 addEventListener("pagehide",()=>stop());
 addEventListener("pageshow",e=>{if(e.persisted){leaving=false;start();}});
