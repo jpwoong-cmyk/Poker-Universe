@@ -52,3 +52,87 @@
     font-size: 10px;
   }
 }
+
+/* The same original transparent mouse artwork, on a readable ivory plate.
+   Scoped to the new branding so existing room/profile/collection logos are untouched. */
+.pu-brand-mark {
+  display: block;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  object-fit: contain;
+  padding: 2px;
+  border: 1px solid #b39a64;
+  border-radius: 3px;
+  background: #eadfc5;
+}
+.pu-game-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.pu-game-brand .pu-brand-mark {
+  width: 38px;
+  height: 38px;
+}
+.pu-game-footer {
+  flex-wrap: wrap;
+}
+.pu-game-creator {
+  flex: 1 1 210px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.pu-game-creator .creator-tagline {
+  color: var(--gold, var(--brass, #b9a071));
+}
+.pu-game-creator .creator-copyright {
+  margin-top: 2px;
+}
+.pu-capitalism-footer {
+  padding: 16px 0 24px;
+  border-top: 1px solid #b9c5cf;
+}
+.capitalism-page .pu-game-creator .creator-wordmark { color: #243744; }
+.capitalism-page .pu-game-creator .creator-tagline { color: #536674; }
+.capitalism-page .pu-game-creator .creator-copyright { color: #536674; }
+.mode-top .pu-brand-mark,.mode-head .pu-brand-mark {
+  margin-left: auto;
+  width: 31px;
+  height: 31px;
+}
+/* Keep the established compact match screen and full-width game area.
+   The footer is part of the intro only on mobile, never the live match. */
+.pu-universe-screen:not(.pu-match-screen) {
+  grid-template-rows: auto minmax(0,1fr) auto;
+}
+.pu-universe-screen:not(.pu-match-screen) > .pu-game-footer {
+  display: block;
+  margin: 0;
+  padding: 3px var(--screen-pad) 5px;
+  border-top: 1px solid #77654e70;
+  width: 100%;
+  max-width: none;
+}
+.pu-universe-screen .pu-game-footer > span,
+.pu-universe-screen .pu-game-footer > a {
+  display: none;
+}
+.pu-universe-screen .pu-game-creator {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 2px 7px;
+  flex-wrap: wrap;
+}
+.pu-universe-screen .pu-game-creator .creator-wordmark { font-size: 12px; line-height: 1.2; }
+.pu-universe-screen .pu-game-creator .creator-tagline { font-size: 8px; line-height: 1.2; letter-spacing: .08em; }
+.pu-universe-screen .pu-game-creator .creator-copyright { font-size: 8px; margin: 0; line-height: 1.2; }
+.pu-universe-screen .pu-game-brand { gap: 4px; }
+.pu-universe-screen .pu-game-brand .pu-brand-mark { width: 27px; height: 27px; }
+@media(max-width:360px) {
+  .pu-universe-screen .pu-game-brand span { font-size: 10px; }
+}

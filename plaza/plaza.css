@@ -117,3 +117,22 @@
 .community-item-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .community-state{font-size:11px;color:#e1bf79;border:1px solid #8d7950;padding:3px 8px}
 .community-message{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.community-pagination{align-items:center;justify-content:center;flex-wrap:wrap}
+
+/* One consistent creator mark in both shared plaza dialog headers.
+   Title flexes before the logo or the close control; portrait stays intact. */
+.dialog .dialog-heading{flex:1;min-width:0;overflow-wrap:anywhere}
+.dialog .dialog-brand,.service-head .service-brand{flex:none;margin-left:auto}
+.dialog header{padding-right:54px}
+.dialog header .portrait{flex:none}
+@media(max-width:720px){
+ .dialog header{gap:9px;padding:14px 50px 14px 12px}
+ .dialog .portrait{width:48px;height:auto}
+ .dialog .dialog-brand,.service-head .service-brand{width:28px;height:28px}
+}
+@media(max-width:360px){
+ .dialog header{gap:6px;padding-left:9px;padding-right:48px}
+ .dialog .portrait{width:40px}
+ .dialog h2{font-size:21px}
+ .service-head{gap:6px}
+ .service-heading h2{font-size:19px}
+}

@@ -4,7 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Poker Universe — The Grand Plaza</title>
 <link rel="stylesheet" href="AI/ai-selector.css">
-<link rel="stylesheet" href="plaza/plaza.css?v=0.10-experience">
+<link rel="stylesheet" href="css/creator-brand.css?v=plaza-brand-11">
+<link rel="stylesheet" href="plaza/plaza.css?v=0.11-brand">
 </head>
 <body>
 <div class="shell">
@@ -28,11 +29,12 @@
 <footer class="dock"><button id="placesBtn"><span>⌖</span> Places</button><button id="wardrobeBtn"><span>♧</span> Wardrobe</button><button class="sit" id="sitBtn"><span>▤</span> Sit / stand</button><button id="interactBtn"><span>✦</span> Interact</button><form id="chatForm"><input id="chat" maxlength="90" placeholder="Say something… (local only)" aria-label="Local speech bubble"><button type="submit">Say</button></form><span class="note">Strategy, not gambling.</span></footer>
 </div>
 <noscript><p class="no-script">JavaScript is required to explore the plaza. <a href="gateway.html">Open the game directory</a>.</p></noscript>
-<dialog id="dialog" class="dialog" aria-labelledby="dialogTitle"><button class="close" id="dialogClose" aria-label="Close conversation">×</button><header><canvas width="68" height="86" id="portrait" class="portrait" aria-hidden="true"></canvas><div><div class="eyebrow" id="dialogTag"></div><h2 id="dialogTitle"></h2></div></header><div class="body" id="dialogBody"></div></dialog>
+<dialog id="dialog" class="dialog" aria-labelledby="dialogTitle"><button class="close" id="dialogClose" aria-label="Close conversation">×</button><header><canvas width="68" height="86" id="portrait" class="portrait" aria-hidden="true"></canvas><div class="dialog-heading"><div class="eyebrow" id="dialogTag"></div><h2 id="dialogTitle"></h2></div><img class="pu-brand-mark dialog-brand" src="j.brand.png" alt="jDeaMouse" width="38" height="38"></header><div class="body" id="dialogBody"></div></dialog>
 <dialog id="plazaService" class="plaza-service" aria-labelledby="serviceTitle">
  <header class="service-head">
   <button id="serviceBack" type="button" aria-label="Back to previous plaza menu">← <span>Back</span></button>
   <div class="service-heading"><div class="eyebrow">POKER UNIVERSE / GRAND PLAZA</div><h2 id="serviceTitle">Player services</h2></div>
+  <img class="pu-brand-mark service-brand" src="j.brand.png" alt="jDeaMouse" width="38" height="38">
   <button id="serviceClose" type="button" aria-label="Close and return to plaza">×</button>
  </header>
  <div id="serviceStatus" class="service-status" role="status" hidden></div>
@@ -44,6 +46,6 @@
 <span id="pu-connection-anchor" hidden></span>
 <script defer src="plaza/services.js?v=0.8-overlays"></script>
 <script defer src="plaza/community.js?v=0.10-experience"></script>
-<script defer src="plaza/plaza.js?v=0.10-experience"></script>
+<script defer src="plaza/plaza.js?v=0.11-brand"></script>
 </body>
 </html>
