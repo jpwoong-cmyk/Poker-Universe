@@ -540,7 +540,8 @@ function drawSpeechBubble(c,n,x,y,isPlayer){let msg=n.speech;if(!msg)return;let 
 function drawPerson(c,n,isPlayer=false,isBot=false){let anchor=seatVisual(n),[x,y]=project(n.x,n.y,anchor.z);let opacity=isBot?visitorOpacity(n):1;if(opacity<=0)return;c.save();c.globalAlpha*=opacity;
  if(!anchor.sit){ellipse(c,x,y+3,12,5,'#0d1c1655');if(isPlayer)ellipse(c,x,y+2,17,8,null,'#e5c781')}
  let art=isPlayer?playerArt():artFor(n),sitting=anchor.sit,walking=!!n.walk,face=n.facing||'se',nearby=Math.hypot(player.x-n.x,player.y-n.y)<3.3,clock=isPlayer?now:simClock,speaking=n.speech&&clock<n.speechUntil,activeTalk=isPlayer?speaking:clock<(n.talkUntil||0);
- if(n.id==='welcome'&&bowAmount()>0)drawBowing(c,x,y,art,face,bowAmount());else avatar(c,x,y,art,walking,sitting,face,1.88,n.phase||0,activeTalk?'talk':'idle');
+ const pose=n.id==='welcome'?bowAmount():bowPose(n.farewellStart,simClock);
+  if(pose>0)drawBowing(c,x,y,art,face,pose);else avatar(c,x,y,art,walking,sitting,face,1.88,n.phase||0,activeTalk?'talk':'idle');
  let name=isPlayer?identity.username:n.id==='welcome'?'Elias · Welcome':n.name,ly=y-(sitting?62:81),w=0;
  if(!isBot||nearby||zoom*fitScale>=1.42||speaking&&zoom*fitScale>=.76)w=label(c,name,x,ly,isPlayer||n.id==='welcome');
  if(!isPlayer&&opacity>.35)hits.push({id:n.id,x:x-Math.max(w/2,22),y:y-91,w:Math.max(w,44),h:98,npc:isBot?null:n,bot:isBot?n:null});
@@ -620,7 +621,7 @@ const validCells=[...tiles.keys()].map(k=>k.split(',').map(Number)).filter(([x,y
 // and a lifetime; the only entry/exit is the arrival walkway.
 const entryPoints=[{x:11.5,y:7.5},{x:12.5,y:7.5},{x:13.5,y:7.5}];
 const welcomeNPC=npcs.find(n=>n.id==='welcome');
-let bots=[],crowdSetting=20,simClock=0,nextVisitor=0,wanderCursor=0,arrivals=[],conversationSet=new Set(),playerDialogNPC=null,playerDialogBot=null;
+let bots=[],crowdSetting=5,simClock=0,nextVisitor=0,wanderCursor=0,arrivals=[],conversationSet=new Set(),playerDialogNPC=null,playerDialogBot=null;
 const crowdStats={arrivals:0,departures:0,hostChats:0,peerChats:0,bows:0};
 const greetState={near:new Set(),pending:null,start:-Infinity,until:-Infinity,next:0};
 const randBetween=(a,b)=>a+Math.random()*(b-a),choose=xs=>xs[Math.floor(Math.random()*xs.length)];
@@ -628,7 +629,7 @@ function facingToward(a,b){let angle=Math.atan2(b.y-a.y,b.x-a.x),idx=(Math.round
 function faceEach(a,b){a.facing=facingToward(a,b);b.facing=facingToward(b,a)}
 function randomArt(i){let build=i%3===0?'slim':'broad',look={...defaults[build]};for(let slot of ['body','hair','top','bottom','shoes','headwear']){let options=forBuild(build).filter(it=>it.slot===slot&&it.source!=='npc').map(it=>it.id);if(!look[slot]){if(rand(i+63,slot.charCodeAt(0))<.80)continue;options.unshift('')}if(options.length)look[slot]=options[Math.floor(rand(i+7,slot.length*8+slot.charCodeAt(0))*options.length)]}look.held='held-deck';return{build,look}}
 function makeVisitor(x,y,enter=false){let i=++nextVisitor;return{id:'sim-'+i,name:'Visitor '+String(i).padStart(2,'0'),x,y,facing:enter?'sw':['s','sw','w','nw','n','ne','e','se'][(i-1)%8],art:randomArt(i-1),route:[],phase:i*143,speed:randBetween(2.1,3.5),next:simClock+randBetween(250,2200),walk:false,mode:'idle',born:simClock,enteredAt:enter?simClock:-Infinity,speech:'',speechUntil:0,talkUntil:0,host:null,partner:null,conversation:null,exitAt:0}}
-function resetNPC(n){n.reservedBy=null;n.conversation=null;n.speech='';n.speechUntil=0;n.talkUntil=0}
+function resetNPC(n){n.reservedBy=null;n.conversation=null;n.speech='';n.speechUntil=0;n.talkUntil=0;n.farewellStart=null;n.farewellUntil=0}
 function setCrowd(n){crowdSetting=n;bots=[];arrivals=[];conversationSet.clear();nextVisitor=0;wanderCursor=0;npcs.forEach(resetNPC);Object.keys(crowdStats).forEach(k=>crowdStats[k]=0);greetState.near.clear();greetState.pending=null;greetState.until=-Infinity;greetState.next=simClock;
  const social=validCells.filter(([x,y])=>tiles.get(key(x,y))==='social'),welcome=validCells.filter(([x,y])=>tiles.get(key(x,y))==='arrival'&&y>=10&&y<=16),used=new Set();
  for(let i=0;i<n-(n>=10?1:0);i++){let set=i<Math.min(4,Math.ceil(n*.18))?welcome:i<Math.ceil(n*.38)?social:validCells;let options=set.filter(c=>!used.has(key(...c)));let cell=choose(options.length?options:set);used.add(key(...cell));let b=makeVisitor(cell[0]+.5,cell[1]+.5);bots.push(b)}
@@ -642,7 +643,7 @@ function socialPath(source,target){let targets=new Map();for(let yy=Math.floor(t
 function walkVisitor(b,path,mode){if(!path)return false;b.route=path;b.mode=mode;b.walk=path.length>0;if(!path.length)visitorReached(b);return true}
 function releaseHost(b){if(b.host?.reservedBy===b.id)b.host.reservedBy=null;b.host=null}
 function cancelPlan(b){releaseHost(b);let p=b.partner;if(p&&p.partner===b&&p.mode==='waiting')visitorIdle(p);b.partner=null;visitorIdle(b,900)}
-function planHost(b,preferred=null){const choices=npcs.filter(n=>!n.reservedBy&&!n.conversation&&!(dlg.open&&playerDialogNPC===n));if(!choices.length)return false;let nearby=choices.filter(n=>Math.hypot(n.x-b.x,n.y-b.y)<22);let host=preferred&&choices.includes(preferred)?preferred:choose(nearby.length&&Math.random()<.78?nearby:choices);if(!host)return false;let best=socialPath(b,host);if(!best)return false;
+function planHost(b,preferred=null){const choices=npcs.filter(n=>!n.reservedBy&&!n.conversation&&!(n.farewellUntil>simClock)&&!(dlg.open&&playerDialogNPC===n));if(!choices.length)return false;let nearby=choices.filter(n=>Math.hypot(n.x-b.x,n.y-b.y)<22);let host=preferred&&choices.includes(preferred)?preferred:choose(nearby.length&&Math.random()<.78?nearby:choices);if(!host)return false;let best=socialPath(b,host);if(!best)return false;
  host.reservedBy=b.id;b.host=host;b.goal={x:best.xx,y:best.yy};return walkVisitor(b,best.path,'toHost');
 }
 function planPeer(b){let choices=bots.filter(p=>p!==b&&p.mode==='idle'&&!(dlg.open&&playerDialogBot===p)&&Math.hypot(p.x-b.x,p.y-b.y)<10);if(!choices.length)return false;let p=choose(choices),best=socialPath(b,p);if(!best)return false;
@@ -668,7 +669,7 @@ function clearSpeech(n){n.speech='';n.speechUntil=0;n.talkUntil=0}
 function stepConversation(c){if(c.index>=c.lines.length){endConversation(c);return}let speaker=c.index%2?c.b:c.a,listener=speaker===c.a?c.b:c.a,line=c.lines[c.index++],duration=clamp(1400+line.length*42,2100,4400);clearSpeech(listener);speaker.speech=line;speaker.speechUntil=simClock+duration;speaker.talkUntil=simClock+Math.min(duration,2600);c.next=simClock+duration+350;faceEach(c.a,c.b)}
 function endConversation(c){if(!c||!conversationSet.has(c))return;conversationSet.delete(c);clearSpeech(c.a);clearSpeech(c.b);c.a.conversation=null;c.b.conversation=null;if(c.host){c.b.reservedBy=null;releaseHost(c.a);visitorIdle(c.a)}else{visitorIdle(c.a);visitorIdle(c.b)}}
 function visitorReached(b){b.goal=null;
- if(b.mode==='toHost'){let n=b.host;if(n&&n.reservedBy===b.id&&!n.conversation&&!(dlg.open&&playerDialogNPC===n)&&Math.hypot(n.x-b.x,n.y-b.y)<1.9){startConversation(b,n,true);return}cancelPlan(b);return}
+ if(b.mode==='toHost'){let n=b.host;if(n&&n.reservedBy===b.id&&!n.conversation&&!(n.farewellUntil>simClock)&&!(dlg.open&&playerDialogNPC===n)&&Math.hypot(n.x-b.x,n.y-b.y)<1.9){startConversation(b,n,true);return}cancelPlan(b);return}
  if(b.mode==='toPeer'){let p=b.partner;if(p&&bots.includes(p)&&p.mode==='waiting'&&p.partner===b&&Math.hypot(p.x-b.x,p.y-b.y)<1.9){startConversation(b,p,false);return}cancelPlan(b);return}
  if(b.mode==='departing'){b.walk=false;b.mode='exiting';b.exitAt=simClock;return}
  if(b.mode==='arriving'){if(Math.random()<.65&&planHost(b,welcomeNPC))return;visitorIdle(b,500);return}visitorIdle(b);
@@ -690,7 +691,8 @@ function updateGreeting(){
   let p=greetState.pending;greetState.pending=null;if(Math.hypot(p.x-welcomeNPC.x,p.y-welcomeNPC.y)<3.3){welcomeNPC.facing=facingToward(welcomeNPC,p);greetState.start=simClock;greetState.until=simClock+1250;greetState.next=simClock+1400;crowdStats.bows++;welcomeNPC.speech=p.mode==='departing'?'Thank you for visiting!':'Welcome to Poker Universe.';welcomeNPC.speechUntil=simClock+1900;welcomeNPC.talkUntil=0}
  }
 }
-function bowAmount(){if(simClock>=greetState.until)return 0;let p=clamp((simClock-greetState.start)/1250,0,1);if(p<.35)return Math.sin(p/.35*Math.PI/2);if(p<.60)return 1;return Math.cos((p-.60)/.40*Math.PI/2)}
+function bowPose(start,clock){if(start==null||clock<start||clock>=start+1250)return 0;let p=clamp((clock-start)/1250,0,1);if(p<.35)return Math.sin(p/.35*Math.PI/2);if(p<.60)return 1;return Math.cos((p-.60)/.40*Math.PI/2)}
+ function bowAmount(){return bowPose(greetState.start,simClock)}
 function visitorOpacity(b){if(b.mode==='exiting')return clamp(1-(simClock-b.exitAt)/800,0,1);return clamp((simClock-b.enteredAt)/650,0,1)}
 function updateCrowd(dt){simClock+=Math.max(0,dt)*1000;
  for(const c of [...conversationSet])if(simClock>=c.next)stepConversation(c);
@@ -793,6 +795,7 @@ function link(parent,t,url){
 }
 function openNPC(n){
  if(n.conversation)endConversation(n.conversation);
+ if(n.farewellUntil>simClock){n.farewellStart=null;n.farewellUntil=0;clearSpeech(n)}
  n.facing=facingToward(n,player);
  if(n.id==='welcome'){openWelcome(n);return}
  openDialog(n.name,n.title.toUpperCase(),n);playerDialogNPC=n;
@@ -856,7 +859,7 @@ function openCapsule(tier='gacha'){
  let button=action(body,'Capsules coming soon',()=>{},'primary');button.disabled=true;
 }
 function inspectBot(b){openDialog(b.name,'Simulated visitor',b.art);playerDialogBot=b;$('#dialogBody').append(el('p','This simulated visitor explores the plaza, talks with other guests and visits game and shop attendants. Gifting to real players will be available in a later update.'))}
-function openCrowd(){openDialog('Crowd simulator','Local performance test',null);let body=$('#dialogBody');body.append(el('p','Simulated visitors walk around, meet game and shop attendants, chat with one another and enter or leave through Arrival. They are not real online players.'));let buttons=el('div','','crowdButtons');body.append(buttons);for(let n of [0,20,50,100])action(buttons,n+' visitors',()=>{setCrowd(n);dlg.close();notify(n+' simulated visitors active')},n===crowdSetting?'primary':'');body.append(el('p',crowdStats.hostChats+' attendant conversations · '+crowdStats.peerChats+' visitor conversations · '+crowdStats.arrivals+' arrivals · '+crowdStats.departures+' departures'));body.append(el('div','Player-to-player collisions are disabled. Static furniture still blocks movement. Use the map or Places to explore. The FPS display is an estimate, not a real-network test.','room-note'))}
+function openCrowd(){openDialog('Crowd simulator','Local performance test',null);let body=$('#dialogBody');body.append(el('p','Simulated visitors walk around, meet game and shop attendants, chat with one another and enter or leave through Arrival. They are not real online players.'));let buttons=el('div','','crowdButtons');body.append(buttons);for(let n of [0,5,20,50,100])action(buttons,n+' visitors',()=>{setCrowd(n);dlg.close();notify(n+' simulated visitors active')},n===crowdSetting?'primary':'');body.append(el('p',crowdStats.hostChats+' attendant conversations · '+crowdStats.peerChats+' visitor conversations · '+crowdStats.arrivals+' arrivals · '+crowdStats.departures+' departures'));body.append(el('div','Player-to-player collisions are disabled. Static furniture still blocks movement. Use the map or Places to explore. The FPS display is an estimate, not a real-network test.','room-note'))}
 
 function openHelp(){openDialog('Explore the plaza','Controls',playerArt());const body=$('#dialogBody');body.append(el('p','Click or tap an open floor tile to walk. Meet Elias at Arrival to learn what Poker Universe is about. Tap an attendant or mounted game poster to approach and open their conversation. Tap a seat to sit. Select an honour plinth to showcase a demo trophy.'));body.append(el('p','The camera follows your character as they walk. Drag to pan; scroll or pinch to zoom. Use the minimap, Fit map, Places, or Center on player to navigate. Arrow keys or WASD move; E interacts.'));body.append(el('p','The plaza currently uses simulated visitors, local speech and demo trophy displays. Sign in, real chat and live waiting rooms are available from Menu or the game attendants. Your starter character and PU Credits wallet are saved to your account. Shopping and game rewards are coming soon. Sprite art by Gridwright.'));if(isPlayerAccount())action(body,'Reset starter outfit',()=>{if(confirm('Reset your local outfit to your saved starter appearance? Your PU Credits are not affected.')){state=newState();if(identity.appearance){const a=identity.appearance;state.build=a.build;for(const slot of ["body","hair","top","bottom","shoes"]){state.looks[a.build][slot]=a[slot];const item=CATALOG.find(i=>i.build===a.build&&i.id===a[slot]);if(item)grantStarterItem(item)}}save();openHelp()}})}
 
@@ -937,8 +940,44 @@ function handleGatewayHash(){
 }
 handleGatewayHash();
 window.addEventListener('hashchange',handleGatewayHash);
-new ResizeObserver(resize).observe(world);resize();const spriteReadyPromise=initSprites();spriteReadyPromise.then(()=>{setCrowd(20);last=performance.now();drawMiniMap();requestAnimationFrame(render)}).catch(e=>{notify("Character textures failed to load.");console.error(e);requestAnimationFrame(render)});
+new ResizeObserver(resize).observe(world);resize();const spriteReadyPromise=initSprites();spriteReadyPromise.then(()=>{setCrowd(5);last=performance.now();drawMiniMap();requestAnimationFrame(render)}).catch(e=>{notify("Character textures failed to load.");console.error(e);requestAnimationFrame(render)});
 
+ // Returns use the same collision grid and existing game host sprites.
+ function prepareGameReturn(game){
+  const host=npcs.find(n=>n.game===game||(n.id==='capitalism'&&game==='capitalism'));
+  if(!host)return null;
+  const station=stations.find(s=>s.id===host.id);
+  if(!station)return null;
+  const front=station.back==='yMax'?-1:1;
+  const candidates=[];
+  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+   if(!dx&&!dy)continue;
+   const x=Math.floor(host.x)+dx,y=Math.floor(host.y)+dy;
+   const distance=Math.hypot(dx,dy);
+   if(distance>2.6||!valid(x,y))continue;
+   // Prefer the natural customer side of the counter.
+   candidates.push({x,y,score:distance+(dy*front<=0?5:0)});
+  }
+  candidates.sort((a,b)=>a.score-b.score);
+  const cell=candidates.find(c=>!occupantAt(c.x,c.y,null))||candidates[0];
+  if(!cell)return null;
+  route=[];arrival=null;marker=null;seatMotion=null;player.sit=null;player.walk=false;
+  player.x=cell.x+.5;player.y=cell.y+.5;faceEach(host,player);
+  $('#places').hidden=true;centerPlayer(true);drawMiniMap();
+  return host.id;
+ }
+ function farewellGameHost(id,played=true){
+  const host=npcs.find(n=>n.id===id&&(n.game||n.id==='capitalism'));
+  if(!host)return;
+  if(host.conversation)endConversation(host.conversation);
+  const reserved=bots.find(b=>b.id===host.reservedBy);
+  if(reserved)cancelPlan(reserved);
+  host.reservedBy=null;host.facing=facingToward(host,player);
+  host.farewellStart=simClock;host.farewellUntil=simClock+4000;
+  host.speech=played?'Thank you for playing. You may try other games in our plaza.':'Thank you for visiting. You may try other games in our plaza.';
+  host.speechUntil=host.farewellUntil;host.talkUntil=0;
+  crowdStats.bows++;
+ }
 // Entry flow shares the exact renderer and sprite catalog with the live plaza.
 function applyIdentity(profile){
  if(isPlayerAccount())savePlazaPosition();
@@ -955,7 +994,9 @@ window.PUPlazaIdentity={
  defaults:build=>({build,...Object.fromEntries(['body','hair','top','bottom','shoes'].map(k=>[k,defaults[build][k]]))}),
  preview:(canvas,a,facing='se',walking=false)=>{const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);const scale=Math.min(canvas.width/46,canvas.height/55);avatar(c,canvas.width/2,canvas.height*.78,{build:a.build,look:{...a,held:'held-deck'}},walking,false,facing,scale)},
  poster:posterArt,
- enterGuest:()=>applyIdentity(null),
+  prepareGameReturn,
+  farewellGameHost,
+  enterGuest:()=>applyIdentity(null),
  enterPlayer:profile=>applyIdentity(profile),
  current:()=>({...identity})
 };

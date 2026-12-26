@@ -6,7 +6,20 @@ import {narrationURL,subtitleCues,silentDuration} from './timing.js?v=grand-arri
 const $=id=>document.getElementById(id),entry=$('puEntrance'),view=$('entryView'),shell=document.querySelector('.shell'),plaza=window.PUPlazaIdentity;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let profile=null,lookupError='',lookupPromise,phase='welcome',run=0,busy=false,codes=null,previewFrame=0,filmFrame=0,audio=null,film=null,previousFocus=null,entryAfter=null;
-const returnParam=new URL(location.href).searchParams.get('return');
+const entryURL=new URL(location.href);
+const returnParam=entryURL.searchParams.get('return');
+const plazaReturn=entryURL.searchParams.get('plaza')==='return'&&!entryURL.searchParams.has('entry')&&!returnParam;
+const returnGame=plazaReturn?entryURL.searchParams.get('game'):null;
+const returnFromRoom=entryURL.searchParams.get('from')==='rooms';
+const visitKey='poker-universe.plaza-visit.v1';
+let returnPending=plazaReturn;
+const returnHadSession=plazaReturn&&Boolean(getSession());
+function previousGuest(){try{return sessionStorage.getItem(visitKey)==='guest'}catch{return false}}
+function rememberVisit(p){try{sessionStorage.setItem(visitKey,p?'player':'guest')}catch{}}
+function consumeReturn(){
+ try{const u=new URL(location.href);for(const k of ['plaza','game','from'])u.searchParams.delete(k);history.replaceState(history.state,'',u)}catch{}
+ returnPending=false;
+}
 function el(t,txt,cls){const e=document.createElement(t);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e}
 function btn(txt,fn,cls='entry-secondary'){const b=el('button',txt,cls);b.type='button';b.onclick=fn;return b}
 function panel(k,title,description,cls=''){cancelAnimationFrame(previewFrame);view.replaceChildren();const p=el('div',undefined,'entry-auth '+cls);const heading=el('h1',title);heading.tabIndex=-1;p.append(el('div',k,'entry-kicker'),heading);if(description)p.append(el('p',description));view.append(p);heading.focus({preventScroll:true});return p}
@@ -29,8 +42,11 @@ function choose(){const p=panel('THE GRAND PLAZA','Your next move.','One familia
 async function enter(p){stopFilm();if(p&&!p.appearance){profile=p;showAuth('create');showCreate(true);return}
  try{await plaza.ready}catch{const out=panel('ARRIVAL','Unable to load character','Reload the page to try again.');out.append(btn('Reload',()=>location.reload(),'entry-primary'));return}
  if(p)plaza.enterPlayer(p);else plaza.enterGuest();
+ rememberVisit(p);
+ const returnedHost=returnPending&&returnGame?plaza.prepareGameReturn(returnGame):null;
+ if(returnPending)consumeReturn();
  phase='plaza';enterPlazaMusic();entry.classList.add('leaving');shell.inert=false;document.body.classList.remove('pu-entry-active');
- setTimeout(()=>{if(phase==='plaza'){entry.hidden=true;view.replaceChildren();document.getElementById('scene').focus({preventScroll:true});if(p&&entryAfter){const fn=entryAfter;entryAfter=null;fn()}else entryAfter=null}},reduced.matches?0:680);
+ setTimeout(()=>{if(phase==='plaza'){entry.hidden=true;document.documentElement.classList.remove('pu-plaza-return');view.replaceChildren();document.getElementById('scene').focus({preventScroll:true});if(returnedHost)plaza.farewellGameHost(returnedHost,!returnFromRoom);if(p&&entryAfter){const fn=entryAfter;entryAfter=null;fn()}else entryAfter=null}},reduced.matches?0:680);
  // A return from a directly linked game resumes that game after authentication.
  if(p&&returnParam){try{const u=new URL(returnParam,location.href),root=new URL('../',import.meta.url);if(u.origin===root.origin&&u.pathname.startsWith(root.pathname)&&u.pathname!==location.pathname&&!u.pathname.startsWith(new URL('account/',root).pathname)){setTimeout(()=>location.assign(u.href),reduced.matches?0:650)}}catch{}}
 }
@@ -61,7 +77,7 @@ function showCreate(existing=false){
   const selected={...a};showCodes(async()=>{if(!getSession()){await request('login',{username:codes.username,passcode:codes.pass})}profile=await characterRequest('create',selected);await enter(profile)})
  });p.append(btn('Back',choose,'entry-link'));
 }
-async function logout(){try{if(getSession())await request('logout')}catch(e){if(e.status!==401){showAuth();const p=view.firstElementChild;p.append(el('p',e.message,'entry-status'));return}}setSession('');profile=null;plaza.enterGuest();showAuth()}
+async function logout(){try{sessionStorage.removeItem(visitKey)}catch{};try{if(getSession())await request('logout')}catch(e){if(e.status!==401){showAuth();const p=view.firstElementChild;p.append(el('p',e.message,'entry-status'));return}}setSession('');profile=null;plaza.enterGuest();showAuth()}
 function finishFilm(){stopFilm();entry.classList.add('auth');phase='auth';setTimeout(async()=>{if(phase!=='auth')return;await lookupPromise; if(phase!=='auth')return;if(profile?.appearance)await enter(profile);else if(profile)showCreate(true);else if(new URL(location.href).searchParams.get('mode')==='register'||new URL(location.href).searchParams.get('entry')==='create')showCreate();else if(new URL(location.href).searchParams.get('entry')==='login')showLogin();else choose()},reduced.matches?0:950)}
 function startFilm(withSound){
  if(phase!=='welcome')return;
@@ -108,4 +124,12 @@ window.PUEntrance={openAuth:(start,after)=>{if(busy)return;entryAfter=typeof aft
 window.addEventListener('message',async e=>{if(e.origin!==location.origin||e.source!==$('plazaServiceFrame').contentWindow||e.data?.type!=='pu-session-changed')return;await lookup();if(!profile){$('plazaService').close();plaza.enterGuest();showAuth()}else if(!profile.appearance){$('plazaService').close();showEntry();showCreate(true)}});
 window.addEventListener('storage',e=>{if(e.key==='poker-universe.session.v1'&&!getSession()&&phase==='plaza'&&plaza.current().mode==='player'){profile=null;plaza.enterGuest();if($('plazaService').open)$('plazaService').close();if($('dialog').open)$('dialog').close();showAuth()}});
 entry.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const controls=[...entry.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled])')].filter(n=>n.getClientRects().length);if(!controls.length)return;const a=controls[0],b=controls.at(-1);if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}});
-try{film=makeCorridor($('puCorridor'),plaza.poster);lookupPromise=lookup();$('entryBootStatus').textContent='';$('entryStart').onclick=()=>startFilm(true);$('entrySilent').onclick=()=>{silencePlazaMusic();startFilm(false)};$('entrySkip').onclick=async()=>{await lookupPromise;if(profile){if(profile.appearance)await enter(profile);else{showAuth();showCreate(true)}}};$('entryStart').focus({preventScroll:true});}catch(e){$('entryBootStatus').textContent='Entrance could not load. Please reload.';console.error(e)}
+async function resumePlaza(){
+ await lookupPromise;
+ if(profile?.appearance){await enter(profile);return}
+ if(profile){showAuth('create');showCreate(true);return}
+ if(!returnHadSession&&!getSession()&&previousGuest()&&!lookupError){await enter(null);return}
+ showAuth(returnHadSession&&!lookupError?'login':'choice');
+}
+try{lookupPromise=lookup();if(plazaReturn){resumePlaza().catch(e=>{showAuth();console.error(e)});}else{film=makeCorridor($('puCorridor'),plaza.poster);$('entryBootStatus').textContent='';$('entryStart').onclick=()=>startFilm(true);$('entrySilent').onclick=()=>{silencePlazaMusic();startFilm(false)};$('entrySkip').onclick=async()=>{await lookupPromise;if(profile){if(profile.appearance)await enter(profile);else{showAuth();showCreate(true)}}};$('entryStart').focus({preventScroll:true});}}catch(e){$('entryBootStatus').textContent='Entrance could not load. Please reload.';console.error(e)}
+

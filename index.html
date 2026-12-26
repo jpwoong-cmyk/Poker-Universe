@@ -7,6 +7,18 @@
 <link rel="stylesheet" href="css/creator-brand.css?v=plaza-brand-16">
 <link rel="stylesheet" href="plaza/plaza.css?v=0.17-wallet">
 <link rel="stylesheet" href="entrance/entrance.css?v=16">
+<script>
+ // Choose the return screen before first paint; ordinary visits keep the aisle.
+ (()=>{const q=new URLSearchParams(location.search);if(q.get('plaza')==='return'&&!q.has('entry')&&!q.has('return'))document.documentElement.classList.add('pu-plaza-return')})();
+</script>
+<style>
+ .entry-returning{display:none}
+ .pu-plaza-return #puEntrance{background:#101b16}
+ .pu-plaza-return #puCorridor,.pu-plaza-return .entry-film-shade,.pu-plaza-return .entry-top{visibility:hidden}
+ .pu-plaza-return .entry-welcome{display:none}
+ .pu-plaza-return .entry-returning{display:block;text-align:center;color:#ead9ad;font:18px Georgia,serif}
+ .pu-plaza-return .entry-view:has(.entry-returning){display:grid;place-items:center}
+</style>
 </head>
 <body class="pu-entry-active">
 <section id="puEntrance" class="pu-entrance" aria-label="Poker Universe arrival">
@@ -14,6 +26,7 @@
  <div class="entry-film-shade"></div>
  <div class="entry-top"><img src="j.brand.png" alt="jDeaMouse" class="entry-mark"><span>POKER UNIVERSE</span><button id="entrySkip" type="button" hidden>Skip entrance →</button></div>
  <div id="entryView" class="entry-view">
+  <div class="entry-returning" role="status">Returning to the Grand Plaza…</div>
   <div class="entry-welcome"><p class="entry-kicker">THE GRAND PLAZA</p><h1>Welcome to<br>Poker Universe.</h1><p>One familiar deck. A universe of possibilities.</p><button id="entryStart" class="entry-primary" type="button">Begin the experience →</button><button id="entrySilent" class="entry-link" type="button">Continue without sound</button><p id="entryBootStatus" role="status">Preparing the entrance…</p></div>
  </div>
  <div class="entry-subtitle" id="entrySubtitle" aria-live="polite" hidden></div>
@@ -25,7 +38,7 @@
   <div class="brand"><img class="brand-logo" src="j.brand.png" alt="jDeaMouse"><div class="brand-text"><div class="brandname">Poker Universe<span>.</span></div><div class="creator-line">jDeaMouse · IMAGINATION IN CREATION</div></div></div>
   <div class="headtools">
     <button class="credits" id="walletBtn" type="button" aria-haspopup="dialog" aria-label="View PU Credits wallet" hidden><span class="coin" aria-hidden="true">U</span><b id="credits" aria-live="polite">—</b> <span class="credit-label">PU Credits</span></button>
-    <button id="crowdBtn" aria-label="Crowd simulator">Crowd <b id="crowdCount">20</b></button>
+    <button id="crowdBtn" aria-label="Crowd simulator">Crowd <b id="crowdCount">5</b></button>
     <button id="helpBtn">How to play</button>
     <button id="menuBtn" aria-haspopup="dialog" aria-label="Open Poker Universe menu">Menu <span aria-hidden="true">☰</span></button>
   </div>
@@ -59,7 +72,8 @@
 <script defer src="plaza/services.js?v=16"></script>
 <script defer src="plaza/community.js?v=0.10-experience"></script>
 <script defer src="plaza/wallet.js?v=17"></script>
-<script defer src="plaza/plaza.js?v=0.17-wallet"></script>
-<script type="module" src="entrance/entrance.js?v=plaza-music-1"></script>
+<script defer src="plaza/plaza.js?v=plaza-return-1"></script>
+<script type="module" src="entrance/entrance.js?v=plaza-return-1"></script>
 </body>
 </html>
+

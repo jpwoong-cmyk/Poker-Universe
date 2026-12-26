@@ -70,6 +70,15 @@ function applyTheme(id,waiting=false){
   $("list-heading").textContent=t.list;
   $("room-name").placeholder=t.placeholder;
   setClassicView(id,waiting);
+  // A standalone games room returns to its game host; embedded rooms
+  // continue to use the plaza service close lifecycle.
+  for(const link of document.querySelectorAll('header a[data-leave]')){
+    const u=new URL(link.href);
+    if(u.searchParams.get('plaza')!=='return')continue;
+    if(Object.hasOwn(themes,id))u.searchParams.set('game',id);
+    else u.searchParams.delete('game');
+    link.href=u.href;
+  }
   const back=$("back-game");
   back.hidden=!t.back;
   if(t.back){back.href=t.back;back.textContent=t.backLabel;}
@@ -296,3 +305,4 @@ addEventListener("pageshow",e=>{
   leaving=false;if(!getSession()){gate();return;}
   if(active)watch(active,false);else if(requestedRoom)join(requestedRoom);else browse();
 });
+
