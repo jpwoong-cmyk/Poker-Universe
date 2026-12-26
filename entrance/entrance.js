@@ -1,7 +1,7 @@
 import {getSession,setSession,request} from '../core/pu-api.js?v=16';
 import {characterRequest} from '../core/pu-character.js';
 import {makeCorridor} from './corridor.js';
-import {narrationURL,subtitleCues,silentDuration} from './timing.js';
+import {narrationURL,subtitleCues,silentDuration} from './timing.js?v=grand-arrival-1';
 const $=id=>document.getElementById(id),entry=$('puEntrance'),view=$('entryView'),shell=document.querySelector('.shell'),plaza=window.PUPlazaIdentity;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let profile=null,lookupError='',lookupPromise,phase='welcome',run=0,busy=false,codes=null,previewFrame=0,filmFrame=0,audio=null,film=null,previousFocus=null,entryAfter=null;
@@ -62,9 +62,46 @@ function showCreate(existing=false){
 }
 async function logout(){try{if(getSession())await request('logout')}catch(e){if(e.status!==401){showAuth();const p=view.firstElementChild;p.append(el('p',e.message,'entry-status'));return}}setSession('');profile=null;plaza.enterGuest();showAuth()}
 function finishFilm(){stopFilm();entry.classList.add('auth');phase='auth';setTimeout(async()=>{if(phase!=='auth')return;await lookupPromise; if(phase!=='auth')return;if(profile?.appearance)await enter(profile);else if(profile)showCreate(true);else if(new URL(location.href).searchParams.get('mode')==='register'||new URL(location.href).searchParams.get('entry')==='create')showCreate();else if(new URL(location.href).searchParams.get('entry')==='login')showLogin();else choose()},reduced.matches?0:950)}
-function startFilm(withSound){if(phase!=='welcome')return;phase='film';view.replaceChildren();$('entrySubtitle').hidden=false;$('entryFilmControls').hidden=false;$('entryMute').hidden=!withSound;const id=++run;let start=performance.now(),useAudio=false,lastProgress=0;
- if(withSound){audio=new Audio(narrationURL);audio.preload='auto';const a=audio;a.addEventListener('error',()=>{if(run===id){useAudio=false;start=performance.now()-lastProgress*silentDuration*1000;$('entryMute').hidden=true}},{once:true});a.play().then(()=>{if(run===id&&Number.isFinite(a.duration)&&a.duration>0){useAudio=true}}).catch(()=>{if(run===id)$('entryMute').hidden=true});a.addEventListener('loadedmetadata',()=>{if(run===id&&!a.paused&&Number.isFinite(a.duration))useAudio=true});$('entryMute').onclick=()=>{if(!audio)return;audio.muted=!audio.muted;$('entryMute').textContent=audio.muted?'Unmute narration':'Mute narration'}}
- let lastCue='';function tick(t){if(id!==run)return;let p=useAudio&&audio?audio.currentTime/audio.duration:(t-start)/(silentDuration*1000);p=Math.min(1,Math.max(lastProgress,p));lastProgress=p;film.draw(p,t);$('entryProgress').style.width=p*100+'%';const cue=subtitleCues.find(c=>p>=c[0]&&p<c[1])||subtitleCues.at(-1);if(cue[2]!==lastCue){lastCue=cue[2];$('entrySubtitle').textContent=lastCue}if(p>=1||(useAudio&&audio?.ended))finishFilm();else filmFrame=requestAnimationFrame(tick)}filmFrame=requestAnimationFrame(tick)
+function startFilm(withSound){
+ if(phase!=='welcome')return;
+ phase='film';view.replaceChildren();
+ const subtitle=$('entrySubtitle');subtitle.textContent='';subtitle.hidden=true;
+ $('entryFilmControls').hidden=false;$('entryMute').hidden=!withSound;
+ const id=++run;
+ let start=performance.now(),useAudio=false,waiting=withSound,lastProgress=0,lastCue='';
+ function fallback(){
+  if(run!==id)return;
+  const elapsed=useAudio&&audio?audio.currentTime:0;
+  useAudio=false;waiting=false;start=performance.now()-elapsed*1000;
+  if(audio){audio.pause();audio.removeAttribute('src');audio.load();audio=null}
+  $('entryMute').hidden=true;
+ }
+ if(withSound){
+  audio=new Audio(narrationURL);audio.preload='auto';
+  const a=audio;
+  a.addEventListener('error',()=>{if(audio===a)fallback()},{once:true});
+  const activate=()=>{if(run===id&&audio===a&&Number.isFinite(a.duration)&&a.duration>0&&!a.paused){useAudio=true;waiting=false}};
+  a.addEventListener('playing',activate);
+  a.addEventListener('loadedmetadata',activate);
+  a.play().then(activate).catch(()=>{if(audio===a)fallback()});
+  setTimeout(()=>{if(run===id&&waiting&&audio===a)fallback()},8000);
+  $('entryMute').onclick=()=>{if(!audio)return;audio.muted=!audio.muted;$('entryMute').textContent=audio.muted?'Unmute narration':'Mute narration'};
+ }
+ function tick(t){
+  if(id!==run)return;
+  // Do not advance the aisle or captions while the recording is loading.
+  const speechTime=waiting?0:useAudio&&audio?audio.currentTime:Math.max(0,(t-start)/1000);
+  const duration=useAudio&&audio?audio.duration:silentDuration;
+  const p=Math.min(1,Math.max(lastProgress,speechTime/duration));
+  lastProgress=p;film.draw(p,t);$('entryProgress').style.width=p*100+'%';
+  const cue=subtitleCues.find(c=>speechTime>=c[0]&&speechTime<c[1]);
+  const nextCue=cue?.[2]||'';
+  if(nextCue!==lastCue){lastCue=nextCue;subtitle.textContent=nextCue}
+  subtitle.hidden=!nextCue;
+  if(p>=1||(useAudio&&audio?.ended))finishFilm();
+  else filmFrame=requestAnimationFrame(tick);
+ }
+ filmFrame=requestAnimationFrame(tick);
 }
 window.PUEntrance={openAuth:(start,after)=>{if(busy)return;entryAfter=typeof after==='function'?after:null;profile=null;lookupError='';showAuth(start);},logout};
 window.addEventListener('message',async e=>{if(e.origin!==location.origin||e.source!==$('plazaServiceFrame').contentWindow||e.data?.type!=='pu-session-changed')return;await lookup();if(!profile){$('plazaService').close();plaza.enterGuest();showAuth()}else if(!profile.appearance){$('plazaService').close();showEntry();showCreate(true)}});
