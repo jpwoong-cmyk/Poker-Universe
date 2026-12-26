@@ -1,6 +1,7 @@
 import {getSession,setSession,request} from '../core/pu-api.js?v=16';
 import {characterRequest} from '../core/pu-character.js';
 import {makeCorridor} from './corridor.js';
+import {enterPlazaMusic,leavePlazaMusic,silencePlazaMusic} from '../plaza/music.js?v=1';
 import {narrationURL,subtitleCues,silentDuration} from './timing.js?v=grand-arrival-1';
 const $=id=>document.getElementById(id),entry=$('puEntrance'),view=$('entryView'),shell=document.querySelector('.shell'),plaza=window.PUPlazaIdentity;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -17,7 +18,7 @@ function passOK(s){return /^[a-z0-9]{6}$/i.test(s)&&/[a-z]/i.test(s)&&/[0-9]/.te
 function stopFilm(){run++;cancelAnimationFrame(filmFrame);if(audio){audio.pause();audio.removeAttribute('src');audio.load();audio=null}$('entrySubtitle').hidden=true;$('entryFilmControls').hidden=true}
 async function lookup(){profile=null;lookupError='';if(getSession())try{profile=await characterRequest()}catch(e){if(e.status!==401)lookupError=e.message}
  $('entrySkip').hidden=!profile;return profile}
-function showEntry(){if(!entry.hidden&&!entry.classList.contains('leaving'))return;previousFocus=document.activeElement;entry.hidden=false;entry.classList.remove('leaving');document.body.classList.add('pu-entry-active');shell.inert=true}
+function showEntry(){leavePlazaMusic();if(!entry.hidden&&!entry.classList.contains('leaving'))return;previousFocus=document.activeElement;entry.hidden=false;entry.classList.remove('leaving');document.body.classList.add('pu-entry-active');shell.inert=true}
 function showAuth(start='choice'){stopFilm();showEntry();phase='auth';entry.classList.add('auth');$('entrySkip').hidden=true;if(start==='login')showLogin();else if(start==='create')showCreate();else choose()}
 function choose(){const p=panel('THE GRAND PLAZA','Your next move.','One familiar deck. A universe of possibilities.');const list=el('div',undefined,'entry-action-list');p.append(list);
  if(profile?.appearance){list.append(btn('Enter as '+profile.username,()=>enter(profile),'entry-primary'),btn('Sign out',logout))}
@@ -28,7 +29,7 @@ function choose(){const p=panel('THE GRAND PLAZA','Your next move.','One familia
 async function enter(p){stopFilm();if(p&&!p.appearance){profile=p;showAuth('create');showCreate(true);return}
  try{await plaza.ready}catch{const out=panel('ARRIVAL','Unable to load character','Reload the page to try again.');out.append(btn('Reload',()=>location.reload(),'entry-primary'));return}
  if(p)plaza.enterPlayer(p);else plaza.enterGuest();
- phase='plaza';entry.classList.add('leaving');shell.inert=false;document.body.classList.remove('pu-entry-active');
+ phase='plaza';enterPlazaMusic();entry.classList.add('leaving');shell.inert=false;document.body.classList.remove('pu-entry-active');
  setTimeout(()=>{if(phase==='plaza'){entry.hidden=true;view.replaceChildren();document.getElementById('scene').focus({preventScroll:true});if(p&&entryAfter){const fn=entryAfter;entryAfter=null;fn()}else entryAfter=null}},reduced.matches?0:680);
  // A return from a directly linked game resumes that game after authentication.
  if(p&&returnParam){try{const u=new URL(returnParam,location.href),root=new URL('../',import.meta.url);if(u.origin===root.origin&&u.pathname.startsWith(root.pathname)&&u.pathname!==location.pathname&&!u.pathname.startsWith(new URL('account/',root).pathname)){setTimeout(()=>location.assign(u.href),reduced.matches?0:650)}}catch{}}
@@ -107,4 +108,4 @@ window.PUEntrance={openAuth:(start,after)=>{if(busy)return;entryAfter=typeof aft
 window.addEventListener('message',async e=>{if(e.origin!==location.origin||e.source!==$('plazaServiceFrame').contentWindow||e.data?.type!=='pu-session-changed')return;await lookup();if(!profile){$('plazaService').close();plaza.enterGuest();showAuth()}else if(!profile.appearance){$('plazaService').close();showEntry();showCreate(true)}});
 window.addEventListener('storage',e=>{if(e.key==='poker-universe.session.v1'&&!getSession()&&phase==='plaza'&&plaza.current().mode==='player'){profile=null;plaza.enterGuest();if($('plazaService').open)$('plazaService').close();if($('dialog').open)$('dialog').close();showAuth()}});
 entry.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const controls=[...entry.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled])')].filter(n=>n.getClientRects().length);if(!controls.length)return;const a=controls[0],b=controls.at(-1);if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}});
-try{film=makeCorridor($('puCorridor'),plaza.poster);lookupPromise=lookup();$('entryBootStatus').textContent='';$('entryStart').onclick=()=>startFilm(true);$('entrySilent').onclick=()=>startFilm(false);$('entrySkip').onclick=async()=>{await lookupPromise;if(profile){if(profile.appearance)await enter(profile);else{showAuth();showCreate(true)}}};$('entryStart').focus({preventScroll:true});}catch(e){$('entryBootStatus').textContent='Entrance could not load. Please reload.';console.error(e)}
+try{film=makeCorridor($('puCorridor'),plaza.poster);lookupPromise=lookup();$('entryBootStatus').textContent='';$('entryStart').onclick=()=>startFilm(true);$('entrySilent').onclick=()=>{silencePlazaMusic();startFilm(false)};$('entrySkip').onclick=async()=>{await lookupPromise;if(profile){if(profile.appearance)await enter(profile);else{showAuth();showCreate(true)}}};$('entryStart').focus({preventScroll:true});}catch(e){$('entryBootStatus').textContent='Entrance could not load. Please reload.';console.error(e)}
