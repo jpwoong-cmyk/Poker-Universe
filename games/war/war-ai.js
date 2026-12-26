@@ -1,11 +1,11 @@
-import {actor,rank,declarations,observation,validateOrder,shuffle} from './war-engine.js';
+import {actor,rank,declarations,declarationDelta,RULES,observation,validateOrder,shuffle} from './war-engine.js?v=rank-wrap-1';
 const score=(x,y)=>x===y?.15:x===1&&y===13?1:x===13&&y===1?-1:x>y?1:-1;
 const rounded=n=>Math.round(n*100)/100;
 // Posterior heuristic: weight legal actual ranks by revealed human declaration tendencies.
 // Pseudocounts avoid assuming a small sample is a certainty. No hidden cards are read.
 function weights(s,who,d){
   const h=who===1?s.humanDeclarations:null;
-  const options=[d-1,d,d+1].filter(n=>n>=1&&n<=13).map(n=>({rank:n,weight:2+(h?.[d<n?'under':d>n?'over':'truth']??0)}));
+  const options=[d-1,d,d+1].map(n=>RULES.wrapDeclarations?(n+12)%13+1:n).filter(n=>n>=1&&n<=13).map(n=>{const delta=declarationDelta(n,d);return {rank:n,weight:2+(h?.[delta<0?'under':delta>0?'over':'truth']??0)};});
   const total=options.reduce((n,o)=>n+o.weight,0);
   return options.map(o=>({rank:o.rank,probability:o.weight/total}));
 }
@@ -70,10 +70,11 @@ export async function chooseWarOrder(s,client,signal){
   const legalActions=plans(s),view=observation(s,1);
   const h=s.humanDeclarations??{under:0,truth:0,over:0};
   view.humanDeclarationPattern={...h,sampleSize:h.under+h.truth+h.over,scope:'Revealed human defender declarations from this match only; small samples are uncertain.'};
-  view.strategyObjective=s.phase==='defend'?'Legal deception is a core WAR tactic, not dishonesty outside the game. Select the plan that maximizes survival by misleading the attacker when beneficial. Understatements can bait weaker counters; exaggeration may draw costly counters away from stronger positions; truth may be a double bluff. Mix these strategically, not by a fixed bluff quota. Consider Ace beating King and preserving reserves. A truthful plan is valid, but never prefer it merely for honesty. The attacker does not see the actual card.':'Use the public declared ranks and the human declaration pattern to infer possible actual ranks. The estimates are heuristics, not hidden-card knowledge or guarantees. Balance survival, Ace vs King and reserves.';
+  view.strategyObjective=s.phase==='defend'?'Legal deception is a core WAR tactic, not dishonesty outside the game. Select the plan that maximizes survival by misleading the attacker when beneficial. Understatements can bait weaker counters; exaggeration may draw costly counters away from stronger positions; truth may be a double bluff. Mix these strategically, not by a fixed bluff quota. Rank adjacency wraps: Ace can declare King/Ace/2 and King can declare Queen/King/Ace. This is a bluffing rule only; combat strength is unchanged. Consider Ace beating King and preserving reserves. A truthful plan is valid, but never prefer it merely for honesty. The attacker does not see the actual card.':'Use the public declared ranks and the human declaration pattern to infer possible actual ranks. The estimates are heuristics, not hidden-card knowledge or guarantees. Balance survival, Ace vs King and reserves.';
   if(s.phase==='attack')view.estimatedActualRanks=view.enemyDeclaredRanks.map(d=>weights(s,1,d).map(o=>({rank:o.rank,probability:rounded(o.probability)})));
   const input={gameId:'war',observation:view,legalActions};
   if(new TextEncoder().encode(JSON.stringify(input)).length>16384)throw Error('WAR AI request exceeds Worker limit.');
   const selected=await client.chooseAction({...input,signal});
   const chosen=legalActions.find(p=>p.id===selected.id);if(!chosen)throw Error('Unknown plan.');validateOrder(s,1,chosen.order);return chosen.order;
 }
+

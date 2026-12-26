@@ -1,8 +1,14 @@
 import { DECK, CARD_BY_ID } from '../../cards/shared/deck.js';
-export const RULES = Object.freeze({initial:5, maxDeploy:5, reinforcement:5, wrapDeclarations:false, roundLimit:200});
+export const RULES = Object.freeze({initial:5, maxDeploy:5, reinforcement:5, wrapDeclarations:true, roundLimit:200});
 export const rank = id => {const c=CARD_BY_ID.get(id); if(!c)throw Error('Unknown card: '+id);return ({A:1,J:11,Q:12,K:13})[c.rank]??Number(c.rank);};
 export const label = n => ({1:'A',11:'J',12:'Q',13:'K'})[n]??String(n);
 export function declarations(id,wrap=RULES.wrapDeclarations){const n=rank(id);return [n-1,n,n+1].map(v=>wrap?(v+12)%13+1:v).filter(v=>v>=1&&v<=13);}
+// Signed declaration step along the circular rank sequence, not combat strength.
+export function declarationDelta(actual,declared,wrap=RULES.wrapDeclarations){
+  if(wrap&&actual===1&&declared===13)return -1;
+  if(wrap&&actual===13&&declared===1)return 1;
+  return declared-actual;
+}
 export function compare(a,b){const x=rank(a),y=rank(b);return x===y?0:x===1&&y===13?1:x===13&&y===1?-1:Math.sign(x-y);}
 export function shuffle(items,random=Math.random){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const clone=s=>structuredClone(s);
@@ -36,7 +42,7 @@ export function settleCombat(state,random=Math.random){
   if(s.defender===0){
     const counts=s.humanDeclarations??={under:0,truth:0,over:0};
     for(const o of s.orders[0]){
-      const delta=o.declared-rank(o.id);
+      const delta=declarationDelta(rank(o.id),o.declared);
       counts[delta<0?'under':delta>0?'over':'truth']++;
     }
   }
@@ -63,4 +69,5 @@ export function nextTurn(state,random=Math.random){
   s.round++;s.defender=1-s.defender;prepare(s,random);return s;
 }
 // Only information the AI is entitled to know. Never include the opponent's hidden IDs or deck order.
-export function observation(s,who){return {round:s.round,phase:s.phase,ownHand:s.players[who].hand.map(id=>({id,rank:rank(id)})),deployCount:s.count,enemyHandCount:s.players[1-who].hand.length,enemyDeclaredRanks:s.phase==='attack'?s.orders[s.defender].map(o=>o.declared):[],rules:`A=1 beats K=13; otherwise higher wins; winning cards return to deck without replacement draws; losing cards are permanently eliminated; tied cards recover for the entire next turn, then return to deck; both players draw up to five only if either hand is empty; defender may declare true rank or +/-1 ${RULES.wrapDeclarations?'with wrapping':'without wrapping'}. Maximize survivors.`,recentReports:s.log.slice(-4)};}
+export function observation(s,who){return {round:s.round,phase:s.phase,ownHand:s.players[who].hand.map(id=>({id,rank:rank(id)})),deployCount:s.count,enemyHandCount:s.players[1-who].hand.length,enemyDeclaredRanks:s.phase==='attack'?s.orders[s.defender].map(o=>o.declared):[],rules:`A=1 beats K=13; otherwise higher wins; winning cards return to deck without replacement draws; losing cards are permanently eliminated; tied cards recover for the entire next turn, then return to deck; both players draw up to five only if either hand is empty; defender may declare true rank or +/-1 ${RULES.wrapDeclarations?'with wrapping (A may declare K/A/2; K may declare Q/K/A)':'without wrapping'}. Maximize survivors.`,recentReports:s.log.slice(-4)};}
+

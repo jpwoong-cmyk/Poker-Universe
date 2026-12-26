@@ -44,3 +44,39 @@
 .placed-card[data-owner="1"] .placed-owner{top:3px;bottom:auto;background:#651c28;color:#fff1dd}
 @media(min-width:1000px){.table-layout{grid-template-columns:minmax(0,1fr) minmax(215px,260px);gap:24px}.lease-ledger summary{cursor:default;pointer-events:none}.lease-ledger .pot-toggle-icon{display:none}.lease-ledger summary:focus{outline:none}}
 @media(max-width:999px){.lease-ledger{width:min(100%,760px);margin:0 auto}.table-layout{gap:16px}.lease-ledger-body{padding:16px}.pot-table th,.pot-table td{padding:10px}.lease-ledger summary{font-size:19px}}
+
+
+/* Readable compact territory history; desktop placement geometry is unchanged. */
+.pu-match-screen .casino-game .pocket-card.bor-compact-stacks{flex-direction:column;align-items:center;gap:2px;width:100%;height:auto;min-height:0}
+.bor-stack-row{display:flex;align-items:center;justify-content:center;gap:2px;max-width:100%;white-space:nowrap}
+.bor-stack-card{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:1px 3px;border:1px solid #b49a72;background:#e9dfca;color:#171514;border-radius:3px;opacity:.86}
+.bor-stack-card.red{color:#a02736}
+.bor-stack-card.bor-stack-latest{opacity:1;border-color:#f0d29a;box-shadow:0 0 0 1px #a88d5d}
+.bor-stack-rank{font:700 clamp(12px,3.3vw,18px)/1.05 Arial,sans-serif}
+.bor-stack-owner{font:700 8px/1.05 Arial,sans-serif;color:#32281f}
+.bor-stack-more{font:700 10px/1 monospace;color:#fff0d3;background:#252023;border-radius:3px;padding:2px}
+.pu-match-screen .casino-game .pocket.occupied .pocket-label{font-size:clamp(10px,2.8vw,15px);line-height:1}
+.bor-inspect-stack{margin:12px 0 20px}
+.bor-inspect-stack h3{font:600 14px Arial,sans-serif;color:#e8d1a5;margin:0 0 8px}
+.bor-inspect-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(92px,100%),1fr));gap:10px}
+.bor-inspect-entry{margin:0;min-width:0}
+.bor-inspect-entry .pu-inspect-face{width:100%;max-width:140px;margin:auto}
+.bor-inspect-entry figcaption{text-align:center;font:11px/1.35 Arial,sans-serif;margin-top:5px;overflow-wrap:anywhere}
+@media(max-height:540px){
+  .bor-stack-card{flex-direction:row;gap:2px;padding:0 2px}
+  .bor-stack-rank{font-size:13px}
+  .bor-stack-owner{font-size:7px}
+  .pu-match-screen .casino-game .pocket.occupied .pocket-label{font-size:10px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .pu-match-screen .casino-game .pocket-card.bor-compact-stacks{flex-direction:row;flex-wrap:wrap;gap:2px}
+  .bor-stack-card{padding:0 1px}
+  .bor-stack-more{font-size:9px;padding:1px}
+}
+/* Turn feedback and a separate flying card, without moving the desktop table. */
+#turn-status[data-turn="you"]{color:#e5f4bb;font-weight:700}
+#turn-status[data-turn="opponent"]{color:#ffd08a;font-weight:700}
+#turn-status[data-turn="failed"]{color:#ffa3a3}
+.casino-game .pocket.bor-opponent-landed{outline:2px solid #efc56e;outline-offset:1px;z-index:4}
+.bor-ai-flight{position:fixed;z-index:1001;pointer-events:none;width:clamp(52px,14vw,86px);aspect-ratio:190/270;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 8px #000b)}
+.bor-ai-flight .pu-card,.bor-ai-flight .sample-fallback{width:100%!important}

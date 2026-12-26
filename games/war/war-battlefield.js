@@ -1,5 +1,5 @@
-import {newMatch,actor,rank,label,declarations,submitOrder,settleCombat,nextTurn} from './war-engine.js';
-import {chooseWarOrder} from './war-ai.js';
+import {newMatch,actor,rank,label,declarations,submitOrder,settleCombat,nextTurn} from './war-engine.js?v=rank-wrap-1';
+import {chooseWarOrder} from './war-ai.js?v=rank-wrap-1';
 import {createCard,destroyCard} from '../../cards/shared/card-core.js';
 import {CARD_BY_ID} from '../../cards/shared/deck.js';
 const $=id=>document.getElementById(id);
@@ -204,3 +204,4 @@ export function mountBattlefield(){
     stop(){session++; controller?.abort(); controller=null; state=client=null; busy=failed=false; resetDraft(); reveal={revealed:0,resolved:0,active:-1,playing:false}; for(const id of ['war-enemy','war-player','war-hand']) clear($(id));  $('war-connect').hidden=false; $('war-match').hidden=true;}
   };
 }
+
