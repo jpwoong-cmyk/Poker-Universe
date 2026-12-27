@@ -35,7 +35,7 @@
 .entry-character{width:min(100%,850px)}
 .entry-character-grid{display:grid;grid-template-columns:minmax(170px,.8fr) minmax(220px,1.2fr);gap:clamp(14px,3vw,35px);align-items:start}
 .entry-preview{position:sticky;top:0;background:radial-gradient(ellipse at center,#2e4a3c 0,#14221a 55%,#0c1510 85%);border:1px solid #76633d;min-width:0}
-.entry-preview canvas{display:block;width:100%;height:auto;max-height:290px;object-fit:contain;image-rendering:pixelated}
+.entry-preview canvas{display:block;width:100%;height:auto;max-height:290px;object-fit:contain}
 .entry-rotate{display:flex;justify-content:center;gap:6px;padding:5px}
 .entry-rotate button{padding:6px 9px;min-height:36px}
 .entry-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
