@@ -469,6 +469,21 @@ function label(c,t,sx,sy,active=false){c.font='600 10px system-ui';let w=c.measu
 // Image-based rendering. Each game texture is a cropped and integrated animation strip,
 // not a distributed source asset pack. The same slot IDs can later address licensed full-pack textures.
 const spriteImages=new Map();let spritesReady=false;
+// Eight angles per row. Both builds share the same head centre after pose correction.
+SPRITE_TEXTURES.headwearAtlas=new URL('headwear.png?v=201',document.currentScript.src).href;
+SPRITE_TEXTURES.jewelry=new URL('accessories.png?v=202',document.currentScript.src).href;
+for(const build of ['broad','slim'])SPRITE_TEXTURES[build+'/bag-harvest']=new URL('harvest-'+build+'.png?v=202',document.currentScript.src).href;
+const glasses=['face-classic','face-silver','face-aviator','face-midnight','face-cyber','face-monocle'];
+const hatRows=['cap-black','cap-white','cap-red','cap-navy','hat-army'];
+function drawHeadgear(c,look,build,row,hx,hy){
+ const atlas=spriteImages.get('headwearAtlas');
+ if(!atlas)return;
+ const y=hy-(build==='slim'?23:22);
+ const hat=hatRows.indexOf(look.headwear);
+ const layer=i=>c.drawImage(atlas,row*72,i*72,72,72,hx-18,y,36,36);
+ if(hat>=0)layer(hat);
+ if(look.headset==='headset')layer(5);
+}
 function initSprites(){return Promise.all(Object.entries(SPRITE_TEXTURES).map(([k,src])=>new Promise((res,rej)=>{let im=new Image();im.onload=()=>{spriteImages.set(k,im);res()};im.onerror=()=>rej(new Error('Unable to load sprite '+k));im.src=src;}))).then(()=>{return Promise.all(CATALOG.filter(i=>i.art?.kind==='sheet').flatMap(i=>['broad','slim'].map(async build=>{const im=await window.PUAvatarCosmetics.variant(build,i.id,k=>spriteImages.get(k),OVERLAY_ANCHORS);if(im)spriteImages.set(build+'/'+i.id,im)}))).then(()=>{spritesReady=true})})}
 const spriteClips={idle:{offset:0,frames:4,fps:6},walk:{offset:4,frames:8,fps:10},sit:{offset:12,frames:4,fps:5},talk:{offset:16,frames:4,fps:6},wave:{offset:20,frames:6,fps:10}};
 const spriteRows={s:0,sw:1,w:2,nw:3,n:4,ne:5,e:6,se:7};
@@ -488,13 +503,11 @@ function avatar(c,sx,sy,art,walking=false,sitting=false,facing='se',scale=1.9,ph
  const sw=CELL.w*CELL.res,sh=CELL.h*CELL.res;
  for(let slot of ['body','shoes','bottom','top','accessory','bag','hair','headwear','face','wrist','held']){let id=slot==='held'?visibleHeld(look):look[slot];if(!id)continue;if(look.body && look.body!=='body-light' && spriteImages.has(build+'/'+id+'-tone'))id+='-tone';let im=spriteImages.get(build+'/'+id);if(im)c.drawImage(im,fr*sw,row*sh,sw,sh,CELL.x,CELL.y,CELL.w,CELL.h)}
  const [hx,hy]=OVERLAY_ANCHORS[build][row][fr];
- const accessory=window.PUAvatarCosmetics.accessory;
- if(look.headwear)accessory(c,look.headwear,hx,hy-6,row);
- if(look.headset)accessory(c,look.headset,hx,hy-2,row);
- if([0,1,2,6,7].includes(row)){
- if(look.necklace)accessory(c,look.necklace,hx,hy+6,row);
- if(look.face&&!spriteImages.has(build+'/'+look.face))accessory(c,look.face,hx,hy,row)}
- if(look.bag==='bag-harvest')accessory(c,look.bag,hx+([1,2,3].includes(row)?5:-5),hy+12,row);
+ const layer=i=>c.drawImage(spriteImages.get('jewelry'),72*row,72*i,72,72,hx-18,hy-(build==='slim'?23:22),36,36);
+ if(look.necklace==='chain-necklace')layer(6);
+ const style=glasses.indexOf(look.face);
+ if(style>=0&&[0,1,2,6,7].includes(row))layer(style);
+ drawHeadgear(c,look,build,row,hx,hy);
  c.restore()
 }
 
