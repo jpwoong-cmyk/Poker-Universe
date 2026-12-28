@@ -803,7 +803,6 @@ const sourceNames={starter:'Starter',mira:'Mira · gifts',teddy:'Teddy · clothi
 function drawLookPreview(art,size=106){let c=document.createElement('canvas');c.width=size;c.height=size;c.className='lookPreview';avatar(c.getContext('2d'),size/2,size-12,art,false,false,'s',size/62,0);return c}
 function showLook(build,look){return {build,look}}
 function itemPreview(i,size=105){let b=i.build==='all'?state.build:i.build;return drawLookPreview(showLook(b,{...state.looks[b],[i.slot]:i.id}),size)}
-function buildSwitch(parent,fn){let b=el('div','','buildButtons');for(let type of ['broad','slim']){let btn=action(b,type==='broad'?'Broad':'Slim',()=>{state.build=type;save();fn()},state.build===type?'primary':'');btn.setAttribute('aria-pressed',String(state.build===type))}parent.append(b)}
 function openWardrobe(){if(!isPlayerAccount()){guestPrompt("Sign in to use this player feature.");return}openDialog('Wardrobe','Character & collection',playerArt());let body=$('#dialogBody');body.classList.add('wardrobeBody');let preview=el('div','','wardrobeHero'),textBox=el('div');textBox.append(el('h3',state.build==='broad'?'Male character':'Female character'),el('small','Combine clothes, gifts, accessories and aura.'));preview.append(drawLookPreview(playerArt(),144),textBox);body.append(preview);
  let slots=Object.keys(defaults[state.build]);if(!slots.includes(wardrobeSlot))wardrobeSlot='top';let tabs=el('div','','slotTabs');for(let slot of slots){let bt=action(tabs,slotNames[slot]||slot,()=>{wardrobeSlot=slot;openWardrobe()},slot===wardrobeSlot?'active':'');bt.setAttribute('aria-pressed',String(slot===wardrobeSlot))}body.append(tabs);let list=el('div','','items wardrobeItems');body.append(list);
  let items=forBuild(state.build).filter(i=>i.slot===wardrobeSlot&&i.source!=='npc');if(!defaults[state.build][wardrobeSlot])items.unshift({id:'',name:'None',rarity:'Common',source:'starter',key:null,slot:wardrobeSlot,build:state.build});
@@ -822,7 +821,7 @@ function giftBody(body){
 }
 function clothesBody(body){
  body.replaceChildren(el('p','Everyday fashion. Browse the clothing collection and equip your starter items.'),el('div','Live purchases are coming soon. No credits will be deducted.','room-note'));
- buildSwitch(body,()=>clothesBody(body));for(let [slot,title] of [['top','Shirts & singlets'],['bottom','Jeans & pants'],['shoes','Shoes & slippers']]){body.append(el('h3',title));let list=el('div','','items shopItems');for(let i of forBuild(state.build).filter(i=>i.source==='teddy'&&i.slot===slot))purchaseCard(list,i,()=>clothesBody(body));body.append(list)}
+ for(let [slot,title] of [['top','Shirts & singlets'],['bottom','Jeans & pants'],['shoes','Shoes & slippers']]){body.append(el('h3',title));let list=el('div','','items shopItems');for(let i of forBuild(state.build).filter(i=>i.source==='teddy'&&i.slot===slot))purchaseCard(list,i,()=>clothesBody(body));body.append(list)}
  let actions=el('div','','actions');action(actions,'My wardrobe',openWardrobe);action(actions,'Visit Mira',()=>{dlg.close();goNPC(npcs.find(n=>n.id==='gifts'))});body.append(actions)
 }
 function openCapsule(tier='gacha'){
