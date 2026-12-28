@@ -533,6 +533,14 @@ function drawPerson(c,n,isPlayer=false,isBot=false){let anchor=seatVisual(n),[x,
  const pose=n.id==='welcome'?bowAmount():bowPose(n.farewellStart,simClock);
   if(pose>0)drawBowing(c,x,y,art,face,pose);else avatar(c,x,y,art,walking,sitting,face,1.88,n.phase||0,activeTalk?'talk':'idle');
  let name=isPlayer?identity.username:n.id==='welcome'?'Elias · Welcome':n.name,ly=y-(sitting?56:81),w=0;
+ if(n.producer&&simClock<n.smileUntil){
+  const lift=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.sin((n.smileUntil-simClock)*.004)*2;
+  c.save();c.translate(x+29,y-53+lift);
+  ellipse(c,0,0,11,11,'#ffdc78','#70502c');
+  c.strokeStyle='#543921';c.lineWidth=1.6;c.lineCap='round';
+  for(const dx of [-4,4]){c.beginPath();c.arc(dx,-1,2,Math.PI,2*Math.PI);c.stroke()}
+  c.beginPath();c.arc(0,0,6,.15*Math.PI,.85*Math.PI);c.stroke();c.restore();
+ }
  if(n.producer||!isBot||nearby||zoom*fitScale>=1.42||speaking&&zoom*fitScale>=.76)w=label(c,name,x,ly,isPlayer||n.id==='welcome');
  if(!isPlayer&&opacity>.35)hits.push({id:n.id,x:x-Math.max(w/2,22),y:y-91,w:Math.max(w,44),h:98,npc:isBot?null:n,bot:isBot?n:null});
  if(speaking&&(isPlayer||zoom*fitScale>=.65||nearby)&&opacity>.5)speechLayer.push({n,x,y,isPlayer,opacity});c.restore();
@@ -645,7 +653,7 @@ function initVisitors(){const n=10;bots=[];conversationSet.clear();nextVisitor=0
  $('#crowdCount').textContent=n;$('#crowdStatus').textContent=n+' simulated';
 }
 function advance(entity,path,dt,speed){if(!path.length){entity.walk=false;return false}let target=path[0],dx=target.x-entity.x,dy=target.y-entity.y,dist=Math.hypot(dx,dy),step=dt*speed;entity.walk=true;entity.facing=Math.abs(dx)>=Math.abs(dy)?dx>=0?'se':'nw':dy>=0?'sw':'ne';if(dist<=step){entity.x=target.x;entity.y=target.y;path.shift();if(!path.length){entity.walk=false;return true}}else{entity.x+=dx/dist*step;entity.y+=dy/dist*step}return false}
-function visitorIdle(b,delay=randBetween(1300,4500)){if(!b||!bots.includes(b))return;b.route=[];b.goal=null;b.mode='idle';b.walk=false;b.next=simClock+delay;b.host=null;b.partner=null;b.conversation=null;b.speech='';b.speechUntil=0;b.talkUntil=0}
+function visitorIdle(b,delay=randBetween(1300,4500)){if(!b||(b!==producer&&!bots.includes(b)))return;b.route=[];b.goal=null;b.mode='idle';b.walk=false;b.next=simClock+delay;b.host=null;b.partner=null;b.conversation=null;b.speech='';b.speechUntil=0;b.talkUntil=0}
 function occupantAt(x,y,exclude){return bots.some(b=>b!==exclude&&b.mode!=='exiting'&&Math.floor(b.x)===x&&Math.floor(b.y)===y)||Math.floor(player.x)===x&&Math.floor(player.y)===y||bots.some(b=>b!==exclude&&b.goal&&b.goal.x===x&&b.goal.y===y&&['toHost','toPeer'].includes(b.mode))}
 function socialPath(source,target){let targets=new Map();for(let yy=Math.floor(target.y-2);yy<=Math.floor(target.y+2);yy++)for(let xx=Math.floor(target.x-2);xx<=Math.floor(target.x+2);xx++){let d=Math.hypot(xx+.5-target.x,yy+.5-target.y);if(d<.82||d>1.67||!valid(xx,yy)||occupantAt(xx,yy,source))continue;targets.set(yy*DIST_W+xx,{xx,yy,dist:d})}if(!targets.size)return null;return searchFrom(Math.floor(source.x),Math.floor(source.y),targets)}
 function walkVisitor(b,path,mode){if(!path)return false;b.route=path;b.mode=mode;b.walk=path.length>0;if(!path.length)visitorReached(b);return true}
@@ -710,6 +718,7 @@ function updateCrowd(dt){simClock+=Math.max(0,dt)*1000;
 
  // Budget route searches. Waiting and talking guests never start a second activity.
  for(let planned=0,seen=0;planned<3&&seen<bots.length;seen++){let b=bots[wanderCursor++%bots.length];if(!b||b.mode!=='idle'||b.next>simClock||dlg.open&&playerDialogBot===b)continue;chooseVisitorAction(b);planned++}
+ updateProducer(dt);
  updateGreeting();
 }
 // Sweep and Clean patrol the hall independently of visitors and never block players.
@@ -842,17 +851,62 @@ function clothesBody(body){return storeUI.shop('teddy')}
 function openCapsule(tier='eyewear'){return storeUI.capsule(tier)}
 
 function inspectBot(b){
- openDialog(b.name,b.producer?'Poker Universe producer':'Visitor outfit',b.art);playerDialogBot=b;
+ openDialog(b.name,b.producer?'Grand Plaza':'Visitor outfit',b.art);playerDialogBot=b;
  const root=$('#dialogBody');
- if(b.producer){root.append(el('p','Welcome to Poker Universe! This is my NPC. Drop your ideas at the Community Office.'));return}
+ if(b.producer){root.append(el('p','Welcome to my universe. 😊'));return}
  for(const [slot,id] of Object.entries(b.art.look)){
  const item=itemByKey.get('shared/'+id);
  if(item?.price&&item.slot===slot)root.append(el('p',item.name+' · '+item.price+' PU · '+(item.source==='mira'?'Mira':'Teddy')))}
  action(root,'Visit General Shop',()=>{dlg.close();goShop()})
 }
 let producer=null, producerTimer, producerEpoch=0;
+function removeProducer(){
+ const b=producer;
+ if(!b)return;
+ if(b.conversation)endConversation(b.conversation);
+ cancelPlan(b);
+ if(playerDialogBot===b&&dlg.open)dlg.close();
+ producer=null;
+}
+function setProducerLook(look){
+ if(!producer){
+  const [x,y]=validCells.find(([x,y])=>x===33&&y===24)||validCells.find(([x,y])=>tiles.get(key(x,y))==='social');
+  producer={id:'producer',name:'jDeaMouse',producer:true,x:x+.5,y:y+.5,facing:'s',enteredAt:simClock-1000,phase:0,speed:2.35,near:false,greetAfter:0,smileUntil:0};
+  visitorIdle(producer,600);
+ }
+ producer.art={build:look.build,look:{...defaults[look.build],...look,held:look.held||'held-deck'}};
+}
+function updateProducer(dt){
+ const b=producer;
+ if(!b||playerDialogBot===b&&dlg.open)return;
+ const distance=Math.hypot(player.x-b.x,player.y-b.y);
+ if(distance>4)b.near=false;
+ if(b.mode==='greeting'){
+  if(simClock<b.speechUntil)return;
+  clearSpeech(b);
+  b.mode=b.route.length?'walking':'idle';
+  b.next=simClock+200;
+ }
+ // One chance per encounter. Leave existing conversations and reservations intact.
+ if(!b.near&&distance<3&&!dlg.open&&['idle','walking'].includes(b.mode)){
+  b.near=true;
+  if(simClock>=b.greetAfter&&Math.random()<.65){
+   b.facing=facingToward(b,player);b.mode='greeting';b.walk=false;
+   b.smileUntil=simClock+2400;b.greetAfter=simClock+90000;
+   b.speech='Welcome to my universe.';b.speechUntil=simClock+3400;b.talkUntil=simClock+2200;
+   return;
+  }
+ }
+ if(b.route.length&&advance(b,b.route,dt,b.speed))visitorReached(b);
+ if(b.mode!=='idle'||simClock<b.next)return;
+ b.next=simClock+1100;
+ const roll=Math.random();
+ if(roll<.3&&planPeer(b))return;
+ if(roll<.55&&planHost(b))return;
+ planWander(b);
+}
 function syncProducer(){
- const epoch=++producerEpoch;clearTimeout(producerTimer);producer=null;
+ const epoch=++producerEpoch;clearTimeout(producerTimer);removeProducer();
  async function pulse(){
  if(epoch!==producerEpoch)return;
  const self=identity.username.toLowerCase()==='jdeamouse';
@@ -864,22 +918,19 @@ function syncProducer(){
  if(!res.ok)throw Error();
  const {look,present}=await res.json();
  if(epoch!==producerEpoch)return;
- if(present||!look||!defaults[look.build])producer=null;
- else{
- const [x,y]=validCells.find(([x,y])=>x===33&&y===24)||validCells.find(([x,y])=>tiles.get(key(x,y))==='social');
- producer={id:'producer',name:'jDeaMouse · Producer NPC',producer:true,x:x+.5,y:y+.5,facing:'s',enteredAt:simClock-1000,phase:0,art:{build:look.build,look:{...defaults[look.build],...look,held:look.held||'held-deck'}}}
+ if(present||!look||!defaults[look.build])removeProducer();
+ else setProducerLook(look);
  }
- }
- }catch{if(epoch===producerEpoch)producer=null}
+ }catch{if(epoch===producerEpoch)removeProducer()}
  if(epoch===producerEpoch)producerTimer=setTimeout(pulse,self?7500:15000)
  }
  pulse()
 }
 window.addEventListener('pagehide',()=>{producerEpoch++;clearTimeout(producerTimer);if(identity.username.toLowerCase()==='jdeamouse')window.PUCosmetics.leave()});
 window.addEventListener('pageshow',e=>{if(e.persisted)syncProducer()});
-function openCrowd(){openDialog('Plaza visitors','10 simulated visitors',null);$('#dialogBody').append(el('p','Tap a visitor to find out where to buy their outfit. Staff and the producer are counted separately.'))}
+function openCrowd(){openDialog('Plaza visitors','10 simulated visitors',null);$('#dialogBody').append(el('p','Tap a visitor to find out where to buy their outfit. Staff and jDeaMouse are counted separately.'))}
 
-function openHelp(){openDialog('Explore the plaza','Controls',playerArt());const body=$('#dialogBody');body.append(el('p','Click or tap an open floor tile to walk. Meet Elias at Arrival for guidance. Tap an attendant or game poster to approach it. Tap a seat to sit.'),el('p','Tap a visitor to see their outfit and shop prices. The producer NPC appears while jDeaMouse is away.'),el('p','Drag to pan, scroll or pinch to zoom. Use WASD or arrow keys to move; E interacts. Your wardrobe and inventory are saved to your account. Match rewards remain locked until game results are verifiable.'));}
+function openHelp(){openDialog('Explore the plaza','Controls',playerArt());const body=$('#dialogBody');body.append(el('p','Click or tap an open floor tile to walk. Meet Elias at Arrival for guidance. Tap an attendant or game poster to approach it. Tap a seat to sit.'),el('p','Tap a visitor to see their outfit and shop prices. You might meet jDeaMouse wandering around.'),el('p','Drag to pan, scroll or pinch to zoom. Use WASD or arrow keys to move; E interacts. Your wardrobe and inventory are saved to your account. Match rewards remain locked until game results are verifiable.'));}
 
 function openGameDirectory(){
  openDialog('Game directory','Choose your world',null);
@@ -988,7 +1039,7 @@ new ResizeObserver(resize).observe(world);resize();const spriteReadyPromise=init
   const host=npcs.find(n=>n.id===id&&(n.game||n.id==='capitalism'));
   if(!host)return;
   if(host.conversation)endConversation(host.conversation);
-  const reserved=bots.find(b=>b.id===host.reservedBy);
+  const reserved=producer?.id===host.reservedBy?producer:bots.find(b=>b.id===host.reservedBy);
   if(reserved)cancelPlan(reserved);
   host.reservedBy=null;host.facing=facingToward(host,player);
   host.farewellStart=simClock;host.farewellUntil=simClock+4000;
