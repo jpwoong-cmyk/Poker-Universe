@@ -28,9 +28,11 @@ function form(p){const f=el('form',undefined,'entry-form');p.append(f);return f}
 function submit(f,text){const b=el('button',text,'entry-primary');b.type='submit';f.append(b);const status=el('p','','entry-status');status.setAttribute('role','status');f.append(status);return [b,status]}
 function lock(b,status,fn){return async e=>{e.preventDefault();if(busy)return;busy=true;b.disabled=true;status.textContent='Please wait…';try{await fn()}catch(err){status.textContent=err.message||'Please try again.'}finally{busy=false;b.disabled=false}}}
 function passOK(s){return /^[a-z0-9]{6}$/i.test(s)&&/[a-z]/i.test(s)&&/[0-9]/.test(s)}
-function stopFilm(){run++;cancelAnimationFrame(filmFrame);if(audio){audio.pause();audio.removeAttribute('src');audio.load();audio=null}$('entrySubtitle').hidden=true;$('entryFilmControls').hidden=true}
+let skipTimer=0,guestSkipReady=false;
+function updateSkip(){ $('entrySkip').hidden=!(phase==='welcome'&&profile||phase==='film'&&(profile||guestSkipReady)); }
+function stopFilm(){clearTimeout(skipTimer);guestSkipReady=false;$('entrySkip').hidden=true;run++;cancelAnimationFrame(filmFrame);if(audio){audio.pause();audio.removeAttribute('src');audio.load();audio=null}$('entrySubtitle').hidden=true;$('entryFilmControls').hidden=true}
 async function lookup(){profile=null;lookupError='';if(getSession())try{profile=await characterRequest()}catch(e){if(e.status!==401)lookupError=e.message}
- $('entrySkip').hidden=!profile;return profile}
+ updateSkip();return profile}
 function showEntry(){leavePlazaMusic();if(!entry.hidden&&!entry.classList.contains('leaving'))return;previousFocus=document.activeElement;entry.hidden=false;entry.classList.remove('leaving');document.body.classList.add('pu-entry-active');shell.inert=true}
 function showAuth(start='choice'){stopFilm();showEntry();phase='auth';entry.classList.add('auth');$('entrySkip').hidden=true;if(start==='login')showLogin();else if(start==='create')showCreate();else choose()}
 function choose(){const p=panel('THE GRAND PLAZA','Your next move.','One familiar deck. A universe of possibilities.');const list=el('div',undefined,'entry-action-list');p.append(list);
@@ -85,6 +87,8 @@ function startFilm(withSound){
  const subtitle=$('entrySubtitle');subtitle.textContent='';subtitle.hidden=true;
  $('entryFilmControls').hidden=false;$('entryMute').hidden=!withSound;
  const id=++run;
+ guestSkipReady=false;updateSkip();
+ skipTimer=setTimeout(()=>{if(run===id&&phase==='film'){guestSkipReady=true;updateSkip()}},10000);
  let start=performance.now(),useAudio=false,waiting=withSound,lastProgress=0,lastCue='';
  function fallback(){
   if(run!==id)return;
@@ -131,5 +135,5 @@ async function resumePlaza(){
  if(!returnHadSession&&!getSession()&&previousGuest()&&!lookupError){await enter(null);return}
  showAuth(returnHadSession&&!lookupError?'login':'choice');
 }
-try{lookupPromise=lookup();if(plazaReturn){resumePlaza().catch(e=>{showAuth();console.error(e)});}else{film=makeCorridor($('puCorridor'),plaza.poster);$('entryBootStatus').textContent='';$('entryStart').onclick=()=>startFilm(true);$('entrySilent').onclick=()=>{silencePlazaMusic();startFilm(false)};$('entrySkip').onclick=async()=>{await lookupPromise;if(profile){if(profile.appearance)await enter(profile);else{showAuth();showCreate(true)}}};$('entryStart').focus({preventScroll:true});}}catch(e){$('entryBootStatus').textContent='Entrance could not load. Please reload.';console.error(e)}
+try{lookupPromise=lookup();if(plazaReturn){resumePlaza().catch(e=>{showAuth();console.error(e)});}else{film=makeCorridor($('puCorridor'),plaza.poster);$('entryBootStatus').textContent='';$('entryStart').onclick=()=>startFilm(true);$('entrySilent').onclick=()=>{silencePlazaMusic();startFilm(false)};$('entrySkip').onclick=async()=>{if($('entrySkip').hidden)return;if(phase==='film'){finishFilm();return}if(phase!=='welcome')return;await lookupPromise;if(phase!=='welcome')return;if(profile){if(profile.appearance)await enter(profile);else{showAuth();showCreate(true)}}};$('entryStart').focus({preventScroll:true});}}catch(e){$('entryBootStatus').textContent='Entrance could not load. Please reload.';console.error(e)}
 
