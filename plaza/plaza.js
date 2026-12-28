@@ -28,45 +28,38 @@ const SPRITE_TEXTURES=Object.fromEntries(Object.entries(SPRITE_FILES).flatMap(([
 // Window each sheet cell covers inside the 64-unit character space (feet at 32,46), stored at 2x.
 const CELL={x:14,y:0,w:36,h:50,res:2};
 const SPRITE_ITEMS=[{"build":"broad","slot":"body","id":"body-light","name":"Light skin","asset":"broad/body-light"},{"build":"broad","slot":"body","id":"body-deep","name":"Deep skin","asset":"broad/body-deep"},{"build":"broad","slot":"hair","id":"hair-short","name":"Chestnut Sweep","asset":"broad/hair-short"},{"build":"broad","slot":"hair","id":"hair-spiky","name":"Onyx Spikes","asset":"broad/hair-spiky"},{"build":"broad","slot":"hair","id":"hair-auburn","name":"Auburn Quiff","asset":"broad/hair-auburn"},{"build":"broad","slot":"hair","id":"hair-ash","name":"Ash Curtains","asset":"broad/hair-ash"},{"build":"broad","slot":"top","id":"top-blue","name":"Blue tee","asset":"broad/top-blue"},{"build":"broad","slot":"top","id":"top-teal","name":"Teal tee","asset":"broad/top-teal"},{"build":"broad","slot":"top","id":"top-wine","name":"Burgundy tee","asset":"broad/top-wine"},{"build":"broad","slot":"top","id":"top-gold","name":"Mustard tank","asset":"broad/top-gold"},{"build":"broad","slot":"top","id":"top-violet","name":"Violet tee","asset":"broad/top-violet"},{"build":"broad","slot":"top","id":"top-olive","name":"Olive tank","asset":"broad/top-olive"},{"build":"broad","slot":"bottom","id":"bottom-denim","name":"Denim trousers","asset":"broad/bottom-denim"},{"build":"broad","slot":"bottom","id":"bottom-shorts","name":"Black shorts","asset":"broad/bottom-shorts"},{"build":"broad","slot":"shoes","id":"shoes-red","name":"Red sneakers","asset":"broad/shoes-red"},{"build":"broad","slot":"shoes","id":"shoes-teal","name":"Teal sneakers","asset":"broad/shoes-teal"},{"build":"broad","slot":"headwear","id":"head-cap","name":"Crimson cap","asset":"broad/head-cap"},{"build":"broad","slot":"headwear","id":"head-gold","name":"Golden cap","asset":"broad/head-gold"},{"build":"broad","slot":"headwear","id":"head-navy","name":"Navy cap","asset":"broad/head-navy"},{"build":"slim","slot":"body","id":"body-light","name":"Light skin","asset":"slim/body-light"},{"build":"slim","slot":"body","id":"body-brown","name":"Brown skin","asset":"slim/body-brown"},{"build":"slim","slot":"hair","id":"hair-short","name":"Raven Bob","asset":"slim/hair-short"},{"build":"slim","slot":"hair","id":"hair-pony","name":"Honey Pony","asset":"slim/hair-pony"},{"build":"slim","slot":"hair","id":"hair-copper","name":"Copper Cascade","asset":"slim/hair-copper"},{"build":"slim","slot":"hair","id":"hair-brunette","name":"Mocha Pony","asset":"slim/hair-brunette"},{"build":"slim","slot":"top","id":"top-white","name":"Ivory tee","asset":"slim/top-white"},{"build":"slim","slot":"top","id":"top-teal","name":"Teal tee","asset":"slim/top-teal"},{"build":"slim","slot":"top","id":"top-wine","name":"Burgundy tee","asset":"slim/top-wine"},{"build":"slim","slot":"top","id":"top-indigo","name":"Indigo tee","asset":"slim/top-indigo"},{"build":"slim","slot":"top","id":"top-rose","name":"Rose tee","asset":"slim/top-rose"},{"build":"slim","slot":"bottom","id":"bottom-black","name":"Black trousers","asset":"slim/bottom-black"},{"build":"slim","slot":"shoes","id":"shoes-brown","name":"Brown shoes","asset":"slim/shoes-brown"},{"build":"slim","slot":"accessory","id":"accessory-apron","name":"Barista apron","asset":"slim/accessory-apron"},{"build":"slim","slot":"accessory","id":"accessory-emerald","name":"Emerald apron","asset":"slim/accessory-emerald"},{"build":"slim","slot":"held","id":"held-cup","name":"Coffee cup","asset":"slim/held-cup"},{"build":"broad","slot":"bottom","id":"bottom-pants","name":"Charcoal pants","asset":"broad/bottom-pants"},{"build":"slim","slot":"bottom","id":"bottom-denim","name":"Blue jeans","asset":"slim/bottom-denim"},{"build":"broad","slot":"shoes","id":"shoes-normal","name":"Everyday shoes","asset":"broad/shoes-normal"},{"build":"slim","slot":"shoes","id":"shoes-normal","name":"Everyday shoes","asset":"slim/shoes-normal"},{"build":"broad","slot":"shoes","id":"shoes-slippers","name":"Slippers","asset":"broad/shoes-slippers"},{"build":"slim","slot":"shoes","id":"shoes-slippers","name":"Slippers","asset":"slim/shoes-slippers"},{"build":"slim","slot":"top","id":"top-singlet","name":"Ivory singlet","asset":"slim/top-singlet"},{"build":"broad","slot":"top","id":"top-white","name":"Ivory shirt","asset":"broad/top-white"}];
-// Shop stock and ownership are deliberately separate from avatar rendering.
-const commonNames={ 'top-blue':'Blue shirt','top-white':'Ivory shirt','top-teal':'Teal shirt','top-wine':'Burgundy shirt','top-violet':'Violet shirt','top-rose':'Rose shirt','top-indigo':'Indigo shirt','top-gold':'Mustard shirt','top-olive':'Olive shirt','bottom-denim':'Blue jeans','bottom-black':'Black pants','bottom-pants':'Charcoal pants','bottom-shorts':'Casual shorts','shoes-red':'Red sneakers','shoes-teal':'Teal sneakers','shoes-brown':'Brown shoes','shoes-normal':'Everyday shoes'};
-const CATALOG=SPRITE_ITEMS.map(i=>{let source=['body','hair'].includes(i.slot)?'starter':i.slot==='headwear'||i.id==='accessory-emerald'?'gacha':i.slot==='held'||i.slot==='accessory'?'npc':'teddy';let price=i.slot==='top'?12:i.slot==='bottom'?16:10;return {...i,name:commonNames[i.id]||i.name,source,key:i.build+'/'+i.id,rarity:source==='gacha'?'Rare':'Common',price}});
-const universal=[
- ['held-deck','Handheld','Deck of cards','starter',0,'Common'],
- ['held-teddy','Handheld','Teddy bear','mira',18,'Common'],
- ['held-flowers','Handheld','Flower bouquet','mira',14,'Common'],
- ['held-present','Handheld','Wrapped gift','mira',12,'Common'],
- ['held-tote','Handheld','Canvas tote bag','mira',20,'Common'],
- ['bag-satchel','Bags','Leather shoulder bag','mira',24,'Common'],
- ['bag-backpack','Bags','Teal backpack','mira',26,'Common'],
- ['face-glasses','Eyewear','Gold spectacles','gacha',0,'Rare'],
- ['face-shades','Eyewear','Onyx sunglasses','gacha',0,'Rare'],
- ['wrist-watch','Wrist','Gold wristwatch','gacha',0,'Rare'],
- ['wrist-silver','Wrist','Silver wristwatch','gacha',0,'Rare'],
- ['aura-gold','Aura','Golden halo','aura',0,'Legendary'],
- ['aura-teal','Aura','Emerald aura','aura',0,'Legendary']
-];
-const sharedSlots={Handheld:'held',Bags:'bag',Eyewear:'face',Wrist:'wrist',Aura:'aura'};
-for(let [id,slot,name,source,price,rarity] of universal)CATALOG.push({id,key:'shared/'+id,build:'all',slot:sharedSlots[slot],name,source,price,rarity,overlay:true});
-const defaults={broad:{body:'body-light',hair:'hair-short',top:'top-blue',bottom:'bottom-denim',shoes:'shoes-red',headwear:'',bag:'',face:'',wrist:'',aura:'',held:'held-deck'},slim:{body:'body-light',hair:'hair-pony',top:'top-white',bottom:'bottom-black',shoes:'shoes-brown',headwear:'',accessory:'',bag:'',face:'',wrist:'',aura:'',held:'held-deck'}};
+// Account character, inventory and equipment have distinct server-owned lifecycles.
+const CATALOG=window.PUCosmeticCatalog;
+const defaults={broad:{body:'body-light',hair:'hair-short',top:'top-blue',bottom:'bottom-denim',shoes:'shoes-red',headwear:'',bag:'',face:'',wrist:'',aura:'',held:'held-deck',headset:'',necklace:'',outfit:'',helmet:'',gloves:''},slim:{body:'body-light',hair:'hair-pony',top:'top-white',bottom:'bottom-black',shoes:'shoes-brown',headwear:'',accessory:'',bag:'',face:'',wrist:'',aura:'',held:'held-deck',headset:'',necklace:'',outfit:'',helmet:'',gloves:''}};
+const starterChoices={broad:{top:['top-blue','top-white'],bottom:['bottom-denim','bottom-pants'],shoes:['shoes-normal']},slim:{top:['top-white','top-singlet'],bottom:['bottom-denim','bottom-black'],shoes:['shoes-normal']}};
 const forBuild=b=>CATALOG.filter(i=>i.build===b||i.build==='all');
-const isPremium=i=>i.source==='gacha'||i.source==='aura';
-const basicOwned=CATALOG.filter(i=>i.source==='starter'||i.build!=='all'&&defaults[i.build]?.[i.slot]===i.id).map(i=>i.key);
-const newState=()=>({build:'broad',looks:{broad:{...defaults.broad},slim:{...defaults.slim}},owned:[...basicOwned],giftQty:{}});
+const newState=()=>({build:'broad',looks:{broad:{...defaults.broad},slim:{...defaults.slim}},inventory:[],ready:false,error:''});
 let state=newState();
 let identity={mode:"pending",username:"Guest",user_id:null};
 const isPlayerAccount=()=>identity.mode==="player";
 const accountKey=key=>key+":"+identity.user_id;
-function ownedItem(i){return i.source==='mira'?(state.giftQty[i.id]||0)>0:state.owned.includes(i.key)}
-// Do not import demo holdings or balances. Only starter items are available until the live inventory service is released.
-function loadAccountState(){try{const old=JSON.parse(localStorage.getItem(accountKey('pu-plaza-starter-v17'))||'null');if(old&&typeof old==='object'){
- // The registered character build is authoritative; never restore a different build from local storage.
- if(old.build!==state.build)return;
- for(let build of [state.build])for(let slot of Object.keys(defaults[build])){let value=old.looks?.[build]?.[slot];if(value===''&&!defaults[build][slot])state.looks[build][slot]='';else if(forBuild(build).some(i=>i.slot===slot&&i.id===value&&ownedItem(i)))state.looks[build][slot]=value}
-}}catch{}}
-function save(){if(isPlayerAccount())try{localStorage.setItem(accountKey('pu-plaza-starter-v17'),JSON.stringify({build:state.build,looks:state.looks}))}catch{}}
-function grantStarterItem(i){if(i&&i.source!=='mira'&&!state.owned.includes(i.key))state.owned.push(i.key)}
-function equipItem(i){if(!isPlayerAccount()||!ownedItem(i))return false;let b=state.build;if(i.build!=='all'&&i.build!==b)return false;state.looks[b][i.slot]=i.id;save();return true}
+const itemByKey=new Map(CATALOG.map(i=>[i.key,i]));
+let inventoryRequest=null;
+async function refreshInventory(force=false){
+ if(!isPlayerAccount())return;
+ const owner=identity;
+ if(inventoryRequest){const old=inventoryRequest;await old;if(!force||identity!==owner)return; if(inventoryRequest)return inventoryRequest;}
+ const task=(async()=>{try{
+  const data=await window.PUCosmetics.request('get');
+  if(identity!==owner)return;
+  if(data.user_id!==owner.user_id||!Array.isArray(data.inventory)||data.look?.build!==owner.appearance.build)throw new Error('Inventory account mismatch.');
+  state.build=data.look.build;state.looks[state.build]={...defaults[state.build],...data.look};
+  state.inventory=data.inventory.filter(i=>['all',state.build].includes(itemByKey.get(i.key)?.build));state.ready=true;state.error='';
+ }catch(e){if(identity===owner){state.error=e.message;state.ready=false}}})();
+ inventoryRequest=task;
+ try{await task}finally{if(inventoryRequest===task)inventoryRequest=null}
+}
+async function cosmeticMutation(action,args){
+ const owner=identity;const result=await window.PUCosmetics.request(action,args);
+ if(identity!==owner)throw new Error('Account changed.');
+ await refreshInventory(true);await refreshWallet();return result;
+}
+
 // Wallet is an independent server-only value, never copied into state or localStorage.
 let wallet={status:'idle',balance:null,activity:[],error:''}, walletRequest=null;
 const formatCredits=n=>Number.isSafeInteger(n)?n.toLocaleString('en-SG'):'—';
@@ -476,7 +469,7 @@ function label(c,t,sx,sy,active=false){c.font='600 10px system-ui';let w=c.measu
 // Image-based rendering. Each game texture is a cropped and integrated animation strip,
 // not a distributed source asset pack. The same slot IDs can later address licensed full-pack textures.
 const spriteImages=new Map();let spritesReady=false;
-function initSprites(){return Promise.all(Object.entries(SPRITE_TEXTURES).map(([k,src])=>new Promise((res,rej)=>{let im=new Image();im.onload=()=>{spriteImages.set(k,im);res()};im.onerror=()=>rej(new Error('Unable to load sprite '+k));im.src=src;}))).then(()=>{spritesReady=true})}
+function initSprites(){return Promise.all(Object.entries(SPRITE_TEXTURES).map(([k,src])=>new Promise((res,rej)=>{let im=new Image();im.onload=()=>{spriteImages.set(k,im);res()};im.onerror=()=>rej(new Error('Unable to load sprite '+k));im.src=src;}))).then(()=>{return Promise.all(CATALOG.filter(i=>i.art?.kind==='sheet').flatMap(i=>['broad','slim'].map(async build=>{const im=await window.PUAvatarCosmetics.variant(build,i.id,k=>spriteImages.get(k),OVERLAY_ANCHORS);if(im)spriteImages.set(build+'/'+i.id,im)}))).then(()=>{spritesReady=true})})}
 const spriteClips={idle:{offset:0,frames:4,fps:6},walk:{offset:4,frames:8,fps:10},sit:{offset:12,frames:4,fps:5},talk:{offset:16,frames:4,fps:6},wave:{offset:20,frames:6,fps:10}};
 const spriteRows={s:0,sw:1,w:2,nw:3,n:4,ne:5,e:6,se:7};
 function visibleHeld(look,defaultDeck=false){const held=look.held||(defaultDeck?'held-deck':'');return held==='held-deck'&&look.bag?'':held}
@@ -485,7 +478,7 @@ function guestPrompt(message){openDialog('Join Poker Universe','Player access',p
 
 function artFor(n){return n.art||npcStyle[n.id]||playerArt()}
 const OVERLAY_ANCHORS={"hand":[[[26,36],[26,35.5],[26,35],[26,35.5],[26.5,34],[26,34.5],[25.5,35.5],[26.5,36.5],[26.5,37.5],[26.5,36.5],[25.5,35.5],[26,34.5],[29.5,44.5],[29,44.5],[29,44.5],[29,44.5],[28.5,34.5],[27,33.5],[28,34],[28.5,35.5],[22.5,20],[21,21],[21,21],[22.5,19.5],[24.5,21],[24.5,20]],[[27,34],[27,33.5],[27,33.5],[27,33.5],null,[27.5,32],[26.5,34],[25.5,34],[25,34.5],[25.5,34],[26.5,34],[27.5,32],[26.5,43.5],[26,43.5],[26,43.5],[26,43.5],[25.5,33.5],[24,31],[25,32.5],[26,33.5],[24.5,16.5],[23.5,16],[23.5,16],[25,16],[26,17.5],[26,18]],[null,null,null,null,[34,32.5],null,null,[27.5,32],[27.5,32.5],[27.5,32],null,null,[26,40.5],[26,40.5],[26,40.5],[26,40.5],[25.5,30.5],[24.5,28],[25,29],[26,30.5],[30.5,14.5],[30.5,14],[30.5,14],[31,14.5],[31,15.5],[30.5,15.5]],[null,null,[35.5,33],null,[37,34],[37,34.5],[36,34],null,null,null,[36,34],[37,34.5],null,null,null,null,null,[28.5,26],null,null,[37,16],[38,16.5],[38.5,15.5],[37.5,16],[36.5,17.5],[36.5,17]],[[37,36.5],[37,35.5],[37,35.5],null,[36.5,36.5],[37,36.5],[37.5,35],[37,34.5],[36,34.5],[37,34.5],[37.5,35],[37,36.5],null,null,[35.5,41],null,null,null,null,null,[40.5,19],[42,20],[42,20],[40.5,19.5],[38.5,19.5],[38.5,20]],[[36,37.5],[36,37.5],[36,36.5],[36,37.5],[34,38.5],[34.5,37.5],[36.5,38.5],[38,35.5],[38.5,35],[38,35.5],[36.5,38.5],[35,37.5],[37.5,40],null,[37,43],null,[38.5,29.5],[39.5,29],[38.5,30.5],[38.5,32],[38.5,22.5],[39.5,24],[39.5,24],[38.5,23],[37,23],[37,22.5]],[[32,38],[32,37.5],[32.5,37.5],[32,37.5],[30,37.5],[29.5,37.5],[32,38],[34.5,37.5],[36,37.5],[34.5,37.5],[33,37.5],[30,37.5],[37,43],[36.5,44],[37,44],[37,43.5],[37.5,33.5],[38.5,32],[38,33],[37,34],[33,24.5],[32.5,25.5],[32.5,25.5],[32,24],[32,23],[32.5,23.5]],[[28,37.5],[28,37.5],[28,36.5],[28,37],[26.5,36.5],[26.5,36.5],[27.5,37.5],[30,37.5],[31,38.5],[30,37.5],[27.5,37.5],[26.5,36.5],[33.5,45],[34,44.5],[33.5,44.5],[34,44.5],[34,35],[34,33.5],[34,34.5],[34,35],[26,23],[25,24.5],[24.5,24.5],[25.5,22.5],[27,22],[27,22]]],"broad":[[[32,22],[32,22],[32,21],[32,22],[32,23],[32,23],[32,22],[32,23],[32,23],[32,23],[32,22],[32,23],[32,32],[32,31],[32,31],[32,31],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22]],[[32,22],[32,22],[32,21],[32,22],[32,23],[32,22],[32,22],[32,22],[32,23],[32,22],[32,22],[32,22],[32,32],[32,31],[32,31],[32,31],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22]],[[32,22],[32,22],[32,21],[32,22],[32,22],[32,22],[32,22],[32,22],[32,23],[32,22],[32,22],[32,22],[32,32],[32,31],[32,31],[32,31],[32,22],[32,22],[32,22],[32,22],[32,21],[32,20],[32,20],[32,21],[32,22],[32,22]],[[32,22],[32,22],[32,21],[32,22],[32,22],[32,22],[32,21],[32,22],[32,22],[32,22],[32,21],[32,22],[32,31],[32,31],[32,31],[32,31],[32,22],[32,22],[32,22],[32,22],[32,21],[32,21],[32,22],[32,22],[32,22],[32,22]],[[32,22],[32,21],[32,21],[32,22],[32,22],[32,22],[32,21],[32,22],[32,22],[32,22],[32,21],[32,22],[32,31],[32,31],[32,30],[32,31],[32,22],[32,22],[32,22],[32,22],[32,21],[32,22],[32,22],[32,22],[32,22],[32,22]],[[32,22],[32,22],[32,21],[32,22],[32,22],[32,22],[32,21],[32,22],[32,22],[32,22],[32,21],[32,22],[32,31],[32,31],[32,31],[32,31],[32,22],[32,22],[32,22],[32,22],[32,21],[32,21],[32,21],[32,22],[32,22],[32,21]],[[32,22],[32,22],[32,21],[32,22],[32,23],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22],[32,22],[32,32],[32,31],[32,31],[32,31],[32,22],[32,22],[32,22],[32,22],[32,21],[32,21],[32,21],[32,22],[32,22],[32,21]],[[32,22],[32,22],[32,21],[32,22],[32,23],[32,22],[32,22],[32,22],[32,23],[32,22],[32,22],[32,22],[32,32],[32,31],[32,31],[32,31],[32,22],[32,22],[32,22],[32,22],[32,21],[32,21],[32,22],[32,22],[32,22],[32,22]]],"slim":[[[32,23],[32,23],[32,22],[32,23],[32,24],[32,23],[32,23],[32,23],[32,24],[32,23],[32,23],[32,23],[32,32],[32,32],[32,32],[32,32],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23]],[[32,23],[32,23],[32,22],[32,23],[32,24],[32,23],[32,23],[32,23],[32,24],[32,23],[32,23],[32,23],[32,32],[32,32],[32,31],[32,32],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23]],[[32,23],[32,22],[32,22],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,32],[32,32],[32,31],[32,32],[32,23],[32,23],[32,23],[32,23],[32,22],[32,21],[32,21],[32,21],[32,23],[32,23]],[[32,23],[32,22],[32,22],[32,23],[32,23],[32,23],[32,22],[32,23],[32,23],[32,23],[32,22],[32,23],[32,32],[32,32],[32,31],[32,32],[32,23],[32,23],[32,23],[32,23],[32,22],[32,22],[32,23],[32,23],[32,23],[32,23]],[[32,23],[32,22],[32,22],[32,23],[32,23],[32,22],[32,22],[32,22],[32,23],[32,22],[32,22],[32,22],[32,32],[32,32],[32,31],[32,32],[32,23],[32,23],[32,23],[32,23],[32,22],[32,22],[32,23],[32,23],[32,23],[32,22]],[[32,23],[32,22],[32,22],[32,23],[32,23],[32,23],[32,22],[32,23],[32,23],[32,23],[32,22],[32,23],[32,32],[32,32],[32,31],[32,32],[32,23],[32,23],[32,23],[32,23],[32,22],[32,22],[32,22],[32,23],[32,23],[32,22]],[[32,23],[32,22],[32,22],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,23],[32,32],[32,32],[32,31],[32,32],[32,23],[32,23],[32,23],[32,23],[32,22],[32,22],[32,22],[32,23],[32,23],[32,22]],[[32,23],[32,23],[32,22],[32,23],[32,24],[32,23],[32,23],[32,23],[32,24],[32,23],[32,23],[32,23],[32,32],[32,32],[32,31],[32,32],[32,23],[32,23],[32,23],[32,23],[32,22],[32,22],[32,23],[32,23],[32,23],[32,23]]]};
-function auraFX(c,id,x,y,scale=1){if(!id)return;const gold=id==='aura-gold',col=gold?'#f3d58b':'#80e5c8';let time=matchMedia('(prefers-reduced-motion: reduce)').matches?0:now*.001;c.save();c.translate(x,y);c.strokeStyle=col;c.globalAlpha=.7;c.lineWidth=1.5*scale;ellipse(c,0,1,20*scale,9*scale,null,col);c.globalAlpha=.25;ellipse(c,0,0,26*scale,12*scale,null,col);for(let i=0;i<5;i++){let a=time*.7+i*Math.PI*2/5;c.globalAlpha=.7;let xx=Math.cos(a)*22*scale,yy=Math.sin(a)*10*scale-((i%2)*14+3)*scale;c.fillStyle=col;c.fillRect(Math.round(xx),Math.round(yy),2*scale,2*scale)}c.restore()}
+function auraFX(c,id,x,y,scale=1){if(!id)return;if(window.PUAvatarCosmetics.aura(c,id,x,y,scale,now,matchMedia('(prefers-reduced-motion: reduce)').matches))return;const gold=id==='aura-gold',col=gold?'#f3d58b':'#80e5c8';let time=matchMedia('(prefers-reduced-motion: reduce)').matches?0:now*.001;c.save();c.translate(x,y);c.strokeStyle=col;c.globalAlpha=.7;c.lineWidth=1.5*scale;ellipse(c,0,1,20*scale,9*scale,null,col);c.globalAlpha=.25;ellipse(c,0,0,26*scale,12*scale,null,col);for(let i=0;i<5;i++){let a=time*.7+i*Math.PI*2/5;c.globalAlpha=.7;let xx=Math.cos(a)*22*scale,yy=Math.sin(a)*10*scale-((i%2)*14+3)*scale;c.fillStyle=col;c.fillRect(Math.round(xx),Math.round(yy),2*scale,2*scale)}c.restore()}
 function avatar(c,sx,sy,art,walking=false,sitting=false,facing='se',scale=1.9,phase=0,act='idle'){
  if(!spritesReady)return;let anim=sitting?'sit':walking?'walk':act;let clip=spriteClips[anim]||spriteClips.idle,frame=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.floor((now+phase)*clip.fps/1000)%clip.frames;
  let build=art.build||'broad',look=art.look||defaults[build],row=spriteRows[facing]??7,fr=clip.offset+frame;
@@ -494,6 +487,14 @@ function avatar(c,sx,sy,art,walking=false,sitting=false,facing='se',scale=1.9,ph
  c.translate(x,y);c.scale(scale,scale);
  const sw=CELL.w*CELL.res,sh=CELL.h*CELL.res;
  for(let slot of ['body','shoes','bottom','top','accessory','bag','hair','headwear','face','wrist','held']){let id=slot==='held'?visibleHeld(look):look[slot];if(!id)continue;if(look.body && look.body!=='body-light' && spriteImages.has(build+'/'+id+'-tone'))id+='-tone';let im=spriteImages.get(build+'/'+id);if(im)c.drawImage(im,fr*sw,row*sh,sw,sh,CELL.x,CELL.y,CELL.w,CELL.h)}
+ const [hx,hy]=OVERLAY_ANCHORS[build][row][fr];
+ const accessory=window.PUAvatarCosmetics.accessory;
+ if(look.headwear)accessory(c,look.headwear,hx,hy-6,row);
+ if(look.headset)accessory(c,look.headset,hx,hy-2,row);
+ if([0,1,2,6,7].includes(row)){
+ if(look.necklace)accessory(c,look.necklace,hx,hy+6,row);
+ if(look.face&&!spriteImages.has(build+'/'+look.face))accessory(c,look.face,hx,hy,row)}
+ if(look.bag==='bag-harvest')accessory(c,look.bag,hx+([1,2,3].includes(row)?5:-5),hy+12,row);
  c.restore()
 }
 
@@ -519,7 +520,7 @@ function drawPerson(c,n,isPlayer=false,isBot=false){let anchor=seatVisual(n),[x,
  const pose=n.id==='welcome'?bowAmount():bowPose(n.farewellStart,simClock);
   if(pose>0)drawBowing(c,x,y,art,face,pose);else avatar(c,x,y,art,walking,sitting,face,1.88,n.phase||0,activeTalk?'talk':'idle');
  let name=isPlayer?identity.username:n.id==='welcome'?'Elias · Welcome':n.name,ly=y-(sitting?56:81),w=0;
- if(!isBot||nearby||zoom*fitScale>=1.42||speaking&&zoom*fitScale>=.76)w=label(c,name,x,ly,isPlayer||n.id==='welcome');
+ if(n.producer||!isBot||nearby||zoom*fitScale>=1.42||speaking&&zoom*fitScale>=.76)w=label(c,name,x,ly,isPlayer||n.id==='welcome');
  if(!isPlayer&&opacity>.35)hits.push({id:n.id,x:x-Math.max(w/2,22),y:y-91,w:Math.max(w,44),h:98,npc:isBot?null:n,bot:isBot?n:null});
  if(speaking&&(isPlayer||zoom*fitScale>=.65||nearby)&&opacity>.5)speechLayer.push({n,x,y,isPlayer,opacity});c.restore();
 }
@@ -532,7 +533,7 @@ function openWelcome(n){
  for(let [id,desc] of [['war','Read, bluff and outthink your opponent.'],['bor','Control territory and manage resources.'],['big-two','Classic Big Two: empty your hand first.'],['ban-luck','Approach 21 without going over.'],['in-between','Predict the next card between two others.'],['capitalism','Company strategy · Coming soon']]){
   let host=npcs.find(x=>x.id===id),btn=el('button','','welcomeGame');btn.type='button';btn.append(el('strong',host.title),el('small',desc));btn.onclick=()=>{dlg.close();goNPC(host)};list.append(btn)
  }
- body.append(list,el('h3','Make the plaza your own'),el('p','Find Mira and Teddy at their shared General Shop, try on outfits, and showcase demo trophies along the hall. Visit the Community office to prepare feedback. Visitors and plaza speech are simulated locally. Your PU Credits wallet is linked to your account. Shops are currently previews. To meet real players, open the live Lounge or a game room.'));
+ body.append(list,el('h3','Make the plaza your own'),el('p','Find Mira and Teddy at their shared General Shop, try on outfits, and showcase demo trophies along the hall. Visit the Community office to prepare feedback. Visitors and plaza speech are simulated locally. Your PU Credits wallet is linked to your account. Tap a visitor to see where to buy their outfit. To meet real players, open the live Lounge or a game room.'));
  let actions=el('div','','actions');body.append(actions);action(actions,'Explore the plaza',()=>dlg.close(),'primary');link(actions,'Enter live Lounge','lounge/index.html');link(actions,'Open game directory','gateway.html#universes');
 }
 
@@ -551,12 +552,12 @@ function render(t){now=t;if(document.body.classList.contains("pu-entry-active"))
  if(right>left&&bottom>top)ctx.drawImage(backdrop,left,top,right-left,bottom-top,left,top,right-left,bottom-top);
  drawFloorGlow(ctx,t);drawBannerReflection(ctx,t);
  if(marker){const p=project(marker.x,marker.y);ellipse(ctx,p[0],p[1],21,9,'#dfc58044','#eed299');ellipse(ctx,p[0],p[1],4,2,'#f5d89f')}
- hits=[];speechLayer=[];let scene=[...objects.filter(o=>visible(o.x,o.y,o.w,o.d)).map(o=>({depth:o.x+o.y+(o.w+o.d)*.5,o})),...npcs.filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n})),...bots.filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n,bot:true})),...sweepBots.filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n,sweep:true})),{depth:seatVisual(player).depth??(player.x+player.y),n:player,isPlayer:true}].sort((a,b)=>shopLayer(a)-shopLayer(b)||a.depth-b.depth);
+ hits=[];speechLayer=[];let scene=[...objects.filter(o=>visible(o.x,o.y,o.w,o.d)).map(o=>({depth:o.x+o.y+(o.w+o.d)*.5,o})),...npcs.filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n})),...(producer?[...bots,producer]:bots).filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n,bot:true})),...sweepBots.filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n,sweep:true})),{depth:seatVisual(player).depth??(player.x+player.y),n:player,isPlayer:true}].sort((a,b)=>shopLayer(a)-shopLayer(b)||a.depth-b.depth);
  for(let e of scene)e.o?furniture(ctx,e.o):e.sweep?drawSweepBot(ctx,e.n):drawPerson(ctx,e.n,e.isPlayer,e.bot);
  // Bubbles on a separate layer stay legible above people and scenery.
  for(let item of speechLayer){ctx.save();ctx.globalAlpha*=item.opacity;drawSpeechBubble(ctx,item.n,item.x,item.y,item.isPlayer);ctx.restore()}
  for(const seat of seats)if(visible(seat.x,seat.y)){let p=project(seat.x,seat.y,seat.z);hits.push({id:'seat',x:p[0]-16,y:p[1]-10,w:32,h:22,seat})}
- ctx.restore();if(t-lastHUD>180){lastHUD=t;drawMiniMap();$('#crowdStatus').textContent=bots.length+' simulated · '+Math.round(frameRate)+' FPS';$('#visibleStatus').textContent=scene.filter(e=>e.bot).length+' in view'}requestAnimationFrame(render)
+ ctx.restore();if(t-lastHUD>180){lastHUD=t;drawMiniMap();$('#crowdStatus').textContent=bots.length+' simulated · '+Math.round(frameRate)+' FPS';$('#visibleStatus').textContent=scene.filter(e=>e.bot&&!e.n.producer).length+' in view'}requestAnimationFrame(render)
 }
 
 // Integer tile BFS, using typed arrays and a single traversal per route search.
@@ -597,16 +598,34 @@ const validCells=[...tiles.keys()].map(k=>k.split(',').map(Number)).filter(([x,y
 // and a lifetime; the only entry/exit is the arrival walkway.
 const entryPoints=[{x:11.5,y:7.5},{x:12.5,y:7.5},{x:13.5,y:7.5}];
 const welcomeNPC=npcs.find(n=>n.id==='welcome');
-let bots=[],crowdSetting=5,simClock=0,nextVisitor=0,wanderCursor=0,arrivals=[],conversationSet=new Set(),playerDialogNPC=null,playerDialogBot=null;
+let bots=[],simClock=0,nextVisitor=0,wanderCursor=0,conversationSet=new Set(),playerDialogNPC=null,playerDialogBot=null;
 const crowdStats={arrivals:0,departures:0,hostChats:0,peerChats:0,bows:0};
 const greetState={near:new Set(),pending:null,start:-Infinity,until:-Infinity,next:0};
 const randBetween=(a,b)=>a+Math.random()*(b-a),choose=xs=>xs[Math.floor(Math.random()*xs.length)];
 function facingToward(a,b){let angle=Math.atan2(b.y-a.y,b.x-a.x),idx=(Math.round(angle/(Math.PI/4))+8)%8;return ['se','s','sw','w','nw','n','ne','e'][idx]}
 function faceEach(a,b){a.facing=facingToward(a,b);b.facing=facingToward(b,a)}
-function randomArt(i){let build=i%3===0?'slim':'broad',look={...defaults[build]};for(let slot of ['body','hair','top','bottom','shoes','headwear']){let options=forBuild(build).filter(it=>it.slot===slot&&it.source!=='npc').map(it=>it.id);if(!look[slot]){if(rand(i+63,slot.charCodeAt(0))<.80)continue;options.unshift('')}if(options.length)look[slot]=options[Math.floor(rand(i+7,slot.length*8+slot.charCodeAt(0))*options.length)]}look.held='held-deck';return{build,look}}
+function randomArt(i){
+ const build=i%2?'slim':'broad', look={...defaults[build]};
+ const outfits=[
+ 'tee-logo-black jeans-black sneakers cap-red chain-necklace',
+ 'tee-logo-white pants-khaki shoes-casual cap-navy bag-satchel',
+ 'tee-army pants-black shoes-casual hat-army bag-harvest',
+ 'tee-logo-black jeans-blue sneakers headset held-flowers',
+ 'tee-logo-white jeans-black sneakers cap-black chain-necklace',
+ 'tee-army pants-khaki slippers cap-white held-teddy',
+ 'tee-logo-black pants-khaki shoes-casual headset bag-satchel',
+ 'tee-logo-white jeans-blue sneakers cap-red held-teddy',
+ 'tee-army jeans-black sneakers cap-navy chain-necklace',
+ 'tee-logo-black pants-black shoes-casual cap-white bag-harvest'];
+ for(const slot of ['body','hair']){
+ const choices=SPRITE_ITEMS.filter(it=>it.build===build&&it.slot===slot);
+ look[slot]=choices[Math.floor(i/2)%choices.length].id}
+ for(const id of outfits[i%10].split(' ')){const item=itemByKey.get('shared/'+id);look[item.slot]=id}
+ return {build,look}
+}
 function makeVisitor(x,y,enter=false){let i=++nextVisitor;return{id:'sim-'+i,name:'Visitor '+String(i).padStart(2,'0'),x,y,facing:enter?'sw':['s','sw','w','nw','n','ne','e','se'][(i-1)%8],art:randomArt(i-1),route:[],phase:i*143,speed:randBetween(2.1,3.5),next:simClock+randBetween(250,2200),walk:false,mode:'idle',born:simClock,enteredAt:enter?simClock:-Infinity,speech:'',speechUntil:0,talkUntil:0,host:null,partner:null,conversation:null,exitAt:0}}
 function resetNPC(n){n.reservedBy=null;n.conversation=null;n.speech='';n.speechUntil=0;n.talkUntil=0;n.farewellStart=null;n.farewellUntil=0}
-function setCrowd(n){crowdSetting=n;bots=[];arrivals=[];conversationSet.clear();nextVisitor=0;wanderCursor=0;npcs.forEach(resetNPC);Object.keys(crowdStats).forEach(k=>crowdStats[k]=0);greetState.near.clear();greetState.pending=null;greetState.until=-Infinity;greetState.next=simClock;
+function initVisitors(){const n=10;bots=[];conversationSet.clear();nextVisitor=0;wanderCursor=0;npcs.forEach(resetNPC);Object.keys(crowdStats).forEach(k=>crowdStats[k]=0);greetState.near.clear();greetState.pending=null;greetState.until=-Infinity;greetState.next=simClock;
  const social=validCells.filter(([x,y])=>tiles.get(key(x,y))==='social'),welcome=validCells.filter(([x,y])=>tiles.get(key(x,y))==='arrival'&&y>=10&&y<=16),used=new Set();
  for(let i=0;i<n-(n>=10?1:0);i++){let set=i<Math.min(4,Math.ceil(n*.18))?welcome:i<Math.ceil(n*.38)?social:validCells;let options=set.filter(c=>!used.has(key(...c)));let cell=choose(options.length?options:set);used.add(key(...cell));let b=makeVisitor(cell[0]+.5,cell[1]+.5);bots.push(b)}
  if(n>=10){spawnVisitor();planExit(bots[0])}
@@ -650,7 +669,7 @@ function visitorReached(b){b.goal=null;
  if(b.mode==='departing'){b.walk=false;b.mode='exiting';b.exitAt=simClock;return}
  if(b.mode==='arriving'){if(Math.random()<.65&&planHost(b,welcomeNPC))return;visitorIdle(b,500);return}visitorIdle(b);
 }
-function spawnVisitor(){let gate=choose(entryPoints),b=makeVisitor(gate.x,gate.y,true);bots.push(b);crowdStats.arrivals++;let tx=choose([11,12,13]),ty=15;let path=findPath(tx,ty,b);if(path)walkVisitor(b,path,'arriving');else visitorIdle(b,400)}
+function spawnVisitor(outfit){let gate=choose(entryPoints),b=makeVisitor(gate.x,gate.y,true);if(outfit)b.art=outfit;bots.push(b);crowdStats.arrivals++;let tx=choose([11,12,13]),ty=15;let path=findPath(tx,ty,b);if(path)walkVisitor(b,path,'arriving');else visitorIdle(b,400)}
 function chooseVisitorAction(b){b.next=simClock+randBetween(1100,2500);const roll=Math.random(),age=simClock-b.born;
  // Guests remain for a while, then occasionally leave through the same arrival lane.
  if(age>18000&&(roll<.095||age>150000&&roll<.45)&&planExit(b))return;
@@ -672,10 +691,10 @@ function bowPose(start,clock){if(start==null||clock<start||clock>=start+1250)ret
 function visitorOpacity(b){if(b.mode==='exiting')return clamp(1-(simClock-b.exitAt)/800,0,1);return clamp((simClock-b.enteredAt)/650,0,1)}
 function updateCrowd(dt){simClock+=Math.max(0,dt)*1000;
  for(const c of [...conversationSet])if(simClock>=c.next)stepConversation(c);
- for(let i=bots.length-1;i>=0;i--){let b=bots[i];if(b.mode==='exiting'){if(simClock-b.exitAt>=800&&!(dlg.open&&playerDialogBot===b)){bots.splice(i,1);crowdStats.departures++;arrivals.push(simClock+randBetween(2200,6500))}continue}
+ for(let i=bots.length-1;i>=0;i--){let b=bots[i];if(b.mode==='exiting'){if(simClock-b.exitAt>=800&&!(dlg.open&&playerDialogBot===b)){bots.splice(i,1);crowdStats.departures++;spawnVisitor(b.art)}continue}
   if(b.route.length&&advance(b,b.route,dt,b.speed))visitorReached(b);
  }
- for(let i=arrivals.length-1;i>=0;i--)if(simClock>=arrivals[i]&&bots.length<crowdSetting){arrivals.splice(i,1);spawnVisitor()}
+
  // Budget route searches. Waiting and talking guests never start a second activity.
  for(let planned=0,seen=0;planned<3&&seen<bots.length;seen++){let b=bots[wanderCursor++%bots.length];if(!b||b.mode!=='idle'||b.next>simClock||dlg.open&&playerDialogBot===b)continue;chooseVisitorAction(b);planned++}
  updateGreeting();
@@ -747,7 +766,7 @@ $('#minus').onclick=()=>changeZoom(1/1.22);$('#plus').onclick=()=>changeZoom(1.2
 $('#sitBtn').onclick=()=>{if(seatMotion)return;if(player.sit){stand()}else{let best=seats.map(s=>({s,d:Math.hypot(s.x-player.x,s.y-player.y)})).sort((a,b)=>a.d-b.d)[0];goSeat(best.s)}};
 $('#interactBtn').onclick=interact;
 $('#chatForm').onsubmit=e=>{e.preventDefault();if(!isPlayerAccount())return;let m=$('#chat').value.trim();if(!m)return;player.speech=m;player.speechUntil=now+6500;$('#chat').value='';canvas.focus({preventScroll:true})};
-function openDialog(title,tag,art){playerDialogNPC=null;playerDialogBot=null;$('#dialogTitle').textContent=title;$('#dialogTag').textContent=tag;let p=$('#portrait').getContext('2d');p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,136,172);p.setTransform(2,0,0,2,0,0);if(art)avatar(p,34,107,art.build?art:artFor(art),false,false,'s',2.5);else{p.fillStyle='#263e34';p.fillRect(0,0,68,78);text(p,'✦',34,39,35,'#dbbc7e')};$('#dialogBody').classList.remove('wardrobeBody');$('#dialogBody').replaceChildren();let switching=dlg.open;if(!switching)dlg.showModal();else window.PUPlazaServices?.animateContent($('#dialogBody'))}
+function openDialog(title,tag,art){delete $('#dialogBody').dataset.cosmeticView;playerDialogNPC=null;playerDialogBot=null;$('#dialogTitle').textContent=title;$('#dialogTag').textContent=tag;let p=$('#portrait').getContext('2d');p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,136,172);p.setTransform(2,0,0,2,0,0);if(art)avatar(p,34,107,art.build?art:artFor(art),false,false,'s',2.5);else{p.fillStyle='#263e34';p.fillRect(0,0,68,78);text(p,'✦',34,39,35,'#dbbc7e')};$('#dialogBody').classList.remove('wardrobeBody');$('#dialogBody').replaceChildren();let switching=dlg.open;if(!switching)dlg.showModal();else window.PUPlazaServices?.animateContent($('#dialogBody'))}
 function el(tag,textContent,className){let e=document.createElement(tag);if(textContent)e.textContent=textContent;if(className)e.className=className;return e}
 function action(parent,t,fn,cls){let b=el('button',t,cls);b.type='button';b.onclick=fn;parent.append(b);return b}
 function link(parent,t,url){
@@ -798,45 +817,56 @@ function communityBody(body){
  window.PUCommunity.open(body,actions=>link(actions,'Sign in / Create account','account/index.html').classList.add('primary'));
 }
 let wardrobeSlot='top';
-const slotNames={body:'Skin',hair:'Hair',top:'Tops',bottom:'Bottoms',shoes:'Shoes',headwear:'Hats',accessory:'Accessories',held:'Handheld',bag:'Bags',face:'Eyewear',wrist:'Wrist',aura:'Aura'};
+const slotNames={headset:'Headsets',necklace:'Necklaces',body:'Skin',hair:'Hair',top:'Tops',bottom:'Bottoms',shoes:'Shoes',headwear:'Hats',accessory:'Accessories',held:'Handheld',bag:'Bags',face:'Eyewear',wrist:'Wrist',aura:'Aura'};
 const sourceNames={starter:'Starter',mira:'Mira · gifts',teddy:'Teddy · clothing',gacha:'Exclusive capsule',aura:'Luxury aura capsule',npc:'Staff item'};
 function drawLookPreview(art,size=106){let c=document.createElement('canvas');c.width=size;c.height=size;c.className='lookPreview';avatar(c.getContext('2d'),size/2,size-12,art,false,false,'s',size/62,0);return c}
 function showLook(build,look){return {build,look}}
 function itemPreview(i,size=105){let b=i.build==='all'?state.build:i.build;return drawLookPreview(showLook(b,{...state.looks[b],[i.slot]:i.id}),size)}
-function openWardrobe(){if(!isPlayerAccount()){guestPrompt("Sign in to use this player feature.");return}openDialog('Wardrobe','Character & collection',playerArt());let body=$('#dialogBody');body.classList.add('wardrobeBody');let preview=el('div','','wardrobeHero'),textBox=el('div');textBox.append(el('h3',state.build==='broad'?'Male character':'Female character'),el('small','Combine clothes, gifts, accessories and aura.'));preview.append(drawLookPreview(playerArt(),144),textBox);body.append(preview);
- let slots=Object.keys(defaults[state.build]);if(!slots.includes(wardrobeSlot))wardrobeSlot='top';let tabs=el('div','','slotTabs');for(let slot of slots){let bt=action(tabs,slotNames[slot]||slot,()=>{wardrobeSlot=slot;openWardrobe()},slot===wardrobeSlot?'active':'');bt.setAttribute('aria-pressed',String(slot===wardrobeSlot))}body.append(tabs);let list=el('div','','items wardrobeItems');body.append(list);
- let items=forBuild(state.build).filter(i=>i.slot===wardrobeSlot&&i.source!=='npc');if(!defaults[state.build][wardrobeSlot])items.unshift({id:'',name:'None',rarity:'Common',source:'starter',key:null,slot:wardrobeSlot,build:state.build});
- for(let item of items){let owned=!item.key||ownedItem(item),worn=state.looks[state.build][wardrobeSlot]===item.id,b=el('button','','item'+(worn?' selected':''));b.append(itemPreview(item,100),el('b',item.name),el('span',item.rarity,'rarity '+item.rarity.toLowerCase()),el('small',worn?'Equipped':owned?'Equip':sourceNames[item.source]));b.onclick=()=>{if(!owned){notify('Find this item at '+sourceNames[item.source]+'.');return}state.looks[state.build][wardrobeSlot]=item.id;save();openWardrobe()};b.setAttribute('aria-pressed',String(worn));list.append(b)}
- body.append(el('small','Sprite art by Gridwright; original accessory overlays are temporary game art.'))}
-function purchaseCard(list,i,refresh){
- let card=el('div','','item stockItem'),owned=ownedItem(i);
- card.append(itemPreview(i,106),el('b',i.name),el('small',owned?'Starter item':'Planned price: '+i.price+' PU Credits'));
- let button=action(card,owned?'Equip':'Coming soon',()=>{if(owned&&equipItem(i)){notify(i.name+' equipped.');refresh()}},'primary');
- button.disabled=!owned;list.append(card)
-}
-function giftBody(body){
- body.replaceChildren(el('p','Gifts to hold, wear or send to another player.'),el('div','Gift purchases and transfers are coming soon. No credits will be deducted.','room-note'));
- let list=el('div','','items shopItems');for(let i of CATALOG.filter(i=>i.source==='mira'))purchaseCard(list,i,()=>giftBody(body));body.append(list);
- let actions=el('div','','actions');action(actions,'My wardrobe',openWardrobe);action(actions,'Visit Teddy',()=>{dlg.close();goNPC(npcs.find(n=>n.id==='clothes'))});body.append(actions)
-}
-function clothesBody(body){
- body.replaceChildren(el('p','Everyday fashion. Browse the clothing collection and equip your starter items.'),el('div','Live purchases are coming soon. No credits will be deducted.','room-note'));
- for(let [slot,title] of [['top','Shirts & singlets'],['bottom','Jeans & pants'],['shoes','Shoes & slippers']]){body.append(el('h3',title));let list=el('div','','items shopItems');for(let i of forBuild(state.build).filter(i=>i.source==='teddy'&&i.slot===slot))purchaseCard(list,i,()=>clothesBody(body));body.append(list)}
- let actions=el('div','','actions');action(actions,'My wardrobe',openWardrobe);action(actions,'Visit Mira',()=>{dlg.close();goNPC(npcs.find(n=>n.id==='gifts'))});body.append(actions)
-}
-function openCapsule(tier='gacha'){
- if(!isPlayerAccount()){guestPrompt("Sign in to use this player feature.");return}
- if(!['gacha','aura'].includes(tier))tier='gacha';let cost=tier==='aura'?80:35;
- openDialog('Capsule machine','Exclusive cosmetics',null);let body=$('#dialogBody'),tabs=el('div','','slotTabs');
- action(tabs,'Exclusive accessories',()=>openCapsule('gacha'),tier==='gacha'?'active':'');action(tabs,'Luxury auras',()=>openCapsule('aura'),tier==='aura'?'active':'');body.append(tabs);
- body.append(el('p','Browse upcoming cosmetic rewards. Capsules cannot yet be purchased.'),el('div','Planned cost: '+cost+' PU Credits','room-note'));
- let list=el('div','','items shopItems');for(let i of forBuild(state.build).filter(i=>i.source===tier)){let card=el('div','','item');card.append(itemPreview(i,102),el('b',i.name),el('span',i.rarity,'rarity '+i.rarity.toLowerCase()));list.append(card)}body.append(list);
- let button=action(body,'Capsules coming soon',()=>{},'primary');button.disabled=true;
-}
-function inspectBot(b){openDialog(b.name,'Simulated visitor',b.art);playerDialogBot=b;$('#dialogBody').append(el('p','This simulated visitor explores the plaza, talks with other guests and visits game and shop attendants. Gifting to real players will be available in a later update.'))}
-function openCrowd(){openDialog('Crowd simulator','Local performance test',null);let body=$('#dialogBody');body.append(el('p','Simulated visitors walk around, meet game and shop attendants, chat with one another and enter or leave through Arrival. They are not real online players.'));let buttons=el('div','','crowdButtons');body.append(buttons);for(let n of [0,5,20,50,100])action(buttons,n+' visitors',()=>{setCrowd(n);dlg.close();notify(n+' simulated visitors active')},n===crowdSetting?'primary':'');body.append(el('p',crowdStats.hostChats+' attendant conversations · '+crowdStats.peerChats+' visitor conversations · '+crowdStats.arrivals+' arrivals · '+crowdStats.departures+' departures'));body.append(el('div','Player-to-player collisions are disabled. Static furniture still blocks movement. Use the map or Places to explore. The FPS display is an estimate, not a real-network test.','room-note'))}
+const storeUI=window.PUCosmeticUI.create({el,action,openDialog,body:()=>$('#dialogBody'),state:()=>state,identity:()=>identity,guestPrompt,playerArt,drawLookPreview,itemPreview,slotNames,catalog:CATALOG,byKey:itemByKey,refreshInventory,mutate:cosmeticMutation,notify,wallet:()=>wallet,refreshWallet});
+function openWardrobe(){return storeUI.wardrobe()}
+function giftBody(body){return storeUI.shop('mira')}
+function clothesBody(body){return storeUI.shop('teddy')}
+function openCapsule(tier='eyewear'){return storeUI.capsule(tier)}
 
-function openHelp(){openDialog('Explore the plaza','Controls',playerArt());const body=$('#dialogBody');body.append(el('p','Click or tap an open floor tile to walk. Meet Elias at Arrival to learn what Poker Universe is about. Tap an attendant or mounted game poster to approach and open their conversation. Tap a seat to sit. Select an honour plinth to showcase a demo trophy.'));body.append(el('p','The camera follows your character as they walk. Drag to pan; scroll or pinch to zoom. Use the minimap, Fit map, Places, or Center on player to navigate. Arrow keys or WASD move; E interacts.'));body.append(el('p','The plaza currently uses simulated visitors, local speech and demo trophy displays. Sign in, real chat and live waiting rooms are available from Menu or the game attendants. Your starter character and PU Credits wallet are saved to your account. Shopping and game rewards are coming soon. Sprite art by Gridwright.'));if(isPlayerAccount())action(body,'Reset starter outfit',()=>{if(confirm('Reset your local outfit to your saved starter appearance? Your PU Credits are not affected.')){state=newState();if(identity.appearance){const a=identity.appearance;state.build=a.build;for(const slot of ["body","hair","top","bottom","shoes"]){state.looks[a.build][slot]=a[slot];const item=CATALOG.find(i=>i.build===a.build&&i.id===a[slot]);if(item)grantStarterItem(item)}}save();openHelp()}})}
+function inspectBot(b){
+ openDialog(b.name,b.producer?'Poker Universe producer':'Visitor outfit',b.art);playerDialogBot=b;
+ const root=$('#dialogBody');
+ if(b.producer){root.append(el('p','Welcome to Poker Universe! This is my NPC. Drop your ideas at the Community Office.'));return}
+ for(const [slot,id] of Object.entries(b.art.look)){
+ const item=itemByKey.get('shared/'+id);
+ if(item?.price&&item.slot===slot)root.append(el('p',item.name+' · '+item.price+' PU · '+(item.source==='mira'?'Mira':'Teddy')))}
+ action(root,'Visit General Shop',()=>{dlg.close();goShop()})
+}
+let producer=null, producerTimer, producerEpoch=0;
+function syncProducer(){
+ const epoch=++producerEpoch;clearTimeout(producerTimer);producer=null;
+ async function pulse(){
+ if(epoch!==producerEpoch)return;
+ const self=identity.username.toLowerCase()==='jdeamouse';
+ try{
+ if(self){
+ await window.PUCosmetics.request('presence',{x:player.x,y:player.y,facing:player.facing,walking:!!player.walk})
+ }else{
+ const res=await fetch('https://fbkftuscwsghpxgeqgqk.supabase.co/functions/v1/poker-universe-cosmetics?view=producer',{cache:'no-store',signal:AbortSignal.timeout(8000)});
+ if(!res.ok)throw Error();
+ const {look,present}=await res.json();
+ if(epoch!==producerEpoch)return;
+ if(present||!look||!defaults[look.build])producer=null;
+ else{
+ const [x,y]=validCells.find(([x,y])=>x===33&&y===24)||validCells.find(([x,y])=>tiles.get(key(x,y))==='social');
+ producer={id:'producer',name:'jDeaMouse · Producer NPC',producer:true,x:x+.5,y:y+.5,facing:'s',enteredAt:simClock-1000,phase:0,art:{build:look.build,look:{...defaults[look.build],...look,held:look.held||'held-deck'}}}
+ }
+ }
+ }catch{if(epoch===producerEpoch)producer=null}
+ if(epoch===producerEpoch)producerTimer=setTimeout(pulse,self?7500:15000)
+ }
+ pulse()
+}
+window.addEventListener('pagehide',()=>{producerEpoch++;clearTimeout(producerTimer);if(identity.username.toLowerCase()==='jdeamouse')window.PUCosmetics.leave()});
+window.addEventListener('pageshow',e=>{if(e.persisted)syncProducer()});
+function openCrowd(){openDialog('Plaza visitors','10 simulated visitors',null);$('#dialogBody').append(el('p','Tap a visitor to find out where to buy their outfit. Staff and the producer are counted separately.'))}
+
+function openHelp(){openDialog('Explore the plaza','Controls',playerArt());const body=$('#dialogBody');body.append(el('p','Click or tap an open floor tile to walk. Meet Elias at Arrival for guidance. Tap an attendant or game poster to approach it. Tap a seat to sit.'),el('p','Tap a visitor to see their outfit and shop prices. The producer NPC appears while jDeaMouse is away.'),el('p','Drag to pan, scroll or pinch to zoom. Use WASD or arrow keys to move; E interacts. Your wardrobe and inventory are saved to your account. Match rewards remain locked until game results are verifiable.'));}
 
 function openGameDirectory(){
  openDialog('Game directory','Choose your world',null);
@@ -915,7 +945,7 @@ function handleGatewayHash(){
 }
 handleGatewayHash();
 window.addEventListener('hashchange',handleGatewayHash);
-new ResizeObserver(resize).observe(world);resize();const spriteReadyPromise=initSprites();spriteReadyPromise.then(()=>{setCrowd(5);last=performance.now();drawMiniMap();requestAnimationFrame(render)}).catch(e=>{notify("Character textures failed to load.");console.error(e);requestAnimationFrame(render)});
+new ResizeObserver(resize).observe(world);resize();const spriteReadyPromise=initSprites();spriteReadyPromise.then(()=>{initVisitors();last=performance.now();drawMiniMap();requestAnimationFrame(render)}).catch(e=>{notify("Character textures failed to load.");console.error(e);requestAnimationFrame(render)});
 
  // Returns use the same collision grid and existing game host sprites.
  function prepareGameReturn(game){
@@ -958,14 +988,15 @@ function applyIdentity(profile){
  if(isPlayerAccount())savePlazaPosition();
  identity=profile?{mode:'player',username:profile.username,user_id:profile.user_id,appearance:profile.appearance}:{mode:'guest',username:'Guest',user_id:null};
  state=newState();honorState={};wallet={status:'idle',balance:null,activity:[],error:''};walletRequest=null;
- if(profile){const a=profile.appearance;state.build=a.build;for(const slot of ['body','hair','top','bottom','shoes']){state.looks[a.build][slot]=a[slot];const item=CATALOG.find(i=>i.build===a.build&&i.id===a[slot]);if(item)grantStarterItem(item)}loadAccountState();loadHonor()}
+ if(profile){const a=profile.appearance;state.build=a.build;state.looks[a.build]={...defaults[a.build],...a};loadHonor();refreshInventory(true)}
+ syncProducer();
 
  route=[];arrival=null;seatMotion=null;player.x=12.5;player.y=12.5;player.sit=null;player.walk=false;player.speech='';player.facing='sw';if(profile)restorePlazaPosition();centerPlayer(true);
- $('#chat').disabled=!profile;$('#chatForm').querySelector('button').disabled=!profile;$('#chat').placeholder=profile?'Say something… (local only)':'Sign in to chat';save();drawMiniMap();paintWallet();if(profile)refreshWallet();
+ $('#chat').disabled=!profile;$('#chatForm').querySelector('button').disabled=!profile;$('#chat').placeholder=profile?'Say something… (local only)':'Sign in to chat';drawMiniMap();paintWallet();if(profile)refreshWallet();
 }
 window.PUPlazaIdentity={
  ready:spriteReadyPromise,
- options:build=>Object.fromEntries(['body','hair','top','bottom','shoes'].map(slot=>[slot,CATALOG.filter(i=>i.build===build&&i.slot===slot).map(i=>({id:i.id,name:i.name}))])),
+ options:build=>Object.fromEntries(['body','hair','top','bottom','shoes'].map(slot=>[slot,SPRITE_ITEMS.filter(i=>i.build===build&&i.slot===slot).map(i=>({id:i.id,name:i.name}))])),
  defaults:build=>({build,...Object.fromEntries(['body','hair','top','bottom','shoes'].map(k=>[k,defaults[build][k]]))}),
  preview:(canvas,a,facing='se',walking=false)=>{const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);const scale=Math.min(canvas.width/46,canvas.height/60);avatar(c,canvas.width/2,canvas.height*.78,{build:a.build,look:{...a,held:'held-deck'}},walking,false,facing,scale)},
  poster:posterArt,
