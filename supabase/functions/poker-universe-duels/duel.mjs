@@ -6,72 +6,81 @@ export function start(game){
   if(game==='black-or-red')return bor.newMatch({random});
   throw Error('Invalid game');
 }
-export function visible(state){
+import {chooseWarOrder} from '../../../games/war/war-ai.js';
+import {chooseMove} from '../../../games/black-or-red/bor-ai.js';
+
+export const done=s=>s.phase==='ended'||s.ended===true;
+export const actor=s=>done(s)?null:s.phase?war.actor(s):s.turn;
+export function reward(game,s,i){
+  if(!done(s))return 0;
+  return (game==='war'?5:10)+(s.winner===i?10:0);
+}
+export function visible(state,i){
   const s=structuredClone(state);
-  for(const [i,p] of s.players.entries()){
-    p.deck.fill(null);
-    if(i===1)p.hand.fill(null);
+  // The two clients both render themselves as seat zero.
+  if(i===1){
+    s.players.reverse();
+    if(typeof s.winner==='number')s.winner=1-s.winner;
+    s.log=s.log.map(line=>line.replace(/\b(You|Enemy|Opponent|you|enemy|opponent)\b/g,w=>({
+      You:s.phase?'Enemy':'Opponent',Enemy:'You',Opponent:'You',you:s.phase?'enemy':'opponent',enemy:'you',opponent:'you'
+    })[w]).replace(/(Turn \d+: )(\d+) wins, (\d+) losses/,(_,a,b,c)=>a+c+' wins, '+b+' losses'));
+    if(s.phase){
+      s.defender=1-s.defender;s.orders.reverse();
+      s.results=s.results.map(r=>({you:r.enemy,enemy:r.you,outcome:-r.outcome}));
+    }else{
+      s.turn=1-s.turn;
+      for(const spot of Object.values(s.spots))for(const t of Object.values(spot)){
+        if(t.holder!==null)t.holder=1-t.holder;
+        t.initialAce.reverse();t.stacks.reverse();
+        for(const [j,stack] of t.stacks.entries())for(const e of stack)e.owner=j;
+        if(t.last)t.last=t.stacks.flat().find(e=>e.move===t.last.move);
+      }
+    }
   }
-  if(s.phase==='attack')s.orders[1]=s.orders[1].map(({declared})=>({declared}));
+  for(const p of s.players)p.deck.fill(null);
+  s.players[1].hand.fill(null);
+  if(s.phase){
+    s.players[0].name='You';s.players[1].name='Enemy';
+    if(s.phase==='attack'&&s.defender===1)s.orders[1]=s.orders[1].map(({declared})=>({declared}));
+  }
   s.log=s.log.slice(-12);
   return s;
 }
-function commander(s){
-  // Only use the commander's own hand, public declarations and prior reveals.
-  const cards=war.shuffle(s.players[1].hand,random);
-  if(s.phase==='defend')return cards.slice(0,s.count).map(id=>{
-    const choices=war.declarations(id);
-    return {id,declared:random()<0.52?war.rank(id):choices[random()<0.5?0:2]};
-  });
-  const {under,truth,over}=s.humanDeclarations;
-  return s.orders[0].map(({declared})=>{
-    const roll=random()*(under+truth+over+6);
-    const target=(declared+12+(roll<under+1?1:roll<under+over+2?-1:0))%13+1;
-    const cost=id=>{
-      const r=war.rank(id);
-      const beats=r===1&&target===13||r>target&&!(r===13&&target===1);
-      return (beats?0:r===target?20:40)+r;
-    };
-    cards.sort((a,b)=>cost(a)-cost(b));
-    return {id:cards.shift()};
-  });
-}
-function dealer(s){
-  const utility=t=>bor.COLORS.reduce((sum,c)=>{
-    const gap=t.players[1].score[c]-t.players[0].score[c];
-    const weight=1+1/(1+Math.abs(gap)/50);
-    return sum+weight*(gap+['earning','rent'].reduce((v,key)=>{
-      const spot=t.spots[key][c];
-      return v+(spot.holder===null?0:(spot.holder===1?1:-1)*bor.value(spot.card)*Math.min(6,(104-t.move)/2));
-    },0));
-  },0);
-  let best=null,score=-Infinity;
-  for(const a of bor.legalActions(s,1)){
-    const t=bor.play(s,1,a),u=utility(t)+random()*3;
-    if(u>score){best={action:a,state:t};score=u}
-  }
-  return best;
-}
-export function step(game,state,move){
-  let s=state,animation;
+export function step(game,state,i,move){
+  if(actor(state)!==i)throw Error('Out of turn');
   if(game==='war'){
-    if(war.actor(s)!==0||!Array.isArray(move)||move.some(o=>!o||typeof o.id!=='string'))throw Error('Invalid deployment');
-    s=war.submitOrder(s,0,move);
-    if(war.actor(s)===1)s=war.submitOrder(s,1,commander(s));
-    s=war.settleCombat(s,random);
-    animation=visible(s);
+    if(!Array.isArray(move)||move.some(o=>!o||typeof o.id!=='string'))throw Error('Invalid deployment');
+    let s=war.submitOrder(state,i,move);
+    if(s.phase!=='revealed')return {state:s};
+    const battle=war.settleCombat(s,random);
+    s=battle;
     do{s=war.nextTurn(s,random)}while(s.phase==='recovery');
-    if(war.actor(s)===1)s=war.submitOrder(s,1,commander(s));
-    s.log=s.log.slice(-16);
-  }else if(game==='black-or-red'){
-    s=bor.play(s,0,{id:move});
-    animation=[];
-    while(!s.ended&&s.turn===1){
-      const result=dealer(s);
-      animation.push(result.action);s=result.state;
+    // If every survivor has the same rank, even future recoveries can only tie.
+    const survivors=s.players.flatMap(p=>[...p.deck,...p.hand,...p.recovering.map(c=>c.id)]);
+    if(!done(s)&&new Set(survivors.map(war.rank)).size===1){
+      s.phase='ended';s.winner='draw';s.count=0;
+      s.log.push('Draw. All remaining cards have the same rank.');
     }
-  }else throw Error('Invalid game');
-  const done=s.phase==='ended'||s.ended===true;
-  const award=done?(game==='war'?(s.winner===0?15:5):(s.winner===0?20:10)):0;
-  return {state:s,animation,award};
+    s.log=s.log.slice(-16);
+    return {state:s,battle};
+  }
+  const s=bor.play(state,i,{id:move});
+  const [card,spot]=move.split(':');
+  return {state:s,placement:{card,spot,seat:i}};
+}
+export async function infer(game,state,connection,fetcher=fetch){
+  if(actor(state)!==1)throw Error('Not waiting for AI');
+  const {token,capsule}=connection||{};
+  if(typeof token!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(token)||typeof capsule!=='string'||capsule.length>8192)throw Error('Reconnect your AI.');
+  const client={async chooseAction({signal,...payload}){
+    const r=await fetcher('https://poker-universe-ai.jpwoong.workers.dev/choose-action',{
+      method:'POST',redirect:'error',signal,headers:{Origin:'https://jpwoong-cmyk.github.io',
+        Authorization:'Bearer '+token,'Content-Type':'application/json',...(capsule?{'X-PU-Capsule':capsule}:{})},
+      body:JSON.stringify(payload)
+    });
+    if(!r.ok)throw Error(String(r.status));
+    return {id:(await r.json()).actionId};
+  }};
+  const signal=AbortSignal.timeout(40000);
+  return game==='war'?chooseWarOrder(state,client,signal):(await chooseMove(state,client,signal)).id;
 }

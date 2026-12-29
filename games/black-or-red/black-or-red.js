@@ -1,23 +1,23 @@
 import {setupUniverseScreen,setupHandPager,compactUniverse} from '../../core/universe-screen.js?v=first-paint-1';
-import {openDuel} from '../../core/verified-duels.js?v=28';
+import {openDuel,roomId,returnToRoom} from '../../core/verified-duels.js?v=29';
 import {mountUniverseAudio} from '../../core/universe-audio.js?v=room-music-1';
 import {createCard,destroyCard} from '../../cards/shared/card-core.js';
 import {CARD_BY_ID} from '../../cards/shared/deck.js';
 import {verifyConnection} from '../../AI/connection.js';
-import {llm as sharedAI} from '../../AI/llm.js';
+
 import {mountConnection,openConnection} from '../../AI/ai-selector.js';
 import {setupGameModes} from '../../core/game-modes.js';
 import {multiplayer} from '../../core/multiplayer.js';
-import {newMatch,play,legalActions,placementError,territorySummary,COLORS} from './bor-engine.js';
-import {chooseMove} from './bor-ai.js';
+import {legalActions,placementError,territorySummary,COLORS} from './bor-engine.js';
+
 
 const $=id=>document.getElementById(id), board=$('casino-game'),hand=$('sample-hand'),entry=$('take-seat');
 const pockets=[...board.querySelectorAll('.pocket')];
 let duel=null;
-let state=null,client=null,selected=null,drag=null,busy=false,failed=false,errorText='',generation=0,controller=null,inspectId=null;
+let state=null,selected=null,drag=null,busy=false,failed=false,errorText='',generation=0,inspectId=null;
 let aiStage="",lastOpponent=null,flight=null,lastRenderedMove=-1;
 const positions=new Map();
-const say=text=>{$('table-message').textContent=(duel?(state?.receipt||'Verified Solo')+' · ':'')+text;};
+const say=text=>{$('table-message').textContent=(duel?(state?.receipt||duel.opponent)+' · ':'')+text;};
 const motion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 const canPlay=()=>state&&!state.ended&&state.turn===0&&!busy;
 const name=id=>CARD_BY_ID.get(id).name;
@@ -101,31 +101,19 @@ function syncLedger(){ledger.open=compactUniverse||wideLedger.matches;$('lease-p
 ledger.addEventListener('toggle',()=>{if(!compactUniverse&&wideLedger.matches&&!ledger.open)ledger.open=true;});
 wideLedger.addEventListener('change',syncLedger);syncLedger();
 function render(){if(!state)return;renderPots();for(const [i,seat,counts] of [[0,'.player-seat','your-reserves'],[1,'.opponent-seat','enemy-reserves']]){const p=state.players[i];for(const c of COLORS)board.querySelector(`${seat} .${c}-score b`).textContent=p.score[c];$(counts).textContent=`${p.hand.length} hand · ${p.deck.length} deck`;}
-  $('move-count').textContent=`MOVE ${String(state.ended||aiStage==='hold'?state.move:state.move+1).padStart(2,'0')}`;const turn=$('turn-status');turn.textContent=failed?'OPPONENT CONNECTION FAILED':busy?(aiStage==='hold'?'OPPONENT PLAYED':aiStage==='place'?'OPPONENT PLAYING':'OPPONENT THINKING'):state.ended?'FINAL SCORES':state.turn===0?'YOUR TURN':'OPPONENT TURN';turn.dataset.turn=failed?'failed':busy?'opponent':state.ended?'ended':state.turn===0?'you':'opponent';$('retry-ai').hidden=!failed;
+  $('move-count').textContent=`MOVE ${String(state.ended||aiStage==='hold'?state.move:state.move+1).padStart(2,'0')}`;const turn=$('turn-status');turn.textContent=failed?'CONNECTION PAUSED':busy?(aiStage==='hold'?'OPPONENT PLAYED':aiStage==='place'?'OPPONENT PLAYING':'OPPONENT THINKING'):state.ended?'FINAL SCORES':state.turn===0?'YOUR TURN':'OPPONENT TURN';turn.dataset.turn=failed?'failed':busy?'opponent':state.ended?'ended':state.turn===0?'you':'opponent';$('retry-ai').hidden=!failed;
   renderTable();const handScroll=hand.scrollLeft;clear(hand);for(const id of state.players[0].hand){const b=node('button','sample-card');b.type='button';b.dataset.card=id;b.disabled=!canPlay();b.setAttribute('aria-label',name(id));b.setAttribute('aria-pressed',String(selected===id));showCard(b,id);hand.append(b);bindCard(b,id);}hand.scrollLeft=handScroll;
   const log=$('table-log');log.replaceChildren(...state.log.slice(-20).map(t=>node('li','',t)));inspect();
-  say(busy&&!failed?(aiStage==='hold'&&lastOpponent?'Opponent played '+name(lastOpponent.card)+' on '+spotName(lastOpponent.spot)+'.':aiStage==='place'?'Opponent is placing a card…':'The opponent is considering its move…'):state.ended?(state.winner==='draw'?'The table ends in a draw.':state.winner===0?'You win the table.':'Your opponent wins the table.'):failed?`Opponent failed: ${errorText}. Retry without replaying your move.`:state.turn===1?'The opponent is considering its move…':selected?`${name(selected)} selected. Choose an eligible territory.`:lastOpponent?'Opponent: '+name(lastOpponent.card)+' → '+spotName(lastOpponent.spot)+'. Your turn.':'Your turn. Drag one card onto an eligible territory.');}
-async function commit(id,pocket,point){if(!canPlay())return;const action=legalActions(state,0).find(a=>a.card===id&&a.spot===pocket.dataset.id);if(!action){say(placementError(state,id,pocket.dataset.id)||'This move is not available.');return;}const r=pocket.getBoundingClientRect();const pos=point?{x:(point.x-r.left-r.width/2)/r.width*100,y:(point.y-r.top-r.height/2)/r.height*100}:{x:0,y:0};if(duel){
-  const g=generation;
-  busy=true;selected=null;lastOpponent=null;aiStage='think';render();
+  say(busy&&!failed?(aiStage==='hold'&&lastOpponent?'Opponent played '+name(lastOpponent.card)+' on '+spotName(lastOpponent.spot)+'.':aiStage==='place'?'Opponent is placing a card…':'The opponent is considering its move…'):state.ended?(state.winner==='draw'?'The table ends in a draw.':state.winner===0?'You win the table.':'Your opponent wins the table.'):failed?`${errorText}`:state.turn===1?'The opponent is considering its move…':selected?`${name(selected)} selected. Choose an eligible territory.`:lastOpponent?'Opponent: '+name(lastOpponent.card)+' → '+spotName(lastOpponent.spot)+'. Your turn.':'Your turn. Drag one card onto an eligible territory.');}
+async function commit(id,pocket,point){if(!canPlay())return;const action=legalActions(state,0).find(a=>a.card===id&&a.spot===pocket.dataset.id);if(!action){say(placementError(state,id,pocket.dataset.id)||'This move is not available.');return;}const r=pocket.getBoundingClientRect();const pos=point?{x:(point.x-r.left-r.width/2)/r.width*100,y:(point.y-r.top-r.height/2)/r.height*100}:{x:0,y:0};
+  const g=generation;busy=true;selected=null;lastOpponent=null;aiStage='think';render();
   try{
     const result=await duel.play(action.id);
     if(g!==generation)return;
-    positions.set(state.move+1,pos);
-    const enemy=result.animation[0];
-    if(enemy){
-      state=play(state,0,action);aiStage='place';render();
-      try{await flyOpponent(enemy)}catch{}
-      if(g!==generation)return;
-      lastOpponent=enemy;
-    }
-    state=result.state;
-    if(enemy){aiStage='hold';render();await pause(1200)}
-    if(g===generation){removeFlight();aiStage='';busy=false;render()}
+    positions.set(state.move+1,pos);state=result.state;
+    busy=false;aiStage='';render();advanceAI();
   }catch(e){if(g===generation){busy=false;aiStage='';render();say(e.message)}}
-  return;
 }
-try{state=play(state,0,action);lastOpponent=null;positions.set(state.move,pos);selected=null;render();advanceAI();}catch(e){say(e.message);}}
 function targetAt(x,y){return document.elementFromPoint(x,y)?.closest('.pocket')||null;}
 function bindCard(b,id){let suppress=false;b.addEventListener('click',()=>{if(suppress||!canPlay())return;selected=selected===id?null:id;for(const el of hand.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.card===selected));say(selected?`${name(id)} selected. Choose an eligible territory.`:'Selection cleared.');});b.addEventListener('pointerdown',e=>{if(e.button!==0||drag||!canPlay())return;suppress=false;const r=b.getBoundingClientRect();drag={pointer:e.pointerId,id,x:e.clientX,y:e.clientY,dx:r.left+r.width/2-e.clientX,dy:r.top+r.height/2-e.clientY,ghost:null};b.setPointerCapture?.(e.pointerId);});b.addEventListener('pointermove',e=>{if(drag?.pointer!==e.pointerId)return;if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5){suppress=true;const ghost=node('div','drag-ghost');ghost.style.width=`${b.getBoundingClientRect().width}px`;showCard(ghost,id);document.body.append(ghost);drag.ghost=ghost;}if(!drag.ghost)return;const x=e.clientX+drag.dx,y=e.clientY+drag.dy;drag.ghost.style.left=`${x}px`;drag.ghost.style.top=`${y}px`;const t=targetAt(x,y)||targetAt(e.clientX,e.clientY);pockets.forEach(p=>p.classList.toggle('drop-target',p===t&&!placementError(state,id,p.dataset.id)));});b.addEventListener('pointerup',e=>{if(drag?.pointer!==e.pointerId)return;const point={x:e.clientX+drag.dx,y:e.clientY+drag.dy},target=drag.ghost&&(targetAt(point.x,point.y)||targetAt(e.clientX,e.clientY));cancelDrag();if(target)commit(id,target,point);});b.addEventListener('pointercancel',cancelDrag);b.addEventListener('lostpointercapture',()=>{if(drag?.pointer!=null)cancelDrag();});}
 for(const p of pockets)p.addEventListener('click',()=>{if(!state)return;if(selected&&canPlay()){commit(selected,p);return;}inspectId=p.dataset.id;inspect();$('territory-inspector').open=true;if(screen.report('territory-inspector'))say(`${spotName(inspectId)} details opened.`);else say(`${spotName(inspectId)} details are below your hand.`);});
@@ -148,11 +136,11 @@ async function advanceAI(){
   const g=generation;busy=true;failed=false;aiStage='think';render();
   try{
     while(g===generation&&state&&!state.ended&&state.turn===1){
-      const snapshot=state,request=new AbortController();controller=request;
-      const timer=setTimeout(()=>request.abort(),45000);let action;
-      try{[action]=await Promise.all([chooseMove(snapshot,client,request.signal),pause(500)]);}finally{clearTimeout(timer);}
-      if(g!==generation||state!==snapshot)return;
-      const next=play(snapshot,1,action);
+      const snapshot=state;
+      const result=await duel.wait();
+      if(g!==generation)return;
+      const action=result.placement,next=result.state;
+      if(!action){state=next;continue}
       aiStage='place';render();await flyOpponent(action);
       if(g!==generation||state!==snapshot)return;
       state=next;lastOpponent={card:action.card,spot:action.spot};aiStage='hold';render();
@@ -161,45 +149,39 @@ async function advanceAI(){
       if(!state.ended&&state.turn===1){aiStage='think';render();}
     }
   }catch(e){if(g===generation){failed=true;errorText=e.message;}}
-  finally{if(g===generation){removeFlight();controller=null;busy=false;aiStage='';render();}}
+  finally{if(g===generation){removeFlight();busy=false;aiStage='';render();}}
 }
-function stop(){duel=null;clear($('inspect-content'));$('inspect-content').textContent='Choose a spot to see its control and contributions.';$('inspect-title').textContent='Territory details';generation++;removeFlight();aiStage="";lastOpponent=null;lastRenderedMove=-1;controller?.abort();controller=null;state=null;client=null;busy=failed=false;selected=null;inspectId=null;positions.clear();cancelDrag();clear(hand);pockets.forEach(p=>{clear(p.querySelector('.pocket-card'));p.classList.remove('occupied','bor-opponent-landed');});$('bor-match').hidden=true;$('bor-connect').hidden=false;$('connect-status').textContent='';}
-function start(online=null){duel=online;clear($('inspect-content'));$('inspect-content').textContent='Choose a spot to see its control and contributions.';$('inspect-title').textContent='Territory details';generation++;removeFlight();aiStage="";lastOpponent=null;lastRenderedMove=-1;controller?.abort();controller=null;busy=failed=false;selected=null;inspectId=null;positions.clear();cancelDrag();state=duel?.initial??newMatch();$('bor-connect').hidden=true;$('bor-match').hidden=false;syncLedger();render();}
+function stop(){duel?.close();duel=null;clear($('inspect-content'));$('inspect-content').textContent='Choose a spot to see its control and contributions.';$('inspect-title').textContent='Territory details';generation++;removeFlight();aiStage="";lastOpponent=null;lastRenderedMove=-1;state=null;busy=failed=false;selected=null;inspectId=null;positions.clear();cancelDrag();clear(hand);pockets.forEach(p=>{clear(p.querySelector('.pocket-card'));p.classList.remove('occupied','bor-opponent-landed');});$('bor-match').hidden=true;$('bor-connect').hidden=false;$('connect-status').textContent='';}
+function start(online){duel?.close();duel=online;clear($('inspect-content'));$('inspect-content').textContent='Choose a spot to see its control and contributions.';$('inspect-title').textContent='Territory details';generation++;removeFlight();aiStage="";lastOpponent=null;lastRenderedMove=-1;busy=failed=false;selected=null;inspectId=null;positions.clear();cancelDrag();state=duel.initial;$('bor-connect').hidden=true;$('bor-match').hidden=false;syncLedger();$('clear-table').hidden=!!roomId;render();advanceAI();}
 setupGameModes({dialog:$('bor-mode'),triggers:[entry],onSinglePlayer(){screen.begin();if(!state)beginConnected();},onMultiplayer(){stop();board.hidden=true;location.assign(multiplayer.lobbyUrl('black-or-red'));return 'Opening BLACK OR RED waiting rooms…';}});
-$('leave-seat').addEventListener('click',()=>{stop();screen.exit();entry.focus({preventScroll:true});if(!screen.isCompact)entry.scrollIntoView({behavior:motion(),block:'center'});});
-$('clear-table').addEventListener('click',async()=>{if(!state||busy)return;if(!state.ended&&!confirm('End this match and start a new deal?'))return;
- if(!duel){start();return}
+$('leave-seat').addEventListener('click',()=>{if(roomId)return returnToRoom();stop();screen.exit();entry.focus({preventScroll:true});if(!screen.isCompact)entry.scrollIntoView({behavior:motion(),block:'center'});});
+$('clear-table').addEventListener('click',async()=>{if(!state||busy||roomId)return;if(!state.ended&&!confirm('End this match and start a new deal?'))return;
  const g=generation;busy=true;
  try{const fresh=await openDuel('black-or-red');if(g===generation)start(fresh)}
  catch(e){if(g===generation){busy=false;say(e.message)}}
 });$('retry-ai').addEventListener('click',advanceAI);
 mountConnection();
-document.querySelector('[data-mode="verified"]').addEventListener('click',e=>{
-  e.currentTarget.closest('dialog').close();
-  screen.begin();
-  beginConnected(true);
-});
-async function beginConnected(verified=false){
+async function beginConnected(){
   const status=$('connect-status'),btn=$('bor-connect-button');
   if(btn.disabled||state)return;
   const g=++generation;btn.disabled=true;
   const say=message=>{status.textContent=message;screen.setStatus(message);};
-  say(verified?'Dealing a verified match…':'Checking AI connection…');
+  say(roomId?'Joining match…':'Checking AI connection…');
   try{
-    if(verified===true){
-      const duel=await openDuel('black-or-red');
-      if(g!==generation)return;
-      say('');client=null;start(duel);screen.enter();$('game-title').focus({preventScroll:true});intro.stop();return;
-    }
+    if(!roomId){
     let s;try{s=await verifyConnection();}catch(e){if(e.status!==401)throw e;}
     if(g!==generation)return;
     if(!s){await openConnection();s=await verifyConnection();}
     if(g!==generation)return;
-    if(!s){say('Connect an AI to deal cards. Choose Take your seat to try again.');return;}
-    client=sharedAI;say('');start();screen.enter();$('game-title').focus({preventScroll:true});intro.stop();
+    if(!s){say('Connect an LLM to play.');return;}
+    }
+    say('Dealing cards…');
+    const online=await openDuel('black-or-red');
+    if(g!==generation){online.close();return}
+    say('');start(online);screen.enter();$('game-title').focus({preventScroll:true});intro.stop();
   }catch(e){if(g===generation)say(e.message);}finally{btn.disabled=false;}
 }
-$('bor-connect-button').addEventListener('click',()=>beginConnected(false));
+$('bor-connect-button').addEventListener('click',()=>beginConnected());
 
 const intro=mountUniverseAudio({header:document.querySelector('.casino-header'),musicSrc:new URL('Black_Or_Red_Room.mp3',import.meta.url),musicVolume:0.35});
 
@@ -207,3 +189,18 @@ const screen=setupUniverseScreen({board,intro:[document.querySelector('.casino-b
 setupHandPager(hand);
 syncLedger();
 
+
+if(roomId){
+  document.querySelectorAll('a[href],#take-seat,[data-start-game]').forEach(el=>{
+    if(!el.getAttribute('href')?.startsWith('#'))el.hidden=true;
+  });
+  const leave=board.querySelector('[data-return-brief],#leave-seat');
+  leave.textContent='Return to room';
+  const label=board.querySelector('.game-heading .eyebrow');
+  if(label)label.textContent='MULTIPLAYER';
+  const connect=board.querySelector('.pu-game-connect');
+  connect.querySelector('h3').textContent='Human opponent';
+  connect.querySelector('p').textContent='Your room is still open.';
+  connect.querySelector('button').textContent='Reconnect';
+  screen.begin();screen.enter();beginConnected();
+}

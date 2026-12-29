@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="war.css">
   <link rel="stylesheet" href="../../cards/shared/card-base.css">
   <link rel="stylesheet" href="war-play.css">
-  <script type="module" src="war.js?v=28"></script>
+  <script type="module" src="war.js?v=29"></script>
   <link rel="stylesheet" href="../../AI/ai-selector.css">
   <link rel="stylesheet" href="../../css/universe-screen.css?v=first-paint-1">
   <link rel="stylesheet" href="../../css/creator-brand.css?v=plaza-brand-16">
@@ -139,8 +139,8 @@
 
         <div class="war-hand-head"><h3>Your hand</h3><span id="war-selection"></span></div>
         <div id="war-hand" class="war-hand" aria-label="Available cards"></div>
-        <div class="war-controls"><button type="button" class="field-link" id="war-commit">Commit deployment →</button><button type="button" class="field-link secondary-link" id="war-clear">Clear deployment</button><button type="button" class="field-link" id="war-next" hidden>Next turn →</button><button type="button" class="field-link" id="war-retry" hidden>Retry AI decision</button></div>
-        <details class="war-log"><summary>Field report / combat rules</summary><p>A = 1, J = 11, Q = 12, K = 13. Ace beats King. Declarations wrap between Ace and King (A: K/A/2; K: Q/K/A). Winning cards return to their own decks and are shuffled without replacement draws. Losing cards are permanently eliminated. Equal ranks enter recovery, miss the entire next turn, then return to their own decks and shuffle. Undeployed reserves stay in hand. Both players draw up to five at the next turn if either hand is empty, or fewer if their deck runs short.</p><ol id="war-log"></ol></details>
+        <div class="war-controls"><button type="button" class="field-link" id="war-commit">Commit deployment →</button><button type="button" class="field-link secondary-link" id="war-clear">Clear deployment</button><button type="button" class="field-link" id="war-next" hidden>Next turn →</button><button type="button" class="field-link" id="war-retry" hidden>Retry</button></div>
+        <details class="war-log"><summary>Field report / combat rules</summary><p>A = 1, J = 11, Q = 12, K = 13. Ace beats King. Declarations wrap between Ace and King (A: K/A/2; K: Q/K/A). Winning cards return to their own decks and are shuffled without replacement draws. Losing cards are permanently eliminated. Equal ranks enter recovery, miss the entire next turn, then return to their own decks and shuffle. If all surviving cards on both sides share one rank, the match ends in a draw. Undeployed reserves stay in hand. Both players draw up to five at the next turn if either hand is empty, or fewer if their deck runs short.</p><ol id="war-log"></ol></details>
       </div>
       <button class="field-link secondary-link return-brief" type="button" data-return-brief>← Return to briefing</button>
     </section>
@@ -150,8 +150,8 @@
     <div class="mode-top"><span>WAR / DEPLOYMENT ORDERS</span><img class="pu-brand-mark" src="../../j.brand.png" alt="jDeaMouse" width="38" height="38"><form method="dialog"><button type="submit" class="mode-close" aria-label="Close game selection">×</button></form></div>
     <h2 id="mode-title">Choose your opponent</h2>
     <div data-mode-menu>
-      <button class="mode-option" type="button" data-mode="verified"><span class="mode-index">PU</span><span><strong>Verified Solo</strong><small>Server bot · 15 PU win / 5 finish</small></span><span aria-hidden="true">→</span></button><button class="mode-option" type="button" data-mode="single"><span class="mode-index">01</span><span><strong>AI Practice</strong><small>Your connected AI · no PU</small></span><span aria-hidden="true">→</span></button>
-      <button class="mode-option" type="button" data-mode="multi"><span class="mode-index">02</span><span><strong>Multiplayer</strong><small>Battle against players</small></span><span aria-hidden="true">→</span></button>
+      <button class="mode-option" type="button" data-mode="single"><span class="mode-index">01</span><span><strong>Single Player</strong><small>LLM · 15 PU win / 5 finish</small></span><span aria-hidden="true">→</span></button>
+      <button class="mode-option" type="button" data-mode="multi"><span class="mode-index">02</span><span><strong>Multiplayer</strong><small>Human opponent · 15 PU win / 5 finish</small></span><span aria-hidden="true">→</span></button>
     </div>
     <div data-mode-waiting hidden>
       <p class="waiting-kicker">MULTIPLAYER / LOBBY PREVIEW</p>

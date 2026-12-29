@@ -102,7 +102,7 @@ function renderWalletBody(){
   }
  }
  body.append(el('p','PU Credits have no cash value. Entry is free. Nine Down pays 1 PU per 10 clears, up to 5. Dai Di pays 8 / 5 / 3 / 2 by rank. Complete Ban Luck for 5 or In-Between for 3. One Classics payout per minute.'));
- body.append(el('small','Verified Solo · WAR 15 / 5 · Black or Red 20 / 10 (win / other finish). One duel payout per minute. AI Practice earns no PU. Capitalism is coming soon.'));
+ body.append(el('small','LLM & multiplayer · WAR 15 / 5 · Black or Red 20 / 10 (win / other finish). One duel payout per minute. Capitalism is coming soon.'));
  const refresh=action(body,'Refresh balance',refreshWallet,'primary');refresh.disabled=wallet.status==='loading';
 }
 function openWallet(){if(!isPlayerAccount())return;openDialog('PU Credits','Player wallet',null);renderWalletBody();refreshWallet()}
@@ -1081,9 +1081,9 @@ function openNPC(n){
  const rooms='rooms/index.html?game='+encodeURIComponent(n.game);
  let actions=el('div','','actions');body.append(actions);
  if(n.ai){
-   link(actions,'Enter game · Verified Solo & AI',n.ai).classList.add('primary');
+   link(actions,'Enter game · Rules & LLM',n.ai).classList.add('primary');
    link(actions,'Multiplayer · view or create rooms',rooms);
-   body.append(el('small','Multiplayer waiting rooms are available. The game engine is not yet connected to multiplayer.'));
+   body.append(el('small','Play against your connected LLM or another player. Both modes earn PU Credits.'));
  }else{
    link(actions,'View or create '+n.title+' rooms',rooms).classList.add('primary');
    body.append(el('div','Free entry · 100 table points. Fill the seats and mark Ready to play.','room-note'));
@@ -1199,7 +1199,7 @@ function openGameDirectory(){
   const entries=el('div','','directory');
   for(const id of ids){
    const n=npcs.find(n=>n.id===id),b=el('button','','destination'),info=el('span');
-   info.append(el('strong',n.title),el('small',n.coming?'Coming soon':n.ai?'Rules & AI · waiting rooms':'Play Classics · free entry'));
+   info.append(el('strong',n.title),el('small',n.coming?'Coming soon':n.ai?'LLM · Multiplayer':'Play Classics · free entry'));
    b.type='button';b.append(el('span',n.symbol,'sym'),info,el('span','›'));
    b.onclick=()=>{dlg.close();goNPC(n)};entries.append(b);
   }

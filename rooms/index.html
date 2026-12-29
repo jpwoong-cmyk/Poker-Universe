@@ -10,8 +10,8 @@
  <link rel="stylesheet" href="../css/pu-online.css">
  <link rel="stylesheet" href="../css/pu-room-themes.css?v=room-scope-1">
  <link rel="stylesheet" href="../css/pu-classic-tables.css?v=classic-tables-2">
- <script type="module" src="../core/pu-rooms.js?v=27"></script>
-<link rel="stylesheet" href="../css/pu-adaptive.css?v=mobile-only-1"><script defer src="../core/pu-adaptive.js?v=adaptive-1"></script><link rel="stylesheet" href="classic-match.css?v=27"></head>
+ <script type="module" src="../core/pu-rooms.js?v=29"></script>
+<link rel="stylesheet" href="../css/pu-adaptive.css?v=mobile-only-1"><script defer src="../core/pu-adaptive.js?v=adaptive-1"></script><link rel="stylesheet" href="classic-match.css?v=29"></head>
 <body class="pu-rooms-page" data-room-theme="directory">
 <header>
  <a class="brand" href="../index.html?plaza=return&amp;from=rooms" aria-label="Poker Universe Grand Plaza" data-leave><img src="../j.brand.png" class="brand-logo" alt="jDeaMouse"></a>
@@ -53,7 +53,7 @@
  <section id="waiting" class="pu-panel room-waiting" hidden aria-labelledby="room-title">
   <div class="room-waiting-head"><div><p class="eyebrow" id="waiting-label">WAITING ROOM</p><h2 id="room-title" tabindex="-1"></h2><p id="seat-count" class="pu-muted"></p></div><button id="leave" class="pu-button secondary" type="button">Leave room</button></div>
   <section id="classic-match" hidden></section>
-  <p id="classic-error" role="alert"></p>
+  <p id="duel-error" role="alert"></p><p id="classic-error" role="alert"></p>
   <p id="banker-rule" class="room-banker-rule" hidden></p>
   <div id="classic-wait-stage" class="classic-wait-stage" hidden>
    <div class="classic-table-scene" aria-hidden="true"><div class="classic-table-felt"></div></div>
@@ -61,11 +61,11 @@
   </div>
   <div id="players" class="room-players" aria-label="Player seats"></div>
   <p id="room-code" class="pu-muted room-code"></p>
-  <div class="room-waiting-actions"><button id="classic-start" class="pu-button" type="button" hidden disabled>Start match</button><button id="ready" class="pu-button" type="button">Ready</button><button id="invite" class="pu-button" type="button" hidden>Share in Lounge</button><button id="copy" class="pu-button secondary" type="button">Copy room link</button></div>
+  <div class="room-waiting-actions"><button id="duel-start" class="pu-button" type="button" hidden disabled>Start match</button><button id="classic-start" class="pu-button" type="button" hidden disabled>Start match</button><button id="ready" class="pu-button" type="button">Ready</button><button id="invite" class="pu-button" type="button" hidden>Share in Lounge</button><button id="copy" class="pu-button secondary" type="button">Copy room link</button></div>
  </section>
  <p id="status" class="pu-status" role="status">Connecting…</p>
  <p class="room-engine-note" id="engine-note">Free entry · No real-money wagering.</p>
-</main>
+</main><dialog id="duel-screen" aria-label="Multiplayer match"></dialog>
 <footer><div class="creator-brand"><div class="creator-wordmark">The Mouse Has Ideas.</div><div class="creator-tagline">IMAGINATION IN CREATION</div><div class="creator-copyright">&copy; 2026 jDeaMouse. All rights reserved.</div></div><span>MULTIPLAYER ROOMS</span></footer>
 </body>
 </html>
