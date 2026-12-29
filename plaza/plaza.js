@@ -196,7 +196,7 @@ add('officeDesk',10.2,44.95,6.6,1.8,{title:'ADMIN OFFICE',back:'yMax'});
 // Central lounge: separate islands of seating and two capsule machines.
 const seats=[];
 const seatFacing={yMin:{face:'sw',dx:0,dy:1},yMax:{face:'ne',dx:0,dy:-1},xMin:{face:'se',dx:1,dy:0},xMax:{face:'nw',dx:-1,dy:0}};
-function addSeat(o,fraction=.5){let back=o.back||'yMin',dir=seatFacing[back],x=o.x+o.w*fraction,y=o.y+o.d*fraction;if(back==='yMin'||back==='yMax')y=back==='yMin'?o.y+o.d-.12:o.y+.12;else x=back==='xMin'?o.x+o.w-.12:o.x+.12;seats.push({x,y,z:21,face:dir.face,dx:dir.dx,dy:dir.dy,owner:o,id:'seat-'+seats.length,depth:o.x+o.y+(o.w+o.d)*.5+.015})}
+function addSeat(o,fraction=.5){let back=o.back||'yMin',dir=seatFacing[back],x=o.x+o.w*fraction,y=o.y+o.d*fraction;if(back==='yMin'||back==='yMax')y=back==='yMin'?o.y+o.d-.12:o.y+.12;else x=back==='xMin'?o.x+o.w-.12:o.x+.12;seats.push({x,y,z:12,face:dir.face,dx:dir.dx,dy:dir.dy,owner:o,id:'seat-'+seats.length,depth:o.x+o.y+(o.w+o.d)*.5+.015})}
 function loungeGroup(x,y,color='#246353'){
  let sofa=add('sofa',x,y,2.9,.9,{color,accent:'#d2ba7d',back:'yMin'});for(let p of [.20,.50,.80])addSeat(sofa,p);
  let a=add('chair',x-.95,y+1.45,.85,.9,{color,back:'xMin'}),b=add('chair',x+3.05,y+1.45,.85,.9,{color,back:'xMax'});addSeat(a);addSeat(b);
