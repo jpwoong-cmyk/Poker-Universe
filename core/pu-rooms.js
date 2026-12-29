@@ -72,7 +72,7 @@ function applyTheme(id,waiting=false){
   setClassicView(id,waiting);
   // A standalone games room returns to its game host; embedded rooms
   // continue to use the plaza service close lifecycle.
-  for(const link of document.querySelectorAll('header a[data-leave]')){
+  for(const link of document.querySelectorAll('header a[data-leave][href]')){
     const u=new URL(link.href, location.href);
     if(u.searchParams.get('plaza')!=='return')continue;
     if(Object.hasOwn(themes,id))u.searchParams.set('game',id);
