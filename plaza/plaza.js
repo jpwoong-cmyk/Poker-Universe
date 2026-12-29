@@ -209,6 +209,7 @@ function loungeGroup(x,y,color='#246353'){
 for(const [x,y,c] of [[15.5,18.5,'#315f52'],[28,15,'#32665a'],[43,15,'#315f52'],[28,27,'#2c544b'],[43,27,'#32665a'],[10,29,'#315f52']])loungeGroup(x,y,c);
 add('billboard',7.4,23.5,8.8,.55,{id:'billboard',title:'Poker Universe',block:false});
 add('companySign',1.7,10.2,8.5,.20,{block:false});
+const nineCabinet=add('nine',21.1,18.1,1.8,.8,{id:'nine',name:'Nine Down'});
 add('capsule',18.5,27.5,.8,.8,{id:'capsule',name:'Capsule machine · Arrival side'});
 add('capsule',51.5,19.5,.8,.8,{id:'capsule-east',name:'Capsule machine · Classics side'});
 add('fountain',39.7,22.3,1.5,1.5);
@@ -541,6 +542,25 @@ case 'sofa':case 'chair':case 'gardenChair':case 'bench':{
  break}
 
 case 'coffee':shadow(c,x,y,w,d);box(c,x+.15,y+.15,w-.3,d-.3,0,9,'#5a4430');box(c,x,y,w,d,9,5,'#a48655','#5d4930','#826c47');box(c,x+.08,y+.08,w-.16,d-.16,14,1,'#d1c4a4');box(c,x+.25,y+.22,.34,.42,15,1,'#f0e7cb');box(c,x+.75,y+.26,.22,.22,15,4,'#455e4d');break;
+case 'nine':{
+ shadow(c,x,y,w,d);
+ box(c,x,y,w,d,0,8,'#586472','#121e2c','#253347');
+ box(c,x+.06,y+.03,w-.12,d-.1,8,33,'#293747','#101b29','#172738');
+ box(c,x,y-.06,w,d+.2,41,6,'#38495a','#0c1422','#9c804d');
+ box(c,x,y,w,.43,47,75,'#667782','#172336','#101823');
+ const [a,b]=project(x,y+.44,119);
+ c.save();c.translate(a,b);c.transform(1,.5,0,1,0,0);
+ f(c,1,0,55,70,'#091421');c.strokeStyle='#c8a56d';c.strokeRect(1,0,55,70);
+ c.shadowColor='#70ffdc';c.shadowBlur=5;
+ for(let i=0;i<9;i++){
+  const u=10+(i%3)*13,v=18+Math.floor(i/3)*15;
+  f(c,u,v,10,12,i===4?'#f9d182':'#3cb3a6');f(c,u+1,v+1,8,10,'#112638');
+  text(c,'A38K925J6'[i],u+5,v+6,7,i===4?'#ffd78c':'#befdef');
+ }
+ c.shadowBlur=0;text(c,'NINE DOWN',29,9,8,'#ffe0a0','center','900');
+ f(c,8,65,41,1,'#65ead3');c.restore();
+ box(c,x+.6,y+.55,.62,.34,47,2,'#6cf4db');
+ hits.push({object:o,x:a-12,y:b-10,w:78,h:155});break}
 case 'capsule':{shadow(c,x,y,w,d);box(c,x,y,w,d,0,22,'#b18c4c','#685533','#92723f');box(c,x+.09,y+.09,w-.18,d-.18,22,3,'#d2b66f');let [a,b]=project(x+w/2,y+d/2,36);ellipse(c,a,b,15,17,'#9dbebc','#dac795');ellipse(c,a-2,b+2,13,13,'#577a72');for(let i=0;i<8;i++){let xx=a-8+(i%3)*7,yy=b-5+Math.floor(i/3)*7;ellipse(c,xx,yy,3.5,3.5,['#dca36f','#b998c2','#e6c584','#70b6a4'][i%4],'#e8d3a0')}ellipse(c,a-5,b-8,4,2,'#e9ffffaa');box(c,x-.03,y-.03,w+.06,d+.06,51,3,'#ccb276');let p=project(x+w*.5,y+d,12);f(c,p[0]-4,p[1]-3,8,6,'#382d20');f(c,p[0]-2,p[1]-7,4,4,'#f5da9c');hits.push({id:o.id,x:a-25,y:b-30,w:50,h:65,object:o});break}
 case 'plant':plant(c,x,y,w,d);break;
 case 'flower':{box(c,x,y,w,d,0,7,'#a59b78','#6e694d','#897f60');let count=Math.max(1,Math.floor(Math.max(w,d)*2.1));for(let i=0;i<count;i++){let px=x+(w>d?i*w/count:0),py=y+(w>d?0:i*d/count);plant(c,px,py,w>d?w/count:d>.7?w:.7,w>d?d:d/count,true)}break}
@@ -706,11 +726,14 @@ function openWelcome(n){
  openDialog(n.name,'Welcome to Poker Universe',n);playerDialogNPC=n;let body=$('#dialogBody');
  body.append(el('p','Welcome! Poker Universe is a collection of card games and strategy worlds — familiar cards, unfamiliar ways to play. You do not need to know poker to begin.'));
  let guide=el('div','','room-note');guide.append(el('b','Strategy, not gambling.'),el('p','There is no real-money wagering here. Play for the challenge, wins, losses and the experience of learning different games.'));body.append(guide);
- body.append(el('h3','Find your first game'),el('p','Choose a game below and I will direct you to its attendant. Ask them about the rules, then open the existing game or room lobby.'));
+ body.append(el('h3','Find your first game'),el('p','I can take you to a game host or to Nine Down, the arcade terminal beside the Arrival lounge. You have one minute to clear the panels.'));
  let list=el('div','','welcomeGames');
  for(let [id,desc] of [['war','Read, bluff and outthink your opponent.'],['bor','Control territory and manage resources.'],['big-two','Classic Big Two: empty your hand first.'],['ban-luck','Approach 21 without going over.'],['in-between','Predict the next card between two others.'],['capitalism','Company strategy · Coming soon']]){
   let host=npcs.find(x=>x.id===id),btn=el('button','','welcomeGame');btn.type='button';btn.append(el('strong',host.title),el('small',desc));btn.onclick=()=>{dlg.close();goNPC(host)};list.append(btn)
  }
+ const quick=el('button','','welcomeGame');quick.type='button';
+ quick.append(el('strong','Nine Down'),el('small','60 seconds · Match a rank or one above or below. Refresh every 5 seconds.'));
+ quick.onclick=()=>{dlg.close();goNine()};list.prepend(quick);
  body.append(list,el('h3','Make the plaza your own'),el('p','Find Mira and Teddy at their shared General Shop, try on outfits, and showcase demo trophies along the hall. Visit the Community office to prepare feedback. Visitors and plaza speech are simulated locally. Your PU Credits wallet is linked to your account. Tap a visitor to see where to buy their outfit. To meet real players, open the live Lounge or a game room.'));
  let actions=el('div','','actions');body.append(actions);action(actions,'Explore the plaza',()=>dlg.close(),'primary');link(actions,'Enter live Lounge','lounge/index.html');link(actions,'Open game directory','gateway.html#universes');
 }
@@ -724,7 +747,7 @@ function changeZoom(ratio,point=[vw/2,vh/2]){let p=screenToWorld(...point);zoom=
 function visible(x,y,w=1,d=1){let p=project(x+w/2,y+d/2),[sx,sy]=worldToScreen(...p),s=zoom*fitScale;let margin=Math.max(140,(w+d)*32)*s;return sx>-margin&&sx<vw+margin&&sy>-margin&&sy<vh+margin}
 let lastHUD=0,frameRate=60;
 function shopLayer(){return 0}
-function render(t){now=t;if(document.body.classList.contains("pu-entry-active")){last=t;requestAnimationFrame(render);return}const rawDt=(t-last)/1000,dt=Math.min(rawDt,.065);last=t;update(dt);if(rawDt>0&&rawDt<1)frameRate=.94*frameRate+.06/rawDt;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);let s=fitScale*zoom;ctx.save();ctx.translate(camX,camY);ctx.scale(s,s);ctx.imageSmoothingEnabled=true;
+function render(t){now=t;if(window.NineDown?.active||document.body.classList.contains("pu-entry-active")){last=t;requestAnimationFrame(render);return}const rawDt=(t-last)/1000,dt=Math.min(rawDt,.065);last=t;update(dt);if(rawDt>0&&rawDt<1)frameRate=.94*frameRate+.06/rawDt;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);let s=fitScale*zoom;ctx.save();ctx.translate(camX,camY);ctx.scale(s,s);ctx.imageSmoothingEnabled=true;
  // Copy only the viewed part of the pre-rendered floor bitmap.
  let left=clamp(Math.floor(-camX/s),0,WORLD_W),top=clamp(Math.floor(-camY/s),0,WORLD_H),right=clamp(Math.ceil((vw-camX)/s),0,WORLD_W),bottom=clamp(Math.ceil((vh-camY)/s),0,WORLD_H);
  if(right>left&&bottom>top)ctx.drawImage(backdrop,left,top,right-left,bottom-top,left,top,right-left,bottom-top);
@@ -768,6 +791,13 @@ function seatVisual(n){if(n!==player)return{z:0,sit:!!n.sit};if(seatMotion){let 
 function startRoute(path,cb){route=path;arrival=cb;marker=path.length?path[path.length-1]:null;if(path.length){if(fitScale*zoom<.58)centerPlayer(true);else follow=true}else{arrival=null;cb?.()}}
 function walkTo(x,y,cb=null,near=false){releaseStick();if(seatMotion||player.sit){stand(()=>walkTo(x,y,cb,near));return true}let path=near?nearestPath(x,y)?.path:findPath(x,y);if(path===null||path===undefined){notify('That spot is blocked. Try an open walkway.');return false}startRoute(path,cb);return true}
 function goNPC(n){$('#places').hidden=true;if(Math.hypot(player.x-n.x,player.y-n.y)<1.8&&!player.sit&&!seatMotion){route=[];marker=null;arrival=null;openNPC(n)}else walkTo(n.x,n.y,()=>openNPC(n),true)}
+function goNine(){
+ $('#places').hidden=true;
+ walkTo(nineCabinet.x+.4,nineCabinet.y+2.4,()=>{
+  if(!isPlayerAccount())return guestPrompt('Sign in to play Nine Down at the arcade terminal.');
+  releaseStick();player.facing='ne';window.NineDown.open(refreshWallet);
+ });
+}
 function goCapsule(o=objects.find(o=>o.type==='capsule')){if(o?.type!=='capsule')return;$('#places').hidden=true;walkTo(o.x+o.w/2,o.y+o.d/2,()=>openCapsule(),true)}
 function goSeat(seat){if(seatMotion)return;if(player.sit?.id===seat.id){stand();return}if(player.sit){stand(()=>goSeat(seat));return}let best=seatApproach(seat);if(!best){notify('This seat has no open approach. Choose another seat.');return}startRoute(best.path,()=>beginSit(seat,best))}
 
@@ -990,10 +1020,10 @@ function notify(t){const e=$('#toast');e.textContent=t;e.classList.add('show');c
 let gesture=null,pointers=new Map();
 canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1){gesture={x:e.offsetX,y:e.offsetY,cx:camX,cy:camY,moved:false};}else if(pointers.size===2){let p=[...pointers.values()];gesture={pinch:true,d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),moved:true}}});
 canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(gesture?.pinch&&pointers.size===2){let [p,q]=[...pointers.values()],dist=Math.hypot(p.x-q.x,p.y-q.y),r=canvas.getBoundingClientRect();if(gesture.d>0)changeZoom(dist/gesture.d,[(p.x+q.x)/2-r.left,(p.y+q.y)/2-r.top]);gesture.d=dist;return}if(!gesture||gesture.pinch)return;let dx=e.offsetX-gesture.x,dy=e.offsetY-gesture.y;if(Math.hypot(dx,dy)>5)gesture.moved=true;if(gesture.moved){follow=false;camX=gesture.cx+dx;camY=gesture.cy+dy}});
-canvas.addEventListener('pointerup',e=>{pointers.delete(e.pointerId);if(pointers.size)return;if(gesture&&!gesture.moved){let [x,y]=screenToWorld(e.offsetX,e.offsetY);let hit=[...hits].reverse().find(h=>h.polygon?pointInPolygon(x,y,h.polygon):x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h);if(hit){if(hit.npc)goNPC(hit.npc);else if(hit.seat)goSeat(hit.seat);else if(hit.bot)inspectBot(hit.bot);else if(hit.honor)goHonor(hit.honor);else if(hit.billboard)goBillboard(hit.billboard);else if(hit.shop)goShop();else if(hit.object?.type==='capsule')goCapsule(hit.object)}else{let [tx,ty]=unproject(x,y);if(walkTo(tx,ty)&&vw<720)follow=true}}gesture=null});
+canvas.addEventListener('pointerup',e=>{pointers.delete(e.pointerId);if(pointers.size)return;if(gesture&&!gesture.moved){let [x,y]=screenToWorld(e.offsetX,e.offsetY);let hit=[...hits].reverse().find(h=>h.polygon?pointInPolygon(x,y,h.polygon):x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h);if(hit){if(hit.npc)goNPC(hit.npc);else if(hit.seat)goSeat(hit.seat);else if(hit.bot)inspectBot(hit.bot);else if(hit.honor)goHonor(hit.honor);else if(hit.billboard)goBillboard(hit.billboard);else if(hit.shop)goShop();else if(hit.object===nineCabinet)goNine();else if(hit.object?.type==='capsule')goCapsule(hit.object)}else{let [tx,ty]=unproject(x,y);if(walkTo(tx,ty)&&vw<720)follow=true}}gesture=null});
 canvas.addEventListener('pointercancel',()=>{pointers.clear();gesture=null});
 canvas.addEventListener('wheel',e=>{e.preventDefault();changeZoom(e.deltaY<0?1.12:1/1.12,[e.offsetX,e.offsetY])},{passive:false});
-function interact(){let choices=[...npcs.map(n=>({d:Math.hypot(n.x-player.x,n.y-player.y),f:()=>goNPC(n)})),...objects.filter(o=>o.type==='capsule').map(o=>({d:Math.hypot(o.x+o.w/2-player.x,o.y+o.d/2-player.y),f:()=>goCapsule(o)})),...seats.map(s=>({d:Math.hypot(s.x-player.x,s.y-player.y),f:()=>goSeat(s)})),...objects.filter(o=>o.type==='honor'||o.type==='billboard').map(o=>({d:Math.hypot(o.x+o.w/2-player.x,o.y+o.d/2-player.y),f:()=>o.type==='honor'?goHonor(o):goBillboard(o)}))].sort((a,b)=>a.d-b.d);if(choices[0].d<=2.2)choices[0].f();else notify('Walk near an attendant, seat, display or capsule machine first.')}
+function interact(){let choices=[{d:Math.hypot(nineCabinet.x+.9-player.x,nineCabinet.y+.4-player.y),f:goNine},...npcs.map(n=>({d:Math.hypot(n.x-player.x,n.y-player.y),f:()=>goNPC(n)})),...objects.filter(o=>o.type==='capsule').map(o=>({d:Math.hypot(o.x+o.w/2-player.x,o.y+o.d/2-player.y),f:()=>goCapsule(o)})),...seats.map(s=>({d:Math.hypot(s.x-player.x,s.y-player.y),f:()=>goSeat(s)})),...objects.filter(o=>o.type==='honor'||o.type==='billboard').map(o=>({d:Math.hypot(o.x+o.w/2-player.x,o.y+o.d/2-player.y),f:()=>o.type==='honor'?goHonor(o):goBillboard(o)}))].sort((a,b)=>a.d-b.d);if(choices[0].d<=2.2)choices[0].f();else notify('Walk near an attendant, seat, display or arcade machine first.')}
 document.addEventListener('keydown',e=>{if(document.body.classList.contains('pu-entry-active')||document.querySelector('dialog[open]')||['INPUT','TEXTAREA','BUTTON','A','IFRAME'].includes(document.activeElement?.tagName))return;let k=e.key.toLowerCase();let dirs={arrowup:[-1,0],w:[-1,0],arrowdown:[1,0],s:[1,0],arrowleft:[0,1],a:[0,1],arrowright:[0,-1],d:[0,-1]};if(dirs[k]){e.preventDefault();let [dx,dy]=dirs[k];if(!route.length&&!seatMotion){if(player.sit)stand(()=>walkTo(Math.floor(player.x)+dx,Math.floor(player.y)+dy));else walkTo(Math.floor(player.x)+dx,Math.floor(player.y)+dy);if(zoom>1)follow=true}}else if(k==='e'){e.preventDefault();interact()}});
 $('#minus').onclick=()=>changeZoom(1/1.22);$('#plus').onclick=()=>changeZoom(1.22);$('#fit').onclick=fitMap;$('#center').onclick=()=>centerPlayer(true);
 $('#sitBtn').onclick=()=>{if(seatMotion)return;if(player.sit){stand()}else{let best=seats.map(s=>({s,d:Math.hypot(s.x-player.x,s.y-player.y)})).sort((a,b)=>a.d-b.d)[0];goSeat(best.s)}};
@@ -1146,6 +1176,8 @@ function openHelp(){openDialog('Explore the plaza','Controls',playerArt());const
 function openGameDirectory(){
  openDialog('Game directory','Choose your world',null);
  const body=$('#dialogBody');
+ body.append(el('h3','Arcade'));
+ action(body,'Nine Down · 60 seconds',()=>{dlg.close();goNine()},'destination');
  for(const [group,ids] of [['Universes',['war','bor','capitalism']],['Classics',['big-two','ban-luck','in-between']]]){
   body.append(el('h3',group));
   const entries=el('div','','directory');
@@ -1190,7 +1222,7 @@ window.addEventListener('focus',()=>{if(isPlayerAccount())refreshWallet()});
 $('#dialogClose').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg){let r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});dlg.addEventListener('close',()=>{if(dlg.open)return;playerDialogNPC=null;playerDialogBot=null;if(!document.querySelector('dialog[open]'))canvas.focus({preventScroll:true})});
 $('#wardrobeBtn').onclick=openWardrobe;$('#crowdBtn').onclick=openCrowd;$('#helpBtn').onclick=openHelp;$('#placesBtn').onclick=()=>$('#places').hidden=!$('#places').hidden;$('#closePlaces').onclick=()=>$('#places').hidden=true;
 for(let n of npcs){let b=el('button','','destination'),sym=el('span',n.symbol,'sym'),info=el('span'),arrow=el('span','›');info.append(el('strong',n.title),el('small',n.subtitle));b.append(sym,info,arrow);b.onclick=()=>goNPC(n);$('#destinations').append(b)}
-for(let [title,sub,symbol,fn] of [...objects.filter(o=>o.type==='capsule').map(o=>[o.name,'Exclusive accessories & luxury auras','✦',()=>goCapsule(o)]),['Social seating','Relax in the central lounge','▤',()=>{$('#places').hidden=true;goSeat(seats[0])}],['Poker Universe floating banner','View the animated gateway flag','♦',()=>goBillboard()],['Honour gallery','Showcase your demo trophies','✦',()=>goHonor(objects.find(o=>o.type==='honor'))]]){let b=el('button','','destination'),info=el('span');info.append(el('strong',title),el('small',sub));b.append(el('span',symbol,'sym'),info,el('span','›'));b.onclick=fn;$('#destinations').append(b)}
+for(let [title,sub,symbol,fn] of [['Nine Down','One-minute arcade terminal','9',goNine],...objects.filter(o=>o.type==='capsule').map(o=>[o.name,'Exclusive accessories & luxury auras','✦',()=>goCapsule(o)]),['Social seating','Relax in the central lounge','▤',()=>{$('#places').hidden=true;goSeat(seats[0])}],['Poker Universe floating banner','View the animated gateway flag','♦',()=>goBillboard()],['Honour gallery','Showcase your demo trophies','✦',()=>goHonor(objects.find(o=>o.type==='honor'))]]){let b=el('button','','destination'),info=el('span');info.append(el('strong',title),el('small',sub));b.append(el('span',symbol,'sym'),info,el('span','›'));b.onclick=fn;$('#destinations').append(b)}
 const plazaPositionKey='pu-plaza-position-v2';
 function restorePlazaPosition(){
  try{
