@@ -2,7 +2,7 @@
 // second, reflected image below the floor plane. All assets are local.
 const mix=(a,b,v)=>a+(b-a)*v;
 function ease(a,b,v){const u=Math.max(0,Math.min(1,(v-a)/(b-a)));return u*u*(3-2*u)}
-export function makeCorridor(canvas,poster){
+export function makeCorridor(canvas,poster,getPlaza){
  const c=canvas.getContext('2d',{alpha:false});
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const pairs=[['DAI DI','WAR'],['BAN LUCK','BLACK OR RED'],['IN-BETWEEN','CAPITALISM']].map(row=>row.map(poster));
@@ -13,6 +13,9 @@ export function makeCorridor(canvas,poster){
   if(typeof saved?.[k]===typeof defaults[k])settings[k]=typeof defaults[k]==='boolean'?saved[k]:Math.min(k==='light'?130:100,Math.max(k==='light'?60:0,saved[k]));
  }}catch{}
  const hosts=[0,1].map(i=>{let im=new Image();im.onload=()=>draw(progress,lastTime);im.src=new URL('host'+i+'.png',import.meta.url);return im});
+ const bows=new Image();
+ bows.src=new URL('bow.webp',import.meta.url);
+ let plaza;
  const block=(x,y,a,b,col)=>{c.fillStyle=col;c.fillRect(x,y,a,b)};
  function grad(x,y,X,Y,...colors){const g=c.createLinearGradient(x,y,X,Y);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}
  function bloom(x,y,rx,ry,color,strength){
@@ -49,7 +52,7 @@ export function makeCorridor(canvas,poster){
   const rim=settings.rim/100,shade=settings.shadow/100,ref=settings.reflection/100;
   const portrait=w<h,cy=h*(portrait?.40:.45),cx=w*.5;
   const f=Math.min(w*(portrait?.79:.73),h*.91)*(cinema?1+.045*ease(.68,1,p):1);
-  const end=34,travel=Math.min(1,p/.94),distance=Math.max(5.75,6.68*f/w);
+  const end=34,travel=Math.min(1,p/.815),distance=Math.max(5.75,6.68*f/w);
   const z=reduced?end-distance:1+(end-distance-1)*(travel<.86?travel/.93:1-(1-travel)**2/.2604);
   const camY=1.58+Math.sin(p*236)*.018*bob,camX=Math.sin(p*118)*.034*bob;
   const at=(x,y,Z)=>[cx+(x-camX)*f/(Z-z),cy+(camY-y)*f/(Z-z)];
@@ -75,6 +78,13 @@ export function makeCorridor(canvas,poster){
   }
   c.setTransform(dpr,0,0,dpr,0,0);
   block(0,0,w,h,grad(0,0,0,h,'#060c13','#0e212c','#183b44','#101f29','#071016'));
+  // Approach, bow, open, cross the threshold. All cues follow the narrator clock.
+  const open=reduced?0:ease(.835,.956,p),cross=reduced?0:ease(.919,.994,p);
+  const S=f/(end-z),[mid,base]=at(0,0,end);
+  if(p>.72&&!plaza&&!reduced)plaza=getPlaza?.();
+  const zoom=mix(1,Math.max(w/(2.74*S),h/(3.54*S)),cross);
+  c.save();c.translate(mix(mid,cx,cross),mix(base-1.79*S,h/2,cross));c.scale(zoom,zoom);
+  c.translate(-mid,1.79*S-base);
   const near=z+.36,wallX=3.55,H=4.65;
   function slab(x1,x2,a,b,y,col){
    a=Math.max(a,near);if(a>=b)return;
@@ -127,7 +137,7 @@ export function makeCorridor(canvas,poster){
    }
   }
   // Backlit vestibule and centre-opening double doors.
-  const S=f/(end-z),[mid,base]=at(0,0,end),open=cinema?ease(.887,.994,p):0;
+
   c.save();c.translate(mid,base);c.scale(S,S);
   block(-3.55,-H,7.1,H,grad(-3.55,0,3.55,0,'#0b141d','#254850','#091620','#254850','#0b141d'));
   for(const d of [-1,1]){
@@ -137,8 +147,12 @@ export function makeCorridor(canvas,poster){
   block(-1.42,-3.61,2.84,3.61,'#a28a58');
   block(-1.39,-3.58,2.78,3.58,grad(0,-3.6,0,0,'#7eb9bc','#ffefc9','#fff9e7'));
   c.save();c.beginPath();c.rect(-1.39,-3.58,2.78,3.58);c.clip();
+  if(open&&plaza){
+   const k=1.01*Math.max(3.58/plaza.height,2.78/plaza.width,w/(plaza.width*S*zoom)*cross,h/(plaza.height*S*zoom)*cross);
+   c.drawImage(plaza,-plaza.width*k/2,-1.79-plaza.height*k/2,plaza.width*k,plaza.height*k);
+  }
   for(const d of [-1,1]){
-   c.save();c.scale(d,1);c.translate(1.38*open,0);
+   c.save();c.scale(d,1);c.translate(1.41*open,0);
    block(0,-3.58,1.4,3.58,grad(0,-3.1,1.3,-.5,'#061821','#17404a','#0c2229','#102d38','#08151a'));
    block(0,-3.58,.015,3.58,'#ffedb3');
    for(const dx of [.13,.19,1.25])block(dx,-3.48,.011,3.39,'#b09b6c');
@@ -149,28 +163,35 @@ export function makeCorridor(canvas,poster){
   c.fillStyle='#f7e3b5';c.textAlign='center';c.textBaseline='middle';
   if(S>12){
    c.save();c.scale(.01,.01);c.font='22px Georgia';c.fillText('P O K E R   U N I V E R S E',0,-394,262);
-   c.globalAlpha=1-open;c.font='68px Georgia';c.fillText('♠',0,-236);c.restore();c.globalAlpha=1-open;
+   c.globalAlpha=1-ease(0,.32,open);c.font='68px Georgia';c.fillText('♠',0,-236);c.restore();c.globalAlpha=1-ease(0,.32,open);
    c.beginPath();c.arc(0,-2.36,.52,0,Math.PI*2);c.strokeStyle='#e8ce8c';c.lineWidth=.012;c.stroke();c.globalAlpha=1;
   }
   c.restore();
-  bloom(mid,base-1.8*S,S*(.26+open*1.9),S*2.8,'#fff4c9',rim*(.32+open*.5));
-  bloom(mid,base+S*.18,S*(1.3+open),S*1.35,'#ffe7b7',ref*(.26+.69*open));
+  bloom(mid,base-1.8*S,S*(.26+open*1.9),S*2.8,'#fff4c9',rim*(.32+.34*Math.sin(open*Math.PI))*(1-open));
+  bloom(mid,base+S*.18,S*(1.3+open),S*1.35,'#ffe7b7',ref*(.26+.69*open)*(1-cross));
   for(const d of [-1,1]){
    const [x,y]=at(d*2.12,0,end-.31),s=f/(end-.31-z);
    bloom(x,y-1.53*s,1.02*s,2.57*s,'#8df6ff',rim*.52);
    bloom(x,y,.93*s,.32*s,'#000305',shade);
-   const img=hosts[d===-1?0:1];if(!img.naturalWidth)continue;
+   const img=hosts[d===-1?0:1];const ready=bows.naturalWidth===2912;
+   if(!ready&&!img.naturalWidth)continue;
+   const frame=reduced?0:Math.round(12*Math.max(0,Math.min(1,(p-.746)/.037,(.834-p)/.037)));
+   function paint(x,y){
+    if(ready)c.drawImage(bows,frame*224,d<0?0:336,224,336,x,y,width,height);
+    else c.drawImage(img,x,y,width,height);
+   }
    const height=s*2.48,width=height*2/3;
    c.save();c.translate(x,y);c.scale(1,-.8);c.globalAlpha=ref*.31;
-   c.drawImage(img,-width/2,-height*.95,width,height);c.restore();
+   paint(-width/2,-height*.95);c.restore();
    bloom(x,y,.63*s,.105*s,'#000000',shade);
-   c.drawImage(img,x-width/2,y-height*.95,width,height)
+   paint(x-width/2,y-height*.95)
   }
+  c.restore();
   const edge=c.createRadialGradient(cx,cy,Math.min(w,h)*.22,cx,cy,Math.hypot(w,h)*.63);
   edge.addColorStop(0,'#01060900');edge.addColorStop(1,'rgba(0,5,9,'+shade*.92+')');block(0,0,w,h,edge);
   if(settings.light!==100)block(0,0,w,h,settings.light<100?'rgba(0,4,9,'+(100-settings.light)/100+')':'rgba(212,245,255,'+(settings.light-100)/270+')');
   if(cinema&&p>0){
-   const bar=h*.048*ease(0,.08,p);block(0,0,w,bar,'#020507');block(0,h-bar,w,bar,'#020507')
+   const bar=h*.048*ease(0,.08,p)*(1-cross);block(0,0,w,bar,'#020507');block(0,h-bar,w,bar,'#020507')
   }
  }
  function resize(){const r=canvas.getBoundingClientRect();w=r.width;h=r.height;dpr=Math.min(devicePixelRatio||1,1.6);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);draw(progress,lastTime)}

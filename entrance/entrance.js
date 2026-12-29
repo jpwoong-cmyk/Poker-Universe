@@ -1,6 +1,6 @@
 import {getSession,setSession,request} from '../core/pu-api.js?v=16';
 import {characterRequest} from '../core/pu-character.js';
-import {makeCorridor} from './corridor.js?v=arrival22';
+import {makeCorridor} from './corridor.js?v=arrival23';
 import {enterPlazaMusic,leavePlazaMusic,silencePlazaMusic} from '../plaza/music.js?v=1';
 import {narrationURL,subtitleCues,silentDuration} from './timing.js?v=grand-arrival-1';
 const $=id=>document.getElementById(id),entry=$('puEntrance'),view=$('entryView'),shell=document.querySelector('.shell'),plaza=window.PUPlazaIdentity;
@@ -136,5 +136,5 @@ async function resumePlaza(){
  if(!returnHadSession&&!getSession()&&previousGuest()&&!lookupError){await enter(null);return}
  showAuth(returnHadSession&&!lookupError?'login':'choice');
 }
-try{lookupPromise=lookup();if(plazaReturn){resumePlaza().catch(e=>{showAuth();console.error(e)});}else{film=makeCorridor($('puCorridor'),plaza.poster);$('entryBootStatus').textContent='';$('entryStart').onclick=()=>startFilm(true);$('entrySilent').onclick=()=>{silencePlazaMusic();startFilm(false)};$('entrySkip').onclick=async()=>{if($('entrySkip').hidden)return;if(phase==='film'){finishFilm();return}if(phase!=='welcome')return;await lookupPromise;if(phase!=='welcome')return;if(profile){if(profile.appearance)await enter(profile);else{showAuth();showCreate(true)}}};$('entryStart').focus({preventScroll:true});}}catch(e){$('entryBootStatus').textContent='Entrance could not load. Please reload.';console.error(e)}
+try{lookupPromise=lookup();if(plazaReturn){resumePlaza().catch(e=>{showAuth();console.error(e)});}else{film=makeCorridor($('puCorridor'),plaza.poster,plaza.arrivalPreview);$('entryBootStatus').textContent='';$('entryStart').onclick=()=>startFilm(true);$('entrySilent').onclick=()=>{silencePlazaMusic();startFilm(false)};$('entrySkip').onclick=async()=>{if($('entrySkip').hidden)return;if(phase==='film'){finishFilm();return}if(phase!=='welcome')return;await lookupPromise;if(phase!=='welcome')return;if(profile){if(profile.appearance)await enter(profile);else{showAuth();showCreate(true)}}};$('entryStart').focus({preventScroll:true});}}catch(e){$('entryBootStatus').textContent='Entrance could not load. Please reload.';console.error(e)}
 
