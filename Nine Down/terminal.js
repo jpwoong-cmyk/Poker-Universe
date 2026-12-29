@@ -14,6 +14,7 @@
  const endpoint='https://fbkftuscwsghpxgeqgqk.supabase.co/functions/v1/poker-universe-nine-down';
  let machine,ticket,timer,idleTimer,deadline,watching;
  const keys=['KeyI','KeyO','KeyP','KeyK','KeyL','Semicolon','Comma','Period','Slash'];
+ const pad='789456123'; // Physical keypad, from the top left.
  const keyNames='IOPKL;,./';
  function stopWatching(){clearTimeout(timer);clearInterval(idleTimer);watching=false}
  function release(){
@@ -91,7 +92,7 @@
   dialog.innerHTML='<section class="nd-menu"><small>POKER UNIVERSE &nbsp; / &nbsp; '+machine.toUpperCase()+'</small>'+title+
    (score==null?'<div class="nd-sample" aria-hidden="true"><span>A</span>'+face(1)+'<span>3</span></div><p>Tap the deck. Match the same rank or one higher or lower. Tap a panel to lock your card in place.</p><p>Draw again to discard. Your hand survives each 5-second refresh. Ace is low. Finish the minute to earn credits.</p>':
     '<div class="nd-award">'+score+' clears</div><p>+'+paid+' PU Credits</p>')+
-   '<strong>60 seconds · 1 PU per 10 clears · 5 PU max</strong><div class="nd-keys">Draw <kbd>E</kbd> &nbsp;·&nbsp; <kbd>123</kbd> <kbd>456</kbd> <kbd>789</kbd> &nbsp;or&nbsp; <kbd>IOP</kbd> <kbd>KL;</kbd> <kbd>,./</kbd></div><div role="status"></div><button class="nd-start">'+(score==null?'Start Game':'Play Again')+'</button><button class="nd-leave">Leave</button><div id="nd-idle"></div></section>';
+   '<strong>60 seconds · 1 PU per 10 clears · 5 PU max</strong><div class="nd-keys">Draw <kbd>E</kbd> &nbsp;·&nbsp; <kbd>789</kbd> <kbd>456</kbd> <kbd>123</kbd> &nbsp;or&nbsp; <kbd>IOP</kbd> <kbd>KL;</kbd> <kbd>,./</kbd></div><div role="status"></div><button class="nd-start">'+(score==null?'Start Game':'Play Again')+'</button><button class="nd-leave">Leave</button><div id="nd-idle"></div></section>';
   deadline=performance.now()+seconds*1000;idleTimer=setInterval(remaining,500);watch(serial,6000);remaining();
   $('[role=status]').textContent=message;$('.nd-leave').onclick=leave;$('.nd-start').onclick=start;$('.nd-start').focus();
  }
@@ -99,7 +100,7 @@
  function paint(){
   for(let i=0;i<9;i++){
    const button=tile(i),n=state.face[i],value=state.board[i];
-   button.innerHTML=n==null?rank(value)+'<span class="nd-shortcut">'+(i+1)+' · '+keyNames[i]+'</span>':face(n);
+   button.innerHTML=n==null?rank(value)+'<span class="nd-shortcut">'+pad[i]+' · '+keyNames[i]+'</span>':face(n);
    button.disabled=n!=null;
    button.classList.toggle('match',n==null&&state.hand!=null&&Math.abs(value-state.hand%13)<=1);
    button.setAttribute('aria-label',n==null?'Panel '+(i+1)+', '+rank(value):'Cleared '+rank(n%13)+suit(n));
@@ -197,7 +198,7 @@
  dialog.onkeydown=e=>{
   if(phase!=='play'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
   const num=/^Numpad[1-9]$/.test(e.code)?Number(e.code.slice(-1)):/^[1-9]$/.test(e.key)?Number(e.key):0;
-  const panel=num?num-1:keys.indexOf(e.code);
+  const panel=num?pad.indexOf(String(num)):keys.indexOf(e.code);
   if(panel>=0){e.preventDefault();move(panel)}
   else if(e.code==='KeyE'||e.code==='Space'){e.preventDefault();move(-1)}
  };
