@@ -82,6 +82,7 @@ window.PUAvatarCosmetics=(()=>{
  }
  function aura(c,id,x,y,scale,t,reduced){
   const art=byId.get(id==='hale-uniform'?'tee-army':id)?.art;if(!art)return false;
+  if(art.game){window.PUGameAura(c,art,x,y,scale,t,reduced);return true}
   const color=art.color,style=art.style,time=reduced?0:t*.001;
   c.save();c.translate(x,y);c.scale(scale,scale);c.strokeStyle=color;c.fillStyle=color;c.lineWidth=1.6;c.globalAlpha=.85;c.beginPath();c.ellipse(0,0,21,9,0,0,Math.PI*2);c.stroke();
   c.globalAlpha=.32;c.beginPath();c.ellipse(0,0,27,12,0,0,Math.PI*2);c.stroke();

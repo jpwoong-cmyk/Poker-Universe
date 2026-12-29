@@ -49,6 +49,7 @@ async function refreshInventory(force=false){
   if(identity!==owner)return;
   if(data.user_id!==owner.user_id||!Array.isArray(data.inventory)||data.look?.build!==owner.appearance.build)throw new Error('Inventory account mismatch.');
   state.build=data.look.build;state.looks[state.build]={...defaults[state.build],...data.look};
+  state.serverOffset=Date.parse(data.server_time)-Date.now()||0;
   state.inventory=data.inventory.filter(i=>['all',state.build].includes(itemByKey.get(i.key)?.build));state.ready=true;state.error='';
  }catch(e){if(identity===owner){state.error=e.message;state.ready=false}}})();
  inventoryRequest=task;
@@ -215,6 +216,7 @@ const nineCabinets=['mint','violet'].map((machine,i)=>add('nine',i?48.1:21.1,i?2
 }));
 add('capsule',18.5,27.5,.8,.8,{id:'capsule',name:'Capsule machine · Arrival side'});
 add('capsule',51.5,19.5,.8,.8,{id:'capsule-east',name:'Capsule machine · Classics side'});
+add('capsule',38.2,26.2,1.55,1.55,{id:'robot-gacha',robot:true,name:'Robot Gacha'});
 add('fountain',39.7,22.3,1.5,1.5);
 add('display',56,32.4,1.5,.65);
 // Ban Luck's garden-inspired waiting nook: lantern-coloured seating and greenery.
@@ -566,7 +568,10 @@ case 'nine':{
  f(c,8,65,41,1,o.light);c.restore();
  box(c,x+.6,y+.55,.62,.34,47,2,o.light);
  hits.push({object:o,x:a-12,y:b-10,w:78,h:155});break}
-case 'capsule':{shadow(c,x,y,w,d);box(c,x,y,w,d,0,22,'#b18c4c','#685533','#92723f');box(c,x+.09,y+.09,w-.18,d-.18,22,3,'#d2b66f');let [a,b]=project(x+w/2,y+d/2,36);ellipse(c,a,b,15,17,'#9dbebc','#dac795');ellipse(c,a-2,b+2,13,13,'#577a72');for(let i=0;i<8;i++){let xx=a-8+(i%3)*7,yy=b-5+Math.floor(i/3)*7;ellipse(c,xx,yy,3.5,3.5,['#dca36f','#b998c2','#e6c584','#70b6a4'][i%4],'#e8d3a0')}ellipse(c,a-5,b-8,4,2,'#e9ffffaa');box(c,x-.03,y-.03,w+.06,d+.06,51,3,'#ccb276');let p=project(x+w*.5,y+d,12);f(c,p[0]-4,p[1]-3,8,6,'#382d20');f(c,p[0]-2,p[1]-7,4,4,'#f5da9c');hits.push({id:o.id,x:a-25,y:b-30,w:50,h:65,object:o});break}
+case 'capsule':{if(o.robot){
+ window.PURobots.machine(c,sx,sy,now||0);
+ hits.push({id:o.id,x:sx-37,y:sy-103,w:74,h:118,object:o});break
+}shadow(c,x,y,w,d);box(c,x,y,w,d,0,22,'#b18c4c','#685533','#92723f');box(c,x+.09,y+.09,w-.18,d-.18,22,3,'#d2b66f');let [a,b]=project(x+w/2,y+d/2,36);ellipse(c,a,b,15,17,'#9dbebc','#dac795');ellipse(c,a-2,b+2,13,13,'#577a72');for(let i=0;i<8;i++){let xx=a-8+(i%3)*7,yy=b-5+Math.floor(i/3)*7;ellipse(c,xx,yy,3.5,3.5,['#dca36f','#b998c2','#e6c584','#70b6a4'][i%4],'#e8d3a0')}ellipse(c,a-5,b-8,4,2,'#e9ffffaa');box(c,x-.03,y-.03,w+.06,d+.06,51,3,'#ccb276');let p=project(x+w*.5,y+d,12);f(c,p[0]-4,p[1]-3,8,6,'#382d20');f(c,p[0]-2,p[1]-7,4,4,'#f5da9c');hits.push({id:o.id,x:a-25,y:b-30,w:50,h:65,object:o});break}
 case 'plant':plant(c,x,y,w,d);break;
 case 'flower':{box(c,x,y,w,d,0,7,'#a59b78','#6e694d','#897f60');let count=Math.max(1,Math.floor(Math.max(w,d)*2.1));for(let i=0;i<count;i++){let px=x+(w>d?i*w/count:0),py=y+(w>d?0:i*d/count);plant(c,px,py,w>d?w/count:d>.7?w:.7,w>d?d:d/count,true)}break}
 case 'lamp':{let [a,b]=project(x+.16,y+.16);softBlob(c,a+2,b+1,14,7,.6);const brass=c.createLinearGradient(a-3,0,a+3,0);brass.addColorStop(0,'#5d4a2a');brass.addColorStop(.35,'#e0c27c');brass.addColorStop(1,'#4a3a22');
@@ -753,6 +758,14 @@ function resize(){let oldScale=fitScale*zoom;vw=world.clientWidth;vh=world.clien
 function changeZoom(ratio,point=[vw/2,vh/2]){let p=screenToWorld(...point);zoom=clamp(zoom*ratio,1,Math.max(1,1.55/fitScale));camX=point[0]-p[0]*fitScale*zoom;camY=point[1]-p[1]*fitScale*zoom;follow=false}
 function visible(x,y,w=1,d=1){let p=project(x+w/2,y+d/2),[sx,sy]=worldToScreen(...p),s=zoom*fitScale;let margin=Math.max(140,(w+d)*32)*s;return sx>-margin&&sx<vw+margin&&sy>-margin&&sy<vh+margin}
 let lastHUD=0,frameRate=60;
+const updatePet=window.PURobots.follower({valid,findPath,facingToward,project,rows:spriteRows});
+function currentPet(){
+ const pet=state.looks[state.build].pet;
+ if(!pet||!isPlayerAccount())return null;
+ const owned=state.inventory.find(i=>i.equipped==='pet'&&itemByKey.get(i.key)?.id===pet);
+ if(owned&&Date.parse(owned.expires_at)>Date.now()+state.serverOffset)return pet;
+ return null;
+}
 function shopLayer(){return 0}
 function render(t){now=t;if(window.NineDown?.active||document.body.classList.contains("pu-entry-active")){last=t;requestAnimationFrame(render);return}const rawDt=(t-last)/1000,dt=Math.min(rawDt,.065);last=t;update(dt);if(rawDt>0&&rawDt<1)frameRate=.94*frameRate+.06/rawDt;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);let s=fitScale*zoom;ctx.save();ctx.translate(camX,camY);ctx.scale(s,s);ctx.imageSmoothingEnabled=true;
  // Copy only the viewed part of the pre-rendered floor bitmap.
@@ -760,8 +773,9 @@ function render(t){now=t;if(window.NineDown?.active||document.body.classList.con
  if(right>left&&bottom>top)ctx.drawImage(backdrop,left,top,right-left,bottom-top,left,top,right-left,bottom-top);
  drawFloorGlow(ctx,t);drawBannerReflection(ctx,t);
  if(marker){const p=project(marker.x,marker.y);ellipse(ctx,p[0],p[1],21,9,'#dfc58044','#eed299');ellipse(ctx,p[0],p[1],4,2,'#f5d89f')}
- hits=[];speechLayer=[];let scene=[...objects.filter(o=>visible(o.x,o.y,o.w,o.d)).map(o=>({depth:o.x+o.y+(o.w+o.d)*.5,o})),...npcs.filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n})),...(producer?[...bots,producer]:bots).filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n,bot:true})),...sweepBots.filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n,sweep:true})),{depth:seatVisual(player).depth??(player.x+player.y),n:player,isPlayer:true}].sort((a,b)=>shopLayer(a)-shopLayer(b)||a.depth-b.depth);
- for(let e of scene)e.o?furniture(ctx,e.o):e.sweep?drawSweepBot(ctx,e.n):drawPerson(ctx,e.n,e.isPlayer,e.bot);
+ const companion=updatePet(player,currentPet(),dt,t);
+ hits=[];speechLayer=[];let scene=[...(companion?[companion]:[]),...objects.filter(o=>visible(o.x,o.y,o.w,o.d)).map(o=>({depth:o.x+o.y+(o.w+o.d)*.5,o})),...npcs.filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n})),...(producer?[...bots,producer]:bots).filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n,bot:true})),...sweepBots.filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n,sweep:true})),{depth:seatVisual(player).depth??(player.x+player.y),n:player,isPlayer:true}].sort((a,b)=>shopLayer(a)-shopLayer(b)||a.depth-b.depth);
+ for(let e of scene)e.paintPet?e.paintPet(ctx):e.o?furniture(ctx,e.o):e.sweep?drawSweepBot(ctx,e.n):drawPerson(ctx,e.n,e.isPlayer,e.bot);
  // Bubbles on a separate layer stay legible above people and scenery.
  for(let item of speechLayer){ctx.save();ctx.globalAlpha*=item.opacity;drawSpeechBubble(ctx,item.n,item.x,item.y,item.isPlayer);ctx.restore()}
  for(const seat of seats)if(visible(seat.x,seat.y)){let p=project(seat.x,seat.y,21);hits.push({id:'seat',x:p[0]-16,y:p[1]-10,w:32,h:22,seat})}
@@ -814,7 +828,7 @@ function checkTerminal(dt){
  if(nineSpot===spot||player.walk||route.length||player.sit||seatMotion||!isPlayerAccount()||document.querySelector('dialog[open]')){nineHold=0;return}
  nineHold+=dt;if(nineHold>.45)takeTerminal(spot);
 }
-function goCapsule(o=objects.find(o=>o.type==='capsule')){if(o?.type!=='capsule')return;$('#places').hidden=true;walkTo(o.x+o.w/2,o.y+o.d/2,()=>openCapsule(),true)}
+function goCapsule(o=objects.find(o=>o.type==='capsule')){if(o?.type!=='capsule')return;$('#places').hidden=true;walkTo(o.x+o.w/2,o.y+o.d/2,()=>openCapsule(o.robot?'robot':'eyewear'),true)}
 function goSeat(seat){if(seatMotion)return;if(player.sit?.id===seat.id){stand();return}if(player.sit){stand(()=>goSeat(seat));return}let best=seatApproach(seat);if(!best){notify('This seat has no open approach. Choose another seat.');return}startRoute(best.path,()=>beginSit(seat,best))}
 
 const validCells=[...tiles.keys()].map(k=>k.split(',').map(Number)).filter(([x,y])=>valid(x,y));
@@ -1045,7 +1059,7 @@ $('#minus').onclick=()=>changeZoom(1/1.22);$('#plus').onclick=()=>changeZoom(1.2
 $('#sitBtn').onclick=()=>{if(seatMotion)return;if(player.sit){stand()}else{let best=seats.map(s=>({s,d:Math.hypot(s.x-player.x,s.y-player.y)})).sort((a,b)=>a.d-b.d)[0];goSeat(best.s)}};
 $('#interactBtn').onclick=interact;
 $('#chatForm').onsubmit=e=>{e.preventDefault();if(!isPlayerAccount())return;let m=$('#chat').value.trim();if(!m)return;player.speech=m;player.speechUntil=now+6500;$('#chat').value='';canvas.focus({preventScroll:true})};
-function openDialog(title,tag,art){delete $('#dialogBody').dataset.cosmeticView;playerDialogNPC=null;playerDialogBot=null;$('#dialogTitle').textContent=title;$('#dialogTag').textContent=tag;let p=$('#portrait').getContext('2d');p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,136,172);p.setTransform(2,0,0,2,0,0);if(art)avatar(p,34,107,art.build?art:artFor(art),false,false,'s',2.5);else{p.fillStyle='#263e34';p.fillRect(0,0,68,78);text(p,'✦',34,39,35,'#dbbc7e')};$('#dialogBody').classList.remove('wardrobeBody');$('#dialogBody').replaceChildren();let switching=dlg.open;if(!switching)dlg.showModal();else window.PUPlazaServices?.animateContent($('#dialogBody'))}
+function openDialog(title,tag,art){delete $('#dialogBody').dataset.cosmeticView;playerDialogNPC=null;playerDialogBot=null;$('#dialogTitle').textContent=title;$('#dialogTag').textContent=tag;let p=$('#portrait').getContext('2d');p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,136,172);p.setTransform(2,0,0,2,0,0);if(title==='Robot Gacha'){p.fillStyle='#102221';p.fillRect(0,0,68,86);window.PURobots.draw(p,'robot-cat',34,72,73,7)}else if(art)avatar(p,34,107,art.build?art:artFor(art),false,false,'s',2.5);else{p.fillStyle='#263e34';p.fillRect(0,0,68,78);text(p,'✦',34,39,35,'#dbbc7e')};$('#dialogBody').classList.remove('wardrobeBody');$('#dialogBody').replaceChildren();let switching=dlg.open;if(!switching)dlg.showModal();else window.PUPlazaServices?.animateContent($('#dialogBody'))}
 function el(tag,textContent,className){let e=document.createElement(tag);if(textContent)e.textContent=textContent;if(className)e.className=className;return e}
 function action(parent,t,fn,cls){let b=el('button',t,cls);b.type='button';b.onclick=fn;parent.append(b);return b}
 function link(parent,t,url){
@@ -1096,11 +1110,23 @@ function communityBody(body){
  window.PUCommunity.open(body,actions=>link(actions,'Sign in / Create account','account/index.html').classList.add('primary'));
 }
 let wardrobeSlot='top';
-const slotNames={headset:'Headsets',necklace:'Necklaces',body:'Skin',hair:'Hair',top:'Tops',bottom:'Bottoms',shoes:'Shoes',headwear:'Hats',accessory:'Accessories',held:'Handheld',bag:'Bags',face:'Eyewear',wrist:'Wrist',aura:'Aura'};
+const slotNames={pet:'Robot pets',headset:'Headsets',necklace:'Necklaces',body:'Skin',hair:'Hair',top:'Tops',bottom:'Bottoms',shoes:'Shoes',headwear:'Hats',accessory:'Accessories',held:'Handheld',bag:'Bags',face:'Eyewear',wrist:'Wrist',aura:'Aura'};
 const sourceNames={starter:'Starter',mira:'Mira · gifts',teddy:'Teddy · clothing',gacha:'Exclusive capsule',aura:'Luxury aura capsule',npc:'Staff item'};
 function drawLookPreview(art,size=106){let c=document.createElement('canvas');c.width=size;c.height=size;c.className='lookPreview';avatar(c.getContext('2d'),size/2,size-12,art,false,false,'s',size/62,0);return c}
 function showLook(build,look){return {build,look}}
-function itemPreview(i,size=105){let b=i.build==='all'?state.build:i.build;return drawLookPreview(showLook(b,{...state.looks[b],[i.slot]:i.id}),size)}
+function itemPreview(i,size=105){
+ if(i.slot==='pet')return window.PURobots.preview(i,size);
+ if(i.slot==='aura'){
+  const canvas=el('canvas','','lookPreview auraPreview');canvas.width=canvas.height=2*size;
+  const c=canvas.getContext('2d');
+  const paint=()=>{c.clearRect(0,0,2*size,2*size);auraFX(c,i.id,size,size*1.05,size/33)};
+  paint();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const timer=setInterval(()=>{if(!canvas.isConnected||!dlg.open){clearInterval(timer);return}if(!document.hidden)paint()},80)
+  }
+  return canvas;
+ }
+ let b=i.build==='all'?state.build:i.build;return drawLookPreview(showLook(b,{...state.looks[b],[i.slot]:i.id}),size)}
 const storeUI=window.PUCosmeticUI.create({el,action,openDialog,body:()=>$('#dialogBody'),state:()=>state,identity:()=>identity,guestPrompt,playerArt,drawLookPreview,itemPreview,slotNames,catalog:CATALOG,byKey:itemByKey,refreshInventory,mutate:cosmeticMutation,notify,wallet:()=>wallet,refreshWallet});
 function openWardrobe(){return storeUI.wardrobe()}
 function giftBody(body){return storeUI.shop('mira')}
@@ -1187,7 +1213,7 @@ window.addEventListener('pagehide',()=>{producerEpoch++;clearTimeout(producerTim
 window.addEventListener('pageshow',e=>{if(e.persisted)syncProducer()});
 function openCrowd(){openDialog('Plaza visitors','10 simulated visitors',null);$('#dialogBody').append(el('p','Tap a visitor to find out where to buy their outfit. Staff and jDeaMouse are counted separately.'))}
 
-function openHelp(){openDialog('Explore the plaza','Controls',playerArt());const body=$('#dialogBody');body.append(el('p','Click or tap an open floor tile to walk. Meet Elias at Arrival for guidance. Tap an attendant or game poster to approach it. Tap a seat to sit.'),el('p','Tap a visitor to see their outfit and shop prices. You might meet jDeaMouse wandering around.'),el('p','Drag to pan, scroll or pinch to zoom. Use WASD or arrow keys to move; E interacts. Your wardrobe and inventory are saved to your account. Match rewards remain locked until game results are verifiable.'));}
+function openHelp(){openDialog('Explore the plaza','Controls',playerArt());const body=$('#dialogBody');body.append(el('p','Click or tap an open floor tile to walk. Meet Elias at Arrival for guidance. Tap an attendant or game poster to approach it. Tap a seat to sit.'),el('p','Tap a visitor to see their outfit and shop prices. You might meet jDeaMouse wandering around.'),el('p','Drag to pan, scroll or pinch to zoom. Use WASD or arrow keys to move; E interacts. Your wardrobe and inventory are saved to your account. Find Robot Gacha by the central fountain. Equip one pet from your wardrobe to follow you.'));}
 
 function openGameDirectory(){
  openDialog('Game directory','Choose your world',null);
@@ -1239,7 +1265,7 @@ window.addEventListener('focus',()=>{if(isPlayerAccount())refreshWallet()});
 $('#dialogClose').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg){let r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});dlg.addEventListener('close',()=>{if(dlg.open)return;playerDialogNPC=null;playerDialogBot=null;if(!document.querySelector('dialog[open]'))canvas.focus({preventScroll:true})});
 $('#wardrobeBtn').onclick=openWardrobe;$('#crowdBtn').onclick=openCrowd;$('#helpBtn').onclick=openHelp;$('#placesBtn').onclick=()=>$('#places').hidden=!$('#places').hidden;$('#closePlaces').onclick=()=>$('#places').hidden=true;
 for(let n of npcs){let b=el('button','','destination'),sym=el('span',n.symbol,'sym'),info=el('span'),arrow=el('span','›');info.append(el('strong',n.title),el('small',n.subtitle));b.append(sym,info,arrow);b.onclick=()=>goNPC(n);$('#destinations').append(b)}
-for(let [title,sub,symbol,fn] of [...nineCabinets.map(o=>[o.name,'One-minute arcade terminal','9',()=>goNine(o)]),...objects.filter(o=>o.type==='capsule').map(o=>[o.name,'Exclusive accessories & luxury auras','✦',()=>goCapsule(o)]),['Social seating','Relax in the central lounge','▤',()=>{$('#places').hidden=true;goSeat(seats[0])}],['Poker Universe floating banner','View the animated gateway flag','♦',()=>goBillboard()],['Honour gallery','Showcase your demo trophies','✦',()=>goHonor(objects.find(o=>o.type==='honor'))]]){let b=el('button','','destination'),info=el('span');info.append(el('strong',title),el('small',sub));b.append(el('span',symbol,'sym'),info,el('span','›'));b.onclick=fn;$('#destinations').append(b)}
+for(let [title,sub,symbol,fn] of [...nineCabinets.map(o=>[o.name,'One-minute arcade terminal','9',()=>goNine(o)]),...objects.filter(o=>o.type==='capsule').map(o=>[o.name,o.robot?'Four pets · 30 days · 1,000 PU':'Spectacles & Aura',o.robot?'⚙':'✦',()=>goCapsule(o)]),['Social seating','Relax in the central lounge','▤',()=>{$('#places').hidden=true;goSeat(seats[0])}],['Poker Universe floating banner','View the animated gateway flag','♦',()=>goBillboard()],['Honour gallery','Showcase your demo trophies','✦',()=>goHonor(objects.find(o=>o.type==='honor'))]]){let b=el('button','','destination'),info=el('span');info.append(el('strong',title),el('small',sub));b.append(el('span',symbol,'sym'),info,el('span','›'));b.onclick=fn;$('#destinations').append(b)}
 const plazaPositionKey='pu-plaza-position-v2';
 function restorePlazaPosition(){
  try{
