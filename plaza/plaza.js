@@ -196,7 +196,7 @@ add('officeDesk',10.2,44.95,6.6,1.8,{title:'ADMIN OFFICE',back:'yMax'});
 // Central lounge: separate islands of seating and two capsule machines.
 const seats=[];
 const seatFacing={yMin:{face:'sw',dx:0,dy:1},yMax:{face:'ne',dx:0,dy:-1},xMin:{face:'se',dx:1,dy:0},xMax:{face:'nw',dx:-1,dy:0}};
-function addSeat(o,fraction=.5){let back=o.back||'yMin',dir=seatFacing[back],x=o.x+o.w*fraction,y=o.y+o.d*fraction;if(back==='yMin'||back==='yMax')y=back==='yMin'?o.y+o.d-.12:o.y+.12;else x=back==='xMin'?o.x+o.w-.12:o.x+.12;seats.push({x,y,z:12,face:dir.face,dx:dir.dx,dy:dir.dy,owner:o,id:'seat-'+seats.length,depth:o.x+o.y+(o.w+o.d)*.5+.015})}
+function addSeat(o,fraction=.5){let back=o.back||'yMin',dir=seatFacing[back],x=o.x+o.w*fraction,y=o.y+o.d*fraction;if(back==='yMin'||back==='yMax')y=back==='yMin'?o.y+o.d-.12:o.y+.12;else x=back==='xMin'?o.x+o.w-.12:o.x+.12;x-=dir.dx*.105;y-=dir.dy*.105;seats.push({x,y,z:7,face:dir.face,dx:dir.dx,dy:dir.dy,owner:o,id:'seat-'+seats.length,depth:o.x+o.y+(o.w+o.d)*.5+.015})}
 function loungeGroup(x,y,color='#246353'){
  let sofa=add('sofa',x,y,2.9,.9,{color,accent:'#d2ba7d',back:'yMin'});for(let p of [.20,.50,.80])addSeat(sofa,p);
  let a=add('chair',x-.95,y+1.45,.85,.9,{color,back:'xMin'}),b=add('chair',x+3.05,y+1.45,.85,.9,{color,back:'xMax'});addSeat(a);addSeat(b);
@@ -445,7 +445,7 @@ case 'sofa':case 'chair':case 'gardenChair':case 'bench':{
  if(alongX&&w>1.6){let count=type==='sofa'?3:2;for(let i=0;i<count;i++){let step=(w-.16)/count;cushion(c,x+.08+i*step,y+.07,step-.04,d-.15,16,color)}}else cushion(c,x+.08,y+.08,w-.16,d-.16,16,color);
  let bx=x,by=y,bw=w,bd=.21;if(back==='yMax')by=y+d-.21;if(back==='xMin'){bw=.21;bd=d}if(back==='xMax'){bx=x+w-.21;bw=.21;bd=d}
  box(c,bx,by,bw,bd,14,21,shade(color,1.2),shade(color,.7),shade(color,.8));box(c,bx+.025,by+.025,bw-.05,bd-.05,34,2,'#b89e6b');
- if(type==='sofa'||type==='chair'){if(alongX){box(c,x,y+.18,.15,d-.22,14,10,shade(color,1.2));box(c,x+w-.15,y+.18,.15,d-.22,14,10,shade(color,1.2))}else{box(c,x+.18,y,w-.22,.13,14,10,shade(color,1.2));box(c,x+.18,y+d-.13,w-.22,.13,14,10,shade(color,1.2))}}
+ if(type==='sofa'||type==='chair'){if(alongX){box(c,x,y+.18,.15,d-.22,14,10,shade(color,1.2));box(c,x+w-.15,y+.18,.15,d-.22,14,10,shade(color,1.2))}else{let edgeX=x+(back==='xMax'?.04:.18);box(c,edgeX,y,w-.22,.13,14,10,shade(color,1.2));box(c,edgeX,y+d-.13,w-.22,.13,14,10,shade(color,1.2))}}
  break}
 
 case 'coffee':shadow(c,x,y,w,d);box(c,x+.15,y+.15,w-.3,d-.3,0,9,'#5a4430');box(c,x,y,w,d,9,5,'#a48655','#5d4930','#826c47');box(c,x+.08,y+.08,w-.16,d-.16,14,1,'#d1c4a4');box(c,x+.25,y+.22,.34,.42,15,1,'#f0e7cb');box(c,x+.75,y+.26,.22,.22,15,4,'#455e4d');break;
@@ -484,7 +484,55 @@ function drawHeadgear(c,look,build,row,hx,hy){
  if(hat>=0)layer(hat);
  if(look.headset==='headset')layer(5);
 }
-function initSprites(){return Promise.all(Object.entries(SPRITE_TEXTURES).map(([k,src])=>new Promise((res,rej)=>{let im=new Image();im.onload=()=>{spriteImages.set(k,im);res()};im.onerror=()=>rej(new Error('Unable to load sprite '+k));im.src=src;}))).then(()=>{return Promise.all(CATALOG.filter(i=>i.art?.kind==='sheet').flatMap(i=>['broad','slim'].map(async build=>{const im=await window.PUAvatarCosmetics.variant(build,i.id,k=>spriteImages.get(k),OVERLAY_ANCHORS);if(im)spriteImages.set(build+'/'+i.id,im)}))).then(()=>{spritesReady=true})})}
+// Replace only the four seated frames before shop variants are generated.
+const seatLayers={"broad": ["bag-backpack", "bag-satchel", "body-deep", "body-light", "bottom-denim", "bottom-pants", "bottom-shorts-tone", "bottom-shorts", "face-glasses", "face-shades", "guest-white-bottom", "guest-white-shoes", "guest-white-top", "hair-ash", "hair-auburn", "hair-short", "hair-spiky", "head-cap", "head-gold", "head-navy", "held-deck", "held-flowers", "held-present", "held-teddy", "held-tote", "npc-suit", "shoes-normal", "shoes-red", "shoes-slippers-tone", "shoes-slippers", "shoes-teal", "top-blue", "top-gold", "top-olive", "top-teal", "top-violet", "top-white", "top-wine", "wrist-silver", "wrist-watch", "bag-harvest"], "slim": ["accessory-apron", "accessory-emerald", "bag-backpack", "bag-satchel", "body-brown", "body-light", "bottom-black", "bottom-denim", "face-glasses", "face-shades", "hair-brunette", "hair-copper", "hair-pony", "hair-short", "held-cup", "held-deck", "held-flowers", "held-present", "held-teddy", "held-tote", "shoes-brown", "shoes-normal", "shoes-slippers-tone", "shoes-slippers", "top-indigo", "top-rose", "top-singlet-tone", "top-singlet", "top-teal", "top-white", "top-wine", "wrist-silver", "wrist-watch", "bag-harvest"]};
+for(const build of Object.keys(seatLayers)){
+ const url=new URL('sit-'+build+'.png?v=1',document.currentScript.src);
+ SPRITE_TEXTURES['sit-'+build]=url.href;
+}
+const seatSprites=new Map();
+function applySeatFrames(){
+ for(const [build,layers] of Object.entries(seatLayers)){
+  const atlas=spriteImages.get('sit-'+build);
+  if(!atlas)continue;
+  layers.forEach((name,i)=>{
+   seatSprites.set(build+'/'+name,{img:atlas,x:i%10*288,y:Math.floor(i/10)*800});
+  });
+  for(const row of OVERLAY_ANCHORS[build]){
+   for(let f=12;f<16;f++)row[f][1]-=3;
+  }
+ }
+}
+function seatedSheet(key){
+ const tile=seatSprites.get(key);
+ if(!tile)return null;
+ if(!tile.sheet){
+  const sheet=document.createElement('canvas');
+  sheet.width=288;sheet.height=800;
+  sheet.getContext('2d').drawImage(tile.img,tile.x,tile.y,288,800,0,0,288,800);
+  tile.sheet=sheet;
+ }
+ return tile.sheet;
+}
+async function initSprites(){
+ await Promise.all(Object.entries(SPRITE_TEXTURES).map(([k,src])=>new Promise((res,rej)=>{
+  const im=new Image();
+  im.onload=()=>{spriteImages.set(k,im);res()};
+  im.onerror=()=>k.startsWith('sit-')?res():rej(new Error('Unable to load sprite '+k));
+  im.src=src;
+ })));
+ applySeatFrames();
+ await Promise.all(CATALOG.filter(i=>i.art?.kind==='sheet').flatMap(i=>['broad','slim'].map(async build=>{
+  const key=build+'/'+i.id;
+  const im=await window.PUAvatarCosmetics.variant(build,i.id,k=>spriteImages.get(k),OVERLAY_ANCHORS);
+  if(im)spriteImages.set(key,im);
+  if(spriteImages.has('sit-'+build)){
+   const alt=await window.PUAvatarCosmetics.variant(build,i.id,seatedSheet,OVERLAY_ANCHORS,true);
+   if(alt)seatSprites.set(key,{img:alt,x:0,y:0});
+  }
+ })));
+ spritesReady=true;
+}
 const spriteClips={idle:{offset:0,frames:4,fps:6},walk:{offset:4,frames:8,fps:10},sit:{offset:12,frames:4,fps:5},talk:{offset:16,frames:4,fps:6},wave:{offset:20,frames:6,fps:10}};
 const spriteRows={s:0,sw:1,w:2,nw:3,n:4,ne:5,e:6,se:7};
 function visibleHeld(look,defaultDeck=false){const held=look.held||(defaultDeck?'held-deck':'');return held==='held-deck'&&look.bag?'':held}
@@ -501,7 +549,9 @@ function avatar(c,sx,sy,art,walking=false,sitting=false,facing='se',scale=1.9,ph
  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';let x=sx-32*scale,y=sy-46*scale;
  c.translate(x,y);c.scale(scale,scale);
  const sw=CELL.w*CELL.res,sh=CELL.h*CELL.res;
- for(let slot of ['body','shoes','bottom','top','accessory','bag','hair','headwear','face','wrist','held']){let id=slot==='held'?visibleHeld(look):look[slot];if(!id)continue;if(look.body && look.body!=='body-light' && spriteImages.has(build+'/'+id+'-tone'))id+='-tone';let im=spriteImages.get(build+'/'+id);if(im)c.drawImage(im,fr*sw,row*sh,sw,sh,CELL.x,CELL.y,CELL.w,CELL.h)}
+ for(let slot of ['body','shoes','bottom','top','accessory','bag','hair','headwear','face','wrist','held']){let id=slot==='held'?visibleHeld(look):look[slot];if(!id)continue;if(look.body && look.body!=='body-light' && spriteImages.has(build+'/'+id+'-tone'))id+='-tone';const tile=sitting&&seatSprites.get(build+'/'+id);
+  if(tile){c.drawImage(tile.img,tile.x+frame*sw,tile.y+row*sh,sw,sh,CELL.x,CELL.y,CELL.w,CELL.h);continue}
+  let im=spriteImages.get(build+'/'+id);if(im)c.drawImage(im,fr*sw,row*sh,sw,sh,CELL.x,CELL.y,CELL.w,CELL.h)}
  const [hx,hy]=OVERLAY_ANCHORS[build][row][fr];
  const layer=i=>c.drawImage(spriteImages.get('jewelry'),72*row,72*i,72,72,hx-18,hy-(build==='slim'?23:22),36,36);
  if(look.necklace==='chain-necklace')layer(6);
@@ -527,12 +577,25 @@ let speechLayer=[];
 function drawSpeechBubble(c,n,x,y,isPlayer){let msg=n.speech;if(!msg)return;let lines=[];while(msg.length>29){let j=msg.lastIndexOf(' ',29);if(j<1)j=29;lines.push(msg.slice(0,j));msg=msg.slice(j).trim()}lines.push(msg);c.save();c.font='12px system-ui';let bw=Math.max(...lines.map(v=>c.measureText(v).width))+18,bh=lines.length*15+12;let bx=x-bw/2,by=y-100-bh;
  c.shadowColor='#10231b88';c.shadowBlur=4;c.fillStyle=isPlayer?'#f1e8d1':'#eee4cc';c.beginPath();c.roundRect(bx,by,bw,bh,4);c.fill();c.shadowBlur=0;c.strokeStyle='#998254';c.lineWidth=.75;c.stroke();poly(c,[[x-5,y-100],[x+5,y-100],[x,y-94]],'#eee4cc');lines.forEach((v,i)=>text(c,v,x,by+11+i*15,12,'#27372d','center','500'));c.restore();
 }
+// Redraw only the furniture edges between the viewer and a seated player.
+function seatForeground(c,o){
+ const {x,y,w,d,back,type}=o;
+ const col=o.color||(type==='gardenChair'?'#9f8d65':'#5c7461');
+ if(back==='xMax'||back==='yMax'){
+  const along=back==='yMax',bx=along?x:x+w-.21,by=along?y+d-.21:y;
+  const bw=along?w:.21,bd=along?.21:d;
+  box(c,bx,by,bw,bd,14,21,shade(col,1.2),shade(col,.7),shade(col,.8));
+  box(c,bx+.025,by+.025,bw-.05,bd-.05,34,2,'#b89e6b');
+ }
+ if(type==='chair')box(c,x+(back==='xMax'?.04:.18),y+d-.13,w-.22,.13,14,10,shade(col,1.2));
+}
 function drawPerson(c,n,isPlayer=false,isBot=false){let anchor=seatVisual(n),[x,y]=project(n.x,n.y,anchor.z);let opacity=isBot?visitorOpacity(n):1;if(opacity<=0)return;c.save();c.globalAlpha*=opacity;
  if(!anchor.sit){ellipse(c,x,y+3,12,5,'#0d1c1655');if(isPlayer)ellipse(c,x,y+2,17,8,null,'#e5c781')}
  let art=isPlayer?playerArt():artFor(n),sitting=anchor.sit,walking=!!n.walk,face=n.facing||'se',nearby=Math.hypot(player.x-n.x,player.y-n.y)<3.3,clock=isPlayer?now:simClock,speaking=n.speech&&clock<n.speechUntil,activeTalk=isPlayer?speaking:clock<(n.talkUntil||0);
  const pose=n.id==='welcome'?bowAmount():bowPose(n.farewellStart,simClock);
   if(pose>0)drawBowing(c,x,y,art,face,pose);else avatar(c,x,y,art,walking,sitting,face,1.88,n.phase||0,activeTalk?'talk':'idle');
- let name=isPlayer?identity.username:n.id==='welcome'?'Elias · Welcome':n.name,ly=y-(sitting?56:81),w=0;
+ if(sitting&&anchor.seat)seatForeground(c,anchor.seat.owner);
+ let name=isPlayer?identity.username:n.id==='welcome'?'Elias · Welcome':n.name,ly=y-(sitting?92:81),w=0;
  if(n.producer&&simClock<n.smileUntil){
   const lift=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.sin((n.smileUntil-simClock)*.004)*2;
   c.save();c.translate(x+29,y-53+lift);
@@ -577,7 +640,7 @@ function render(t){now=t;if(document.body.classList.contains("pu-entry-active"))
  for(let e of scene)e.o?furniture(ctx,e.o):e.sweep?drawSweepBot(ctx,e.n):drawPerson(ctx,e.n,e.isPlayer,e.bot);
  // Bubbles on a separate layer stay legible above people and scenery.
  for(let item of speechLayer){ctx.save();ctx.globalAlpha*=item.opacity;drawSpeechBubble(ctx,item.n,item.x,item.y,item.isPlayer);ctx.restore()}
- for(const seat of seats)if(visible(seat.x,seat.y)){let p=project(seat.x,seat.y,seat.z);hits.push({id:'seat',x:p[0]-16,y:p[1]-10,w:32,h:22,seat})}
+ for(const seat of seats)if(visible(seat.x,seat.y)){let p=project(seat.x,seat.y,21);hits.push({id:'seat',x:p[0]-16,y:p[1]-10,w:32,h:22,seat})}
  ctx.restore();if(t-lastHUD>180){lastHUD=t;drawMiniMap();$('#crowdStatus').textContent=bots.length+' simulated · '+Math.round(frameRate)+' FPS';$('#visibleStatus').textContent=scene.filter(e=>e.bot&&!e.n.producer).length+' in view'}requestAnimationFrame(render)
 }
 
@@ -603,11 +666,11 @@ function seatApproach(seat){
  if(dep[id]>37)continue;for(let [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){let nx=gx+dx,ny=gy+dy;if(nx<0||ny<0||nx>=N||ny>=N)continue;let k=idx(nx,ny);if(from[k]!==-2||!pvalid(ox+nx*step,oy+ny*step))continue;from[k]=id;dep[k]=dep[id]+1;q[count++]=k}}
  if(!targets.size)return null;let best=searchFrom(Math.floor(player.x),Math.floor(player.y),targets);if(!best)return null;let micro=[],id=best.micro;while(from[id]!==-1){id=from[id];micro.push({x:ox+(id%N)*step,y:oy+Math.floor(id/N)*step})}best.front=micro.length?micro[micro.length-1]:{x:best.xx+.5,y:best.yy+.5};best.exitPath=[{x:best.xx+.5,y:best.yy+.5},...micro.slice(0,-1)].reverse();if(!micro.length)best.exitPath=[];best.path.push(...micro);return best;
 }
-function stand(after=null){if(seatMotion){if(after){if(seatMotion.kind==='stand')seatMotion.after=after;else seatMotion.after=()=>stand(after)};return false}if(!player.sit){after?.();return true}let seat=player.sit;seatMotion={kind:'stand',seat,from:{x:player.x,y:player.y,z:seat.z-9},to:{...seat.front,z:0},t:0,duration:.38,after};player.sit=null;route=[];arrival=null;marker=null;player.facing=seat.face;return false}
-function beginSit(seat,best){let exit={x:best.xx+.5,y:best.yy+.5};let finalSeat={...seat,exit,front:best.front,exitPath:best.exitPath};seatMotion={kind:'sit',seat:finalSeat,from:{x:player.x,y:player.y,z:0},to:{x:seat.x,y:seat.y,z:seat.z-9},t:0,duration:.38};player.facing=seat.face;player.walk=false}
+function stand(after=null){if(seatMotion){if(after){if(seatMotion.kind==='stand')seatMotion.after=after;else seatMotion.after=()=>stand(after)};return false}if(!player.sit){after?.();return true}let seat=player.sit;seatMotion={kind:'stand',seat,from:{x:player.x,y:player.y,z:seat.z-3},to:{...seat.front,z:0},t:0,duration:.38,after};player.sit=null;route=[];arrival=null;marker=null;player.facing=seat.face;return false}
+function beginSit(seat,best){let exit={x:best.xx+.5,y:best.yy+.5};let finalSeat={...seat,exit,front:best.front,exitPath:best.exitPath};seatMotion={kind:'sit',seat:finalSeat,from:{x:player.x,y:player.y,z:0},to:{x:seat.x,y:seat.y,z:seat.z-3},t:0,duration:.38};player.facing=seat.face;player.walk=false}
 function animateSeat(dt){if(!seatMotion)return false;let m=seatMotion;m.t=Math.min(1,m.t+Math.max(0,dt)/m.duration);let e=m.t*m.t*(3-2*m.t);player.x=m.from.x+(m.to.x-m.from.x)*e;player.y=m.from.y+(m.to.y-m.from.y)*e;player.walk=false;player.facing=m.seat.face;
  if(m.t>=1){seatMotion=null;if(m.kind==='sit'){player.sit=m.seat;notify('You are seated. Tap another spot to stand.');m.after?.()}else{player.sit=null;startRoute([...m.seat.exitPath],()=>{notify('You stood up.');m.after?.()})}}return true}
-function seatVisual(n){if(n!==player)return{z:0,sit:!!n.sit};if(seatMotion){let m=seatMotion,e=m.t*m.t*(3-2*m.t),sit=m.kind==='sit'?m.t>.48:m.t<.52,base=m.from.z+(m.to.z-m.from.z)*e;return{z:base+(sit?9:0),sit,seat:m.seat,depth:m.kind==='sit'&&m.t>.34||m.kind==='stand'&&m.t<.66?m.seat.depth:null}}return n.sit?{z:n.sit.z,sit:true,seat:n.sit,depth:n.sit.depth}:{z:0,sit:false}}
+function seatVisual(n){if(n!==player)return{z:0,sit:!!n.sit};if(seatMotion){let m=seatMotion,e=m.t*m.t*(3-2*m.t),sit=m.kind==='sit'?m.t>.48:m.t<.52,base=m.from.z+(m.to.z-m.from.z)*e;return{z:base+(sit?3:0),sit,seat:m.seat,depth:m.kind==='sit'&&m.t>.34||m.kind==='stand'&&m.t<.66?m.seat.depth:null}}return n.sit?{z:n.sit.z,sit:true,seat:n.sit,depth:n.sit.depth}:{z:0,sit:false}}
 function startRoute(path,cb){route=path;arrival=cb;marker=path.length?path[path.length-1]:null;if(path.length){if(fitScale*zoom<.58)centerPlayer(true);else follow=true}else{arrival=null;cb?.()}}
 function walkTo(x,y,cb=null,near=false){releaseStick();if(seatMotion||player.sit){stand(()=>walkTo(x,y,cb,near));return true}let path=near?nearestPath(x,y)?.path:findPath(x,y);if(path===null||path===undefined){notify('That spot is blocked. Try an open walkway.');return false}startRoute(path,cb);return true}
 function goNPC(n){$('#places').hidden=true;if(Math.hypot(player.x-n.x,player.y-n.y)<1.8&&!player.sit&&!seatMotion){route=[];marker=null;arrival=null;openNPC(n)}else walkTo(n.x,n.y,()=>openNPC(n),true)}

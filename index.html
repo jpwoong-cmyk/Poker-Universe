@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="AI/ai-selector.css">
 <link rel="stylesheet" href="css/creator-brand.css?v=plaza-brand-16">
 <link rel="stylesheet" href="plaza/plaza.css?v=3d-sprites-1">
-<link rel="stylesheet" href="entrance/entrance.css?v=3d-sprites-1">
+<link rel="stylesheet" href="entrance/entrance.css?v=arrival22">
 <script>
  // Choose the return screen before first paint; ordinary visits keep the aisle.
  (()=>{const q=new URLSearchParams(location.search);if(q.get('plaza')==='return'&&!q.has('entry')&&!q.has('return'))document.documentElement.classList.add('pu-plaza-return')})();
@@ -43,7 +43,20 @@
 <section id="puEntrance" class="pu-entrance" aria-label="Poker Universe arrival">
  <canvas id="puCorridor" aria-hidden="true"></canvas>
  <div class="entry-film-shade"></div>
- <div class="entry-top"><img src="j.brand.png" alt="jDeaMouse" class="entry-mark"><span>POKER UNIVERSE</span><button id="entrySkip" type="button" hidden>Skip entrance →</button></div>
+ <div class="entry-top"><img src="j.brand.png" alt="jDeaMouse" class="entry-mark"><span>POKER UNIVERSE</span><button type="button" id="arrivalOptions" aria-haspopup="dialog" aria-label="Entrance settings">Settings</button>
+<dialog id="arrivalDialog" aria-labelledby="arrivalTitle">
+ <form id="arrivalPrefs" method="dialog">
+  <h2 id="arrivalTitle">Entrance settings</h2>
+  <label>Brightness<input type="range" name="light" min="60" max="130"><output></output></label>
+  <label>Shadows<input type="range" name="shadow"><output></output></label>
+  <label>Backlight<input type="range" name="rim"><output></output></label>
+  <label>Reflections<input type="range" name="reflection"><output></output></label>
+  <label>Walking motion<input type="checkbox" name="walk"></label>
+  <label>Cinematic framing &amp; doors<input type="checkbox" name="cinema"></label>
+  <small>Saved on this device. Reduced motion takes priority.</small>
+  <footer><button class="entry-link" type="reset">Reset</button><button class="entry-primary" type="submit">Done</button></footer>
+ </form>
+</dialog><button id="entrySkip" type="button" hidden>Skip entrance →</button></div>
  <div id="entryView" class="entry-view">
   <div class="entry-returning" role="status">Returning to the Grand Plaza…</div>
   <div class="entry-welcome"><p class="entry-kicker">THE GRAND PLAZA</p><h1>Welcome to<br>Poker Universe.</h1><p>One familiar deck. A universe of possibilities.</p><button id="entryStart" class="entry-primary" type="button">Begin the experience →</button><button id="entrySilent" class="entry-link" type="button">Continue without sound</button><p id="entryBootStatus" role="status">Preparing the entrance…</p></div>
@@ -95,10 +108,10 @@
 <script defer src="plaza/wallet.js?v=17"></script>
 <script defer src="plaza/cosmetic-catalog.js?v=pu20"></script>
 <script defer src="plaza/cosmetics-api.js?v=pu20"></script>
-<script defer src="plaza/avatar-cosmetics.js?v=pu20"></script>
+<script defer src="plaza/avatar-cosmetics.js?v=pu22"></script>
 <script defer src="plaza/cosmetic-ui.js?v=pu20"></script>
-<script defer src="plaza/plaza.js?v=pu21"></script>
-<script type="module" src="entrance/entrance.js?v=pu204"></script>
+<script defer src="plaza/plaza.js?v=pu22"></script>
+<script type="module" src="entrance/entrance.js?v=arrival22"></script>
 </body>
 </html>
 

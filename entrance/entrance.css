@@ -51,3 +51,25 @@
 @media(prefers-reduced-motion:reduce){.pu-entrance,.entry-black,.entry-auth,.entry-primary,.entry-link,.entry-secondary{animation:none!important;transition:none!important}}
 
 .entry-auth h1:focus{outline:none}
+
+.entry-top #entrySkip{margin-left:0}
+.pu-entrance.auth #arrivalOptions{display:none}
+.entry-top #arrivalOptions,.entry-top #entrySkip,.entry-film-controls button{background:#07141dde;color:#f0d9a9;border:1px solid #dfc39480}
+.entry-top #arrivalOptions:hover,.entry-top #entrySkip:hover{background:#203d42}
+#arrivalDialog{position:fixed;inset:auto max(12px,4vw) auto auto;top:max(72px,10vh);width:min(390px,94vw);max-height:80dvh;margin:0;box-sizing:border-box;background:#0a1922f7;border:1px solid #bba676;padding:clamp(14px,3vw,25px);color:#f7edda;letter-spacing:normal;font:14px/1.45 system-ui;overflow:auto}
+#arrivalDialog::backdrop{background:#01091026}
+#arrivalPrefs h2{font:normal 27px Georgia,serif;margin:0 0 10px}
+#arrivalPrefs label{display:flex;align-items:center;gap:8px;min-height:46px;border-top:1px solid #ffffff1c}
+#arrivalPrefs input{accent-color:#e8cd91;margin-left:auto;min-width:0}
+#arrivalPrefs input[type=range]{width:43%}
+#arrivalPrefs input[type=checkbox]{width:20px;height:20px}
+#arrivalPrefs output{min-width:40px;text-align:right;font-variant-numeric:tabular-nums;color:#f3d59d}
+#arrivalPrefs footer{display:flex;justify-content:space-between;margin-top:15px}
+#arrivalPrefs button{margin:0}
+#arrivalPrefs small{color:#bfcdd2}
+.entry-welcome{text-shadow:0 2px 12px #000,0 2px 40px #000}
+.entry-film-shade{background:linear-gradient(0deg,#030a11eb,transparent 39%,transparent 81%,#010b1388)}
+.pu-entrance:has(.entry-welcome) .entry-film-shade{background:linear-gradient(0deg,#020b12f7,transparent 62%),linear-gradient(90deg,#030d16ac,transparent 68%)}
+.entry-welcome .entry-link{color:#fae0ad}
+@media(max-width:520px){.entry-top:has(#entrySkip:not([hidden]))>span{display:none}.entry-subtitle{box-sizing:border-box;width:92vw}.entry-welcome h1{font-size:clamp(40px,12vw,62px)}}
+@media(max-height:500px){#arrivalDialog{top:5vh;max-height:90dvh}.entry-welcome{margin:auto 0}.entry-welcome h1{font-size:35px;margin:5px 0}.entry-welcome p{margin:4px 0}.entry-welcome .entry-link{display:inline-block}.entry-subtitle{bottom:55px;font-size:15px;padding:4px 9px}.entry-film-controls{bottom:6px}}

@@ -1,6 +1,6 @@
 import {getSession,setSession,request} from '../core/pu-api.js?v=16';
 import {characterRequest} from '../core/pu-character.js';
-import {makeCorridor} from './corridor.js';
+import {makeCorridor} from './corridor.js?v=arrival22';
 import {enterPlazaMusic,leavePlazaMusic,silencePlazaMusic} from '../plaza/music.js?v=1';
 import {narrationURL,subtitleCues,silentDuration} from './timing.js?v=grand-arrival-1';
 const $=id=>document.getElementById(id),entry=$('puEntrance'),view=$('entryView'),shell=document.querySelector('.shell'),plaza=window.PUPlazaIdentity;
@@ -30,7 +30,7 @@ function lock(b,status,fn){return async e=>{e.preventDefault();if(busy)return;bu
 function passOK(s){return /^[a-z0-9]{6}$/i.test(s)&&/[a-z]/i.test(s)&&/[0-9]/.test(s)}
 let skipTimer=0,guestSkipReady=false;
 function updateSkip(){ $('entrySkip').hidden=!(phase==='welcome'&&profile||phase==='film'&&(profile||guestSkipReady)); }
-function stopFilm(){clearTimeout(skipTimer);guestSkipReady=false;$('entrySkip').hidden=true;run++;cancelAnimationFrame(filmFrame);if(audio){audio.pause();audio.removeAttribute('src');audio.load();audio=null}$('entrySubtitle').hidden=true;$('entryFilmControls').hidden=true}
+function stopFilm(){$('arrivalDialog').close();clearTimeout(skipTimer);guestSkipReady=false;$('entrySkip').hidden=true;run++;cancelAnimationFrame(filmFrame);if(audio){audio.pause();audio.removeAttribute('src');audio.load();audio=null}$('entrySubtitle').hidden=true;$('entryFilmControls').hidden=true}
 async function lookup(){profile=null;lookupError='';if(getSession())try{profile=await characterRequest()}catch(e){if(e.status!==401)lookupError=e.message}
  updateSkip();return profile}
 function showEntry(){leavePlazaMusic();if(!entry.hidden&&!entry.classList.contains('leaving'))return;previousFocus=document.activeElement;entry.hidden=false;entry.classList.remove('leaving');document.body.classList.add('pu-entry-active');shell.inert=true}
@@ -127,7 +127,8 @@ function startFilm(withSound){
 window.PUEntrance={openAuth:(start,after)=>{if(busy)return;entryAfter=typeof after==='function'?after:null;profile=null;lookupError='';showAuth(start);},logout};
 window.addEventListener('message',async e=>{if(e.origin!==location.origin||e.source!==$('plazaServiceFrame').contentWindow||e.data?.type!=='pu-session-changed')return;await lookup();if(!profile){$('plazaService').close();plaza.enterGuest();showAuth()}else if(!profile.appearance){$('plazaService').close();showEntry();showCreate(true)}});
 window.addEventListener('storage',e=>{if(e.key==='poker-universe.session.v1'&&!getSession()&&phase==='plaza'&&plaza.current().mode==='player'){profile=null;plaza.enterGuest();if($('plazaService').open)$('plazaService').close();if($('dialog').open)$('dialog').close();showAuth()}});
-entry.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const controls=[...entry.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled])')].filter(n=>n.getClientRects().length);if(!controls.length)return;const a=controls[0],b=controls.at(-1);if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}});
+$('arrivalOptions').onclick=()=>$('arrivalDialog').showModal();
+entry.addEventListener('keydown',e=>{if($('arrivalDialog').open)return;if(e.key!=='Tab')return;const controls=[...entry.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled])')].filter(n=>n.getClientRects().length);if(!controls.length)return;const a=controls[0],b=controls.at(-1);if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}});
 async function resumePlaza(){
  await lookupPromise;
  if(profile?.appearance){await enter(profile);return}

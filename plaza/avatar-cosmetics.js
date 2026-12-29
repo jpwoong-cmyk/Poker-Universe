@@ -5,8 +5,8 @@ window.PUAvatarCosmetics=(()=>{
  const variants=new Map();
  let logoPromise;
  function logo(){return logoPromise??=new Promise(resolve=>{let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=new URL('j.brand.png',document.baseURI)})}
- function variant(build,id,load,anchors){
-  let key=build+'/'+id,art=byId.get(id)?.art;
+ function variant(build,id,load,anchors,seated=false){
+  let key=(seated?'sit/':'')+build+'/'+id,art=byId.get(id)?.art;
   if(art?.kind!=='sheet')return null;
   if(!variants.has(key))variants.set(key,(async()=>{
    const base=await load(build+'/'+art.base[build]);
@@ -22,8 +22,8 @@ window.PUAvatarCosmetics=(()=>{
     }c.putImageData(d,0,0);
    }
    if(art.logo){const mark=await logo();if(mark){c.imageSmoothingEnabled=false;
-    for(let row of [0,1,2,6,7])for(let frame=0;frame<26;frame++){
-     const [hx,hy]=anchors[build][row][frame];const width=row===2||row===6?3:5;
+    for(let row of [0,1,2,6,7])for(let frame=0;frame<(seated?4:26);frame++){
+     const [hx,hy]=anchors[build][row][seated?frame+12:frame];const width=row===2||row===6?3:5;
      c.save();c.globalAlpha=.95;if(id==='tee-logo-black')c.filter='brightness(0) invert(1)';
      c.drawImage(mark,frame*72+Math.round(2*(hx-14)-width),row*100+Math.round(2*(hy+9)),width*2,10);c.restore();
     }
