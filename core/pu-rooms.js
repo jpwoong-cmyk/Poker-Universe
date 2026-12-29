@@ -1,3 +1,4 @@
+import * as classic from './classic-match.js?v=27';
 import {request,getSession,signInUrl,roomUrl,byId,element,button,poll} from "./pu-api.js?v=16";
 import {multiplayer} from "./multiplayer.js?v=classic-tables-1";
 import {mountPatio} from "./classics-patio.js?v=classic-tables-1";
@@ -52,7 +53,7 @@ function setClassicView(id,waiting){
   $("patio-view").hidden=!isPatio;
   if(isPatio&&!patio)patio=mountPatio($("patio-canvas"),$("patio-reset"),$("patio-left"),$("patio-right"));
   if(isPatio)patio.draw();
-  $("engine-note").textContent=classicGame(id)?"Wins and losses only. No real-money wagering, chips or balances. Multiplayer waiting rooms are live; gameplay is not connected yet.":"Multiplayer waiting rooms are live. Matches cannot start until each multiplayer game engine is released.";
+  $("engine-note").textContent=classicGame(id)?classic.rules[id]+" Free entry. Table points expire and cannot convert to PU.":id?"Free entry. Multiplayer gameplay and rewards are locked until server verification is available.":"Free entry. Play Classics with a full table. WAR and Black or Red have waiting rooms only.";
 }
 $("sign-in").href=signInUrl();
 const status=s=>$("status").textContent=s;
@@ -83,7 +84,7 @@ function applyTheme(id,waiting=false){
   back.hidden=!t.back;
   if(t.back){back.href=t.back;back.textContent=t.backLabel;}
 }
-function endWatch(){stop();epoch++;}
+function endWatch(){classic.disconnect();stop();epoch++;}
 function showCreate(open,focus=false){
   const toggleable=Boolean(scope)||compactRooms.matches;
   createOpen=toggleable?open:true;
@@ -214,6 +215,7 @@ function renderRoom(r){
     players.forEach((el,i)=>seatPosition(el,(i-mine+r.capacity)%r.capacity,r.capacity));
   }
   $("players").replaceChildren(...players);
+  classic.attach(r);
 }
 function watch(r,focus=true){
   endWatch();renderRoom(r);history.replaceState(null,"",activeUrl(r));
@@ -288,12 +290,13 @@ async function leave(url,closeOnly=false){
 }
 window.PUPlazaLifecycle={
   beforeClose:()=>leave(null,true),
-  confirmation:()=>active?(active.is_host?"Close the room for everyone and return to the plaza?":"Leave this waiting room and return to the plaza?"):""
+  confirmation:()=>classic.playing()?"Leave and end the match for everyone without a payout?":active?(active.is_host?"Close the room for everyone and return to the plaza?":"Leave this waiting room and return to the plaza?"):""
 };
-$("leave").onclick=()=>leave();
+const acceptLeave=()=>!classic.playing()||confirm("Leave and end the match for everyone without a payout?");
+$("leave").onclick=()=>{if(acceptLeave())leave()};
 document.querySelectorAll("[data-leave]").forEach(a=>a.addEventListener("click",e=>{
   if(!active||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-  e.preventDefault();leave(a.href);
+  e.preventDefault();if(acceptLeave())leave(a.href);
 }));
 applyTheme(scope);
 if(!getSession()){gate();status("");}

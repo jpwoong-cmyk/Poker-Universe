@@ -1,0 +1,10 @@
+#waiting.playing :is(#classic-wait-stage,#players,#room-code,#ready,#invite,#copy,#banker-rule),
+#classic-match[hidden],#classic-start[hidden],#classic-error:empty{display:none!important}
+#classic-match{margin-block:1rem;overflow-wrap:anywhere;text-align:center}
+#classic-match h3,#classic-error,.cm-current{color:#f5d18a}
+.cm-scores,.cm-hand{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;margin-block:1rem}
+.cm-scores span{padding:.3em .6em;border-bottom:1px solid currentColor}
+#classic-match .cm-card{display:grid;place-items:center;box-sizing:border-box;min-width:0;width:clamp(44px,9vw,64px);height:clamp(62px,13vw,90px);padding:0;border:2px solid transparent;border-radius:5px;background:#fff9eb;color:#151c21;font:bold clamp(16px,3vw,22px) Georgia,serif;letter-spacing:0}
+#classic-match .cm-red{color:#ae1829}
+#classic-match button.cm-card{cursor:pointer}
+#classic-match button[aria-pressed=true]{transform:translateY(-6px);background:#ffe396;border-color:#a77a21;box-shadow:0 0 0 2px #ffdc88}

@@ -101,7 +101,8 @@ function renderWalletBody(){
    body.append(el('div',sign+formatCredits(entry.delta)+' PU Credits · '+entry.reason+' · '+date,'lookLine'));
   }
  }
- body.append(el('p','PU Credits have no cash value. Game rewards and shopping will open in later updates.'));
+ body.append(el('p','PU Credits have no cash value. Entry is free. Nine Down pays 1 PU per 10 clears, up to 5. Dai Di pays 8 / 5 / 3 / 2 by rank. Complete Ban Luck for 5 or In-Between for 3. One Classics payout per minute.'));
+ body.append(el('small','Locked until verified · WAR 15 / 5 · Black or Red 20 / 10 · Capitalism 25 / 15 (winner / other finisher).'));
  const refresh=action(body,'Refresh balance',refreshWallet,'primary');refresh.disabled=wallet.status==='loading';
 }
 function openWallet(){if(!isPlayerAccount())return;openDialog('PU Credits','Player wallet',null);renderWalletBody();refreshWallet()}
@@ -1085,7 +1086,7 @@ function openNPC(n){
    body.append(el('small','Multiplayer waiting rooms are available. The game engine is not yet connected to multiplayer.'));
  }else{
    link(actions,'View or create '+n.title+' rooms',rooms).classList.add('primary');
-   body.append(el('div','The room lobby is available; the playable classic game is coming soon.','room-note'));
+   body.append(el('div','Free entry · 100 table points. Fill the seats and mark Ready to play.','room-note'));
  }
 }
 function goShop(){let host=npcs.find(n=>n.id==='gifts');$('#places').hidden=true;walkTo(host.x,host.y,openShop,true)}
@@ -1198,7 +1199,7 @@ function openGameDirectory(){
   const entries=el('div','','directory');
   for(const id of ids){
    const n=npcs.find(n=>n.id===id),b=el('button','','destination'),info=el('span');
-   info.append(el('strong',n.title),el('small',n.coming?'Coming soon':n.ai?'Rules & AI · waiting rooms':'Waiting rooms · gameplay coming soon'));
+   info.append(el('strong',n.title),el('small',n.coming?'Coming soon':n.ai?'Rules & AI · waiting rooms':'Play Classics · free entry'));
    b.type='button';b.append(el('span',n.symbol,'sym'),info,el('span','›'));
    b.onclick=()=>{dlg.close();goNPC(n)};entries.append(b);
   }
@@ -1233,6 +1234,7 @@ function openMainMenu(){
 }
 $('#menuBtn').onclick=openMainMenu;
 $('#walletBtn').onclick=openWallet;
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='pu-classic-finished'&&isPlayerAccount())refreshWallet()});
 window.addEventListener('focus',()=>{if(isPlayerAccount())refreshWallet()});
 $('#dialogClose').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg){let r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});dlg.addEventListener('close',()=>{if(dlg.open)return;playerDialogNPC=null;playerDialogBot=null;if(!document.querySelector('dialog[open]'))canvas.focus({preventScroll:true})});
 $('#wardrobeBtn').onclick=openWardrobe;$('#crowdBtn').onclick=openCrowd;$('#helpBtn').onclick=openHelp;$('#placesBtn').onclick=()=>$('#places').hidden=!$('#places').hidden;$('#closePlaces').onclick=()=>$('#places').hidden=true;
