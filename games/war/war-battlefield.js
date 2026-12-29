@@ -1,3 +1,4 @@
+import {openDuel} from '../../core/verified-duels.js?v=28';
 import {newMatch,actor,rank,label,declarations,submitOrder,settleCombat,nextTurn} from './war-engine.js?v=rank-wrap-1';
 import {chooseWarOrder} from './war-ai.js?v=rank-wrap-1';
 import {createCard,destroyCard} from '../../cards/shared/card-core.js';
@@ -5,6 +6,7 @@ import {CARD_BY_ID} from '../../cards/shared/deck.js';
 const $=id=>document.getElementById(id);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 export function mountBattlefield(){
+  let duel=null,pending=null;
   let state=null,client=null,draft=[],busy=false,failed=false,aiError="",controller=null,session=0;
   let reveal={revealed:0,resolved:0,active:-1,playing:false};
   let drag=null,selected=null;
@@ -99,6 +101,9 @@ export function mountBattlefield(){
       :s.phase==='recovery'?'No engagement. Advance to the next turn.'
       :humanTurn()?(s.phase==='defend'?'Drag or tap a card, then its position. Choose declared ranks.':'Drag or tap a card, then its position.'):'Awaiting enemy orders.';
 
+    if(duel){
+      $('battle-mode-status').textContent=(s.receipt||'Verified Solo')+' · '+$('battle-mode-status').textContent;
+    }
     for(const [rootId,who] of [['war-enemy',1],['war-player',0]]){
       const root=$(rootId); clear(root);
       for(let i=0;i<5;i++){
@@ -194,14 +199,36 @@ export function mountBattlefield(){
   $('war-commit').addEventListener('click',async ()=>{
     if(!humanTurn()||drag)return;
     const generation=session;
+    if(duel){
+      busy=true;
+      try{
+        const packet=await duel.play(draft.slice(0,state.count));
+        if(generation!==session)return;
+        pending=packet.state;state=packet.animation;busy=false;
+        await afterDeployment();
+      }catch(e){if(generation===session){busy=false;render();$('battle-mode-status').textContent=e.message}}
+      return;
+    }
     try{state=submitOrder(state,0,draft.slice(0,state.count)); await afterDeployment(); if(generation===session) await advanceAI();}catch(e){if(generation===session)$('battle-mode-status').textContent=e.message;}
   });
   $('war-clear').addEventListener('click',()=>{if(humanTurn()){resetDraft();render();}});
-  $('war-next').addEventListener('click',()=>{if(!state||busy||reveal.playing)return; reveal={revealed:state.count,resolved:0,active:-1,playing:false}; state=state.phase==='ended'?newMatch():nextTurn(state); resetDraft(); reveal={revealed:0,resolved:0,active:-1,playing:false}; render(); advanceAI();});
+  $('war-next').addEventListener('click',async()=>{if(!state||busy||reveal.playing)return;
+    if(duel){
+      const g=session;
+      if(state.phase==='ended'){
+        busy=true;
+        try{const fresh=await openDuel('war');if(g!==session)return;duel=fresh;pending=fresh.initial}
+        catch(e){if(g===session){busy=false;$('battle-mode-status').textContent=e.message}return}
+        busy=false;
+      }
+      if(!pending)return;
+      state=pending;pending=null;resetDraft();reveal={revealed:0,resolved:0,active:-1,playing:false};render();return;
+    }
+     reveal={revealed:state.count,resolved:0,active:-1,playing:false}; state=state.phase==='ended'?newMatch():nextTurn(state); resetDraft(); reveal={revealed:0,resolved:0,active:-1,playing:false}; render(); advanceAI();});
   $('war-retry').addEventListener('click',advanceAI);
   return {
-    start(c){session++; controller?.abort(); client=c; state=newMatch(); busy=failed=false; resetDraft(); reveal={revealed:0,resolved:0,active:-1,playing:false}; $('war-connect').hidden=true; $('war-match').hidden=false; render(); advanceAI();},
-    stop(){session++; controller?.abort(); controller=null; state=client=null; busy=failed=false; resetDraft(); reveal={revealed:0,resolved:0,active:-1,playing:false}; for(const id of ['war-enemy','war-player','war-hand']) clear($(id));  $('war-connect').hidden=false; $('war-match').hidden=true;}
+    start(c,online=null){session++; controller?.abort(); client=c; duel=online;pending=null;state=duel?.initial??newMatch(); busy=failed=false; resetDraft(); reveal={revealed:0,resolved:0,active:-1,playing:false}; $('war-connect').hidden=true; $('war-match').hidden=false; render(); advanceAI();},
+    stop(){session++;duel=pending=null; controller?.abort(); controller=null; state=client=null; busy=failed=false; resetDraft(); reveal={revealed:0,resolved:0,active:-1,playing:false}; for(const id of ['war-enemy','war-player','war-hand']) clear($(id));  $('war-connect').hidden=false; $('war-match').hidden=true;}
   };
 }
 

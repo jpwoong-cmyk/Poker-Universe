@@ -102,7 +102,7 @@ function renderWalletBody(){
   }
  }
  body.append(el('p','PU Credits have no cash value. Entry is free. Nine Down pays 1 PU per 10 clears, up to 5. Dai Di pays 8 / 5 / 3 / 2 by rank. Complete Ban Luck for 5 or In-Between for 3. One Classics payout per minute.'));
- body.append(el('small','Locked until verified · WAR 15 / 5 · Black or Red 20 / 10 · Capitalism 25 / 15 (winner / other finisher).'));
+ body.append(el('small','Verified Solo · WAR 15 / 5 · Black or Red 20 / 10 (win / other finish). One duel payout per minute. AI Practice earns no PU. Capitalism is coming soon.'));
  const refresh=action(body,'Refresh balance',refreshWallet,'primary');refresh.disabled=wallet.status==='loading';
 }
 function openWallet(){if(!isPlayerAccount())return;openDialog('PU Credits','Player wallet',null);renderWalletBody();refreshWallet()}
@@ -1081,7 +1081,7 @@ function openNPC(n){
  const rooms='rooms/index.html?game='+encodeURIComponent(n.game);
  let actions=el('div','','actions');body.append(actions);
  if(n.ai){
-   link(actions,'Enter game · rules & AI',n.ai).classList.add('primary');
+   link(actions,'Enter game · Verified Solo & AI',n.ai).classList.add('primary');
    link(actions,'Multiplayer · view or create rooms',rooms);
    body.append(el('small','Multiplayer waiting rooms are available. The game engine is not yet connected to multiplayer.'));
  }else{
