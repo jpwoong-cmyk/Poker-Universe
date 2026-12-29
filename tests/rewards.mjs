@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {awards} from '../supabase/functions/poker-universe-classics/rewards.mjs';
+const match={game:'big-two',players:[110,80,90,120].map((points,uid)=>({points,uid,moves:3})),finished:true,round:3,limit:3};
+assert.deepEqual(awards(match),[5,2,3,8]);
+for(const game of ['war','black-or-red','capitalism','unknown'])assert.deepEqual(awards({...match,game}),[0,0,0,0]);
+for(const change of [{finished:false},{aborted:true},{round:1}])assert.deepEqual(awards({...match,...change}),[0,0,0,0]);
+match.players[1].points=90;
+assert.deepEqual(awards(match),[5,2,2,8]);
+match.players[0].moves=0;
+assert.deepEqual(awards(match),[0,0,0,0]);
+console.log('Reward checks passed');
