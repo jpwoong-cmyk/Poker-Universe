@@ -85,3 +85,27 @@
 @keyframes nd-type{from{opacity:0;transform:translateX(-.45em) scale(.75)}}
 @keyframes nd-drop{0%{transform:translateY(-55vh)}70%{transform:translateY(.15em)}86%{transform:translateY(-.08em)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){#nd,#nd *{transition:none!important;animation:none!important}}
+#nd[data-machine=violet]{
+ --mint:#dfbaff;--edge:#705494;
+ background:radial-gradient(ellipse at 50% 45%,#3d245a,transparent 70%),#100c1d;
+}
+#nd[data-machine=violet] .nd-grid button:enabled{background:linear-gradient(145deg,#402f56,#1c1630);box-shadow:inset 0 0 0 4px #261735,0 4px #0b0815;border-color:#725a8f}
+#nd[data-machine=violet] .nd-grid button.match{background:#502b67;color:#f6dbff;border-color:#dfafff;box-shadow:inset 0 0 20px #c896ff45}
+#nd[data-machine=violet] #nd-deck{background:#4e2b6d}
+#nd[data-machine=violet] #nd-line,#nd[data-machine=violet] .nd-start{box-shadow:0 0 16px #cb8dff44}
+#nd #nd-count{pointer-events:none;position:absolute;inset:0;z-index:25;display:grid;place-items:center;color:var(--gold);background:#07101ced}
+#nd #nd-count:empty{display:none}
+#nd #nd-count b{font:1000 min(29vw,32dvh,230px)/1 system-ui;letter-spacing:-.07em;text-shadow:0 .04em #805022;animation:nd-beat .85s ease-out both}
+#nd #nd-count.nd-go{background:none;color:var(--mint);animation:nd-vanish .5s forwards}
+#nd #nd-count.nd-go b{text-shadow:0 3px 20px #020813}
+#nd .nd-exit{position:relative;z-index:26}
+#nd #nd-idle,#nd .nd-keys{font-size:13px;color:#d0dae4}
+#nd #nd-position{font-weight:bold;font-size:clamp(20px,4vw,34px);color:var(--mint)}
+#nd kbd{padding:3px 6px;color:var(--mint);background:#06101d;border:1px solid var(--edge);border-radius:4px;letter-spacing:2px}
+#nd .nd-shortcut{position:absolute;left:0;right:0;bottom:7%;font:600 clamp(10px,1.45dvh,15px) monospace;color:var(--mint)}
+#nd .nd-draw{font:bold 12px monospace}
+#nd .nd-menu{gap:clamp(8px,1.65dvh,18px)}
+@media(pointer:coarse),(max-width:600px){#nd .nd-keys,#nd .nd-shortcut,#nd .nd-draw{display:none}}
+@keyframes nd-beat{0%{opacity:0;transform:scale(1.55)}20%,80%{opacity:1;transform:scale(1)}100%{opacity:.85;transform:scale(.94)}}
+@keyframes nd-vanish{50%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#nd #nd-count b,#nd #nd-count.nd-go{animation:none!important}}

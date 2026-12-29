@@ -11,15 +11,69 @@
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  const token=()=>sessionStorage.getItem('poker-universe.session.v1');
  let serial=0,phase,session,onWallet,clock,round,boards,state,stage,moves,started,sending,locked;
+ const endpoint='https://fbkftuscwsghpxgeqgqk.supabase.co/functions/v1/poker-universe-nine-down';
+ let machine,ticket,timer,idleTimer,deadline,watching;
+ const keys=['KeyI','KeyO','KeyP','KeyK','KeyL','Semicolon','Comma','Period','Slash'];
+ const keyNames='IOPKL;,./';
+ function stopWatching(){clearTimeout(timer);clearInterval(idleTimer);watching=false}
+ function release(){
+  stopWatching();
+  if(ticket&&session){
+   const body=JSON.stringify({action:'leave',machine,ticket});
+   fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','x-pu-session':session},body,keepalive:true}).catch(()=>{});
+  }
+  ticket=null;
+ }
+ function failure(message){
+  release();++serial;cancelAnimationFrame(clock);phase='error';
+  dialog.innerHTML='<section class="nd-menu">'+title+'<p role="alert"></p><button class="nd-start">Rejoin</button><button class="nd-leave">Leave</button></section>';
+  $('[role=alert]').textContent=message;$('.nd-start').onclick=join;$('.nd-leave').onclick=leave;$('.nd-leave').focus();
+ }
+ function remaining(){
+  const seconds=Math.ceil((deadline-performance.now())/1000);
+  if(seconds<=0){failure('Idle timeout. The machine has been released.');return}
+  const label=$('#nd-idle');if(label)label.textContent='Idle release in '+seconds+'s';
+ }
+ function watch(k,delay){
+  if(watching)return;
+  watching=true;
+  timer=setTimeout(async()=>{
+   if(!alive(k))return;
+   watching=false;
+   try{
+    const res=await request({action:'poll'},k);
+    if(alive(k))status(res,k);
+   }catch(e){if(alive(k))failure(e.message)}
+  },delay);
+ }
+ function status(res,k){
+  if(res.ahead){
+   $('#nd-position').textContent='Queue · #'+res.ahead;
+   $('#nd-wait').textContent=res.ahead===1?'You’re next. The machine opens here when it’s free.':(res.ahead-1)+' waiting before you. Keep this window open.';
+   watch(k,3600);return;
+  }
+  if(phase==='waiting'){menu('',null,null,res.seconds);return}
+  deadline=performance.now()+res.seconds*1000;
+  watch(k,6000);
+ }
+ async function join(){
+  stopWatching();ticket=crypto.randomUUID();const k=++serial;phase='waiting';
+  dialog.innerHTML='<section class="nd-menu"><small>'+machine.toUpperCase()+' TERMINAL</small>'+title+'<div id="nd-position" role="status">Checking availability…</div><p id="nd-wait"></p><button class="nd-leave">Leave</button></section>';
+  $('.nd-leave').onclick=leave;$('.nd-leave').focus();
+  try{
+   const r=await request({action:'join'},k);
+   if(alive(k))status(r,k);
+  }catch(e){if(alive(k))failure(e.message)}
+ }
  function alive(k){return k===serial&&dialog.open}
  async function request(payload,k){
   for(let attempt=0;attempt<3;attempt++){
    if(!alive(k)||session!==token())throw Error('Session changed.');
    let res,data;
    try{
-    res=await fetch('https://fbkftuscwsghpxgeqgqk.supabase.co/functions/v1/poker-universe-nine-down',{
+    res=await fetch(endpoint,{
      method:'POST',headers:{'Content-Type':'application/json','x-pu-session':session},
-     body:JSON.stringify(payload),cache:'no-store',signal:AbortSignal.timeout(4000)});
+     body:JSON.stringify({...payload,machine,ticket}),cache:'no-store',signal:AbortSignal.timeout(4000)});
     data=await res.json();
    }catch{}
    if(res?.ok&&data)return data;
@@ -29,21 +83,23 @@
   throw Error('Connection lost. Check your wallet before trying again.');
  }
  function leave(){
-  ++serial;cancelAnimationFrame(clock);dialog.close();dialog.replaceChildren();phase='closed';
+  release();++serial;cancelAnimationFrame(clock);dialog.close();dialog.replaceChildren();phase='closed';
  }
- function menu(message='',score=null,paid=null){
+ function menu(message='',score=null,paid=null,seconds=45){
+  stopWatching();
   ++serial;cancelAnimationFrame(clock);phase='menu';
-  dialog.innerHTML='<section class="nd-menu"><small>POKER UNIVERSE &nbsp; / &nbsp; ARCADE &nbsp; 01</small>'+title+
+  dialog.innerHTML='<section class="nd-menu"><small>POKER UNIVERSE &nbsp; / &nbsp; '+machine.toUpperCase()+'</small>'+title+
    (score==null?'<div class="nd-sample" aria-hidden="true"><span>A</span>'+face(1)+'<span>3</span></div><p>Tap the deck. Match the same rank or one higher or lower. Tap a panel to lock your card in place.</p><p>Draw again to discard. Your hand survives each 5-second refresh. Ace is low. Finish the minute to earn credits.</p>':
     '<div class="nd-award">'+score+' clears</div><p>+'+paid+' PU Credits</p>')+
-   '<strong>60 seconds · 1 PU per 10 clears · 5 PU max</strong><div role="status"></div><button class="nd-start">'+(score==null?'Start Game':'Play Again')+'</button><button class="nd-leave">Leave</button></section>';
+   '<strong>60 seconds · 1 PU per 10 clears · 5 PU max</strong><div class="nd-keys">Draw <kbd>E</kbd> &nbsp;·&nbsp; <kbd>123</kbd> <kbd>456</kbd> <kbd>789</kbd> &nbsp;or&nbsp; <kbd>IOP</kbd> <kbd>KL;</kbd> <kbd>,./</kbd></div><div role="status"></div><button class="nd-start">'+(score==null?'Start Game':'Play Again')+'</button><button class="nd-leave">Leave</button><div id="nd-idle"></div></section>';
+  deadline=performance.now()+seconds*1000;idleTimer=setInterval(remaining,500);watch(serial,6000);remaining();
   $('[role=status]').textContent=message;$('.nd-leave').onclick=leave;$('.nd-start').onclick=start;$('.nd-start').focus();
  }
  function tile(i){return $('#nd-t'+i)}
  function paint(){
   for(let i=0;i<9;i++){
    const button=tile(i),n=state.face[i],value=state.board[i];
-   button.innerHTML=n==null?rank(value):face(n);
+   button.innerHTML=n==null?rank(value)+'<span class="nd-shortcut">'+(i+1)+' · '+keyNames[i]+'</span>':face(n);
    button.disabled=n!=null;
    button.classList.toggle('match',n==null&&state.hand!=null&&Math.abs(value-state.hand%13)<=1);
    button.setAttribute('aria-label',n==null?'Panel '+(i+1)+', '+rank(value):'Cleared '+rank(n%13)+suit(n));
@@ -90,7 +146,7 @@
     onWallet();await wait(400);
     if(alive(k))menu('',score,r.paid);
    }
-  }).catch(e=>{if(alive(k))menu(e.message)});
+  }).catch(e=>{if(alive(k))failure(e.message)});
   if(index===11){phase='checking';$('#nd-hint').textContent='Checking your score…';return}
   await wait(reduced.matches?0:365);
   if(!alive(k))return;
@@ -110,30 +166,44 @@
  }
  async function start(){
   if(phase!=='menu')return;
-  phase='starting';const k=++serial;
+  stopWatching();phase='starting';const k=++serial;
+  $('.nd-start').disabled=true;
+  try{await request({action:'ready'},k)}catch(e){if(alive(k))failure(e.message);return}
+  if(!alive(k))return;
   dialog.innerHTML='<section class="nd-game"><header><button class="nd-exit">Leave</button>'+title+'<div><b id="nd-sec">60</b> s</div></header>'+
-   '<div class="nd-center"><div class="nd-metrics"><span>Cleared <b id="nd-score">0</b></span><span>Refresh · 5s</span></div><div class="nd-track"><i id="nd-line"></i></div>'+
+   '<div id="nd-count" role="status" aria-live="assertive"></div><div class="nd-center"><div class="nd-metrics"><span>Cleared <b id="nd-score">0</b></span><span>Refresh · 5s</span></div><div class="nd-track"><i id="nd-line"></i></div>'+
    '<div class="nd-grid">'+Array.from({length:9},(_,i)=>'<button id="nd-t'+i+'"></button>').join('')+'</div></div>'+
-   '<div class="nd-controls"><div class="nd-pair"><button id="nd-deck" aria-label="Draw another card"><b>♠</b><span id="nd-left">DRAW</span></button><div id="nd-hand" aria-live="polite"></div></div><div id="nd-hint" role="status">Preparing deck…</div></div></section>';
+   '<div class="nd-controls"><div class="nd-pair"><button id="nd-deck" aria-label="Draw another card"><b>♠</b><span class="nd-draw">E</span><span id="nd-left">DRAW</span></button><div id="nd-hand" aria-live="polite"></div></div><div id="nd-hint" role="status">Preparing deck…</div></div></section>';
   $('.nd-exit').onclick=leave;
   for(let i=0;i<9;i++)tile(i).onclick=()=>move(i);
   $('#nd-deck').onclick=()=>move(-1);
   await wait(reduced.matches?0:1190);
   if(!alive(k))return;
   try{
+   const count=$('#nd-count');
+   for(const number of ['3','2','1']){
+    count.innerHTML='<b>'+number+'</b>';await wait(1000);
+    if(!alive(k))return;
+   }
+   count.innerHTML='<small>Dealing…</small>';
    const data=await request({action:'start'},k);
    if(!alive(k))return;
+   count.innerHTML='<b>GO!</b>';count.classList.add('nd-go');setTimeout(()=>count.remove(),520);
    round=data.id;boards=data.boards;state=rules.deal(data.deck,boards[0]);
    stage=0;moves=[];sending=Promise.resolve();locked=false;phase='play';paint();started=performance.now();tick(k);$('#nd-deck').focus({preventScroll:true});
-  }catch(e){if(alive(k))menu(e.message)}
+  }catch(e){if(alive(k))failure(e.message)}
  }
  dialog.oncancel=e=>{e.preventDefault();leave()};
  dialog.onkeydown=e=>{
   if(phase!=='play'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
-  if(/^[1-9]$/.test(e.key)){e.preventDefault();move(Number(e.key)-1)}
-  if(e.code==='Space'){e.preventDefault();move(-1)}
+  const num=/^Numpad[1-9]$/.test(e.code)?Number(e.code.slice(-1)):/^[1-9]$/.test(e.key)?Number(e.key):0;
+  const panel=num?num-1:keys.indexOf(e.code);
+  if(panel>=0){e.preventDefault();move(panel)}
+  else if(e.code==='KeyE'||e.code==='Space'){e.preventDefault();move(-1)}
  };
- window.NineDown={get active(){return dialog.open},open(refresh){
-  if(dialog.open)return;session=token();onWallet=refresh;dialog.showModal();menu();
+ window.addEventListener('pagehide',()=>{if(dialog.open)leave()});
+ window.NineDown={get active(){return dialog.open},close:leave,open(refresh,which='mint'){
+  if(dialog.open)return;
+  machine=which;dialog.dataset.machine=which;session=token();onWallet=refresh;dialog.showModal();join();
  }};
 })();
