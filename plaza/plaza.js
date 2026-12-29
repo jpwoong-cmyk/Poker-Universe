@@ -609,7 +609,7 @@ function animateSeat(dt){if(!seatMotion)return false;let m=seatMotion;m.t=Math.m
  if(m.t>=1){seatMotion=null;if(m.kind==='sit'){player.sit=m.seat;notify('You are seated. Tap another spot to stand.');m.after?.()}else{player.sit=null;startRoute([...m.seat.exitPath],()=>{notify('You stood up.');m.after?.()})}}return true}
 function seatVisual(n){if(n!==player)return{z:0,sit:!!n.sit};if(seatMotion){let m=seatMotion,e=m.t*m.t*(3-2*m.t),sit=m.kind==='sit'?m.t>.48:m.t<.52,base=m.from.z+(m.to.z-m.from.z)*e;return{z:base+(sit?9:0),sit,seat:m.seat,depth:m.kind==='sit'&&m.t>.34||m.kind==='stand'&&m.t<.66?m.seat.depth:null}}return n.sit?{z:n.sit.z,sit:true,seat:n.sit,depth:n.sit.depth}:{z:0,sit:false}}
 function startRoute(path,cb){route=path;arrival=cb;marker=path.length?path[path.length-1]:null;if(path.length){if(fitScale*zoom<.58)centerPlayer(true);else follow=true}else{arrival=null;cb?.()}}
-function walkTo(x,y,cb=null,near=false){if(seatMotion||player.sit){stand(()=>walkTo(x,y,cb,near));return true}let path=near?nearestPath(x,y)?.path:findPath(x,y);if(path===null||path===undefined){notify('That spot is blocked. Try an open walkway.');return false}startRoute(path,cb);return true}
+function walkTo(x,y,cb=null,near=false){releaseStick();if(seatMotion||player.sit){stand(()=>walkTo(x,y,cb,near));return true}let path=near?nearestPath(x,y)?.path:findPath(x,y);if(path===null||path===undefined){notify('That spot is blocked. Try an open walkway.');return false}startRoute(path,cb);return true}
 function goNPC(n){$('#places').hidden=true;if(Math.hypot(player.x-n.x,player.y-n.y)<1.8&&!player.sit&&!seatMotion){route=[];marker=null;arrival=null;openNPC(n)}else walkTo(n.x,n.y,()=>openNPC(n),true)}
 function goCapsule(o=objects.find(o=>o.type==='capsule')){if(o?.type!=='capsule')return;$('#places').hidden=true;walkTo(o.x+o.w/2,o.y+o.d/2,()=>openCapsule(),true)}
 function goSeat(seat){if(seatMotion)return;if(player.sit?.id===seat.id){stand();return}if(player.sit){stand(()=>goSeat(seat));return}let best=seatApproach(seat);if(!best){notify('This seat has no open approach. Choose another seat.');return}startRoute(best.path,()=>beginSit(seat,best))}
@@ -764,7 +764,61 @@ function drawBannerReflection(c,t){
  const [sx,sy]=project(o.x+o.w*.5,o.y+.8),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  c.save();c.translate(sx,sy);c.scale(146,39);let alpha=reduced?.12:.12+.035*Math.sin(t/1400),g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(243,209,142,'+alpha+')');g.addColorStop(1,'rgba(243,209,142,0)');c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
 }
-function update(dt){if(identity.mode==="pending"||document.body.classList.contains("pu-entry-active"))return;if(document.querySelector("dialog[open]")){player.walk=false}else if(animateSeat(dt)){}else if(route.length&&advance(player,route,dt,5.0)){marker=null;const cb=arrival;arrival=null;if(cb)player.facing='se';cb?.()}else if(!route.length)player.walk=false;
+// Screen-relative analog travel. Tile coordinates are only used for collision checks.
+const pad=$('#movePad'),thumb=pad.firstElementChild,actionPad=$('#touchInteract');
+const stick={id:null,x:0,y:0};
+function releaseStick(e){
+ if(e?.pointerId!=null&&e.pointerId!==stick.id)return;
+ const id=stick.id;
+ stick.id=null;stick.x=stick.y=0;thumb.style.transform='';
+ if(id!==null&&pad.hasPointerCapture(id))pad.releasePointerCapture(id);
+}
+function aimStick(e){
+ if(e.pointerId!==stick.id)return;
+ const r=pad.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;
+ const distance=Math.hypot(dx,dy),radius=r.width*.31;
+ const gain=clamp((distance/radius-.1)/.9,0,1)/(distance||1);
+ stick.x=dx*gain;stick.y=dy*gain;
+ thumb.style.transform='translate('+stick.x*radius+'px,'+stick.y*radius+'px)';
+}
+pad.onpointerdown=e=>{
+ if(stick.id!==null||e.button!==0)return;
+ e.preventDefault();pad.setPointerCapture(e.pointerId);stick.id=e.pointerId;
+ route=[];arrival=null;marker=null;follow=true;
+ if(fitScale*zoom<.58)centerPlayer(true);
+ if(seatMotion)seatMotion.after=null;
+ if(player.sit)stand();
+ aimStick(e);
+};
+pad.onpointermove=aimStick;
+pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=releaseStick;
+window.addEventListener('blur',releaseStick);
+window.addEventListener('pagehide',releaseStick);
+window.addEventListener('resize',releaseStick);
+document.addEventListener('visibilitychange',releaseStick);
+actionPad.onclick=()=>{releaseStick();interact()};
+function driveStick(dt){
+ if(stick.id===null)return false;
+ if(player.sit){stand();return true}
+ const {x,y}=stick,force=Math.hypot(x,y);
+ player.walk=false;
+ if(!force)return true;
+ const a=x+2*y,b=2*y-x,step=5*force*Math.min(dt,.065)/Math.hypot(a,b);
+ const x0=player.x,y0=player.y;
+ const canMove=(x,y)=>valid(Math.floor(x),Math.floor(y));
+ // Short axis-separated steps keep diagonal movement sliding along obstacles.
+ const count=Math.ceil(step*Math.hypot(a,b)/.06)||1;
+ for(let i=0;i<count;i++){
+  const nx=player.x+a*step/count,ny=player.y+b*step/count;
+  if(canMove(nx,player.y))player.x=nx;
+  if(canMove(player.x,ny))player.y=ny;
+ }
+ player.walk=Math.hypot(player.x-x0,player.y-y0)>.00001;
+ player.facing=facingToward(player,player.walk?{x:2*player.x-x0,y:2*player.y-y0}:{x:player.x+a,y:player.y+b});
+ return true;
+}
+
+function update(dt){if(identity.mode==="pending"||document.body.classList.contains("pu-entry-active"))return;if(document.querySelector("dialog[open]")){if(stick.id!==null)releaseStick();player.walk=false}else if(animateSeat(dt)||driveStick(dt)){}else if(route.length&&advance(player,route,dt,5.0)){marker=null;const cb=arrival;arrival=null;if(cb)player.facing='se';cb?.()}else if(!route.length)player.walk=false;
  if(follow){let [a,b]=project(player.x,player.y,18),s=fitScale*zoom,tx=vw/2-a*s,ty=vh/2-b*s;camX+=(tx-camX)*Math.min(1,dt*9);camY+=(ty-camY)*Math.min(1,dt*9)}
  updateCrowd(dt);updateSweepBots(dt);
  let t=tiles.get(key(Math.floor(player.x),Math.floor(player.y)))||'path',loc=zoneById[t]?.name||'Connecting avenue';if($('#where').textContent!==loc+' · Simulated visitors')$('#where').textContent=loc+' · Simulated visitors';
@@ -1049,6 +1103,7 @@ new ResizeObserver(resize).observe(world);resize();const spriteReadyPromise=init
  }
 // Entry flow shares the exact renderer and sprite catalog with the live plaza.
 function applyIdentity(profile){
+ releaseStick();
  if(isPlayerAccount())savePlazaPosition();
  identity=profile?{mode:'player',username:profile.username,user_id:profile.user_id,appearance:profile.appearance}:{mode:'guest',username:'Guest',user_id:null};
  state=newState();honorState={};wallet={status:'idle',balance:null,activity:[],error:''};walletRequest=null;

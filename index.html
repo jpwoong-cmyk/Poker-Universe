@@ -18,6 +18,25 @@
  .pu-plaza-return .entry-welcome{display:none}
  .pu-plaza-return .entry-returning{display:block;text-align:center;color:#ead9ad;font:18px Georgia,serif}
  .pu-plaza-return .entry-view:has(.entry-returning){display:grid;place-items:center}
+
+ #movePad,#touchInteract{display:none}
+ @media(pointer:coarse){
+ .dock #interactBtn{display:none}
+ #movePad,#touchInteract{position:absolute;z-index:2;display:grid;place-items:center;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:1px solid #d8bf84ba;background:#10271fc4;box-shadow:0 3px 12px #0004,inset 0 0 0 4px #12201755}
+ #movePad{width:clamp(80px,20vmin,122px);aspect-ratio:1;left:max(12px,env(safe-area-inset-left));bottom:64px}
+ #movePad i{width:40%;aspect-ratio:1;border-radius:50%;background:#dabf85;border:2px solid #ffedc5;pointer-events:none}
+ #touchInteract{width:clamp(54px,14vmin,76px);aspect-ratio:1;right:max(16px,env(safe-area-inset-right));bottom:70px;font: bold 24px Georgia;color:#fbe6ae;padding:0}
+ #touchInteract:active{background:#946c35}
+ .world:has(#places:not([hidden])) :is(#movePad,#touchInteract){display:none}
+ .world .toast{z-index:3;bottom:46%}
+ .world .hint{display:none}
+ }
+ @media(pointer:coarse) and (max-height:520px){
+ .world .mapPanel,.world .heading{display:none}
+ #movePad{bottom:8px}
+ #touchInteract{bottom:12px}
+ .world .controls{right:50%;transform:translateX(50%);bottom:5px}
+ }
 </style>
 </head>
 <body class="pu-entry-active">
@@ -48,6 +67,8 @@
 <div class="heading"><small>POKER UNIVERSE / SOCIAL WORLD</small><h1>The Grand Plaza.</h1><p id="where">Arrival · Welcome entrance · Simulated visitors</p></div>
 <div class="mapPanel"><div class="mapTitle">District map</div><canvas id="miniMap" width="208" height="158" aria-label="District map. Tap to walk to a destination."></canvas><div id="crowdStatus">Loading visitors…</div><div id="visibleStatus"></div></div><aside id="places" class="panel" hidden><button class="close" id="closePlaces" aria-label="Close places">×</button><h2>Places</h2><p>Choose a destination and walk there.</p><div class="directory" id="destinations"></div></aside>
 <div class="controls" aria-label="Camera controls"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="center" aria-label="Center on player" title="Center on player">◎</button><button class="fit" id="fit">Fit map</button><button id="plazaMusicBtn" type="button" aria-label="Mute plaza music" aria-pressed="true" title="Plaza music">♫</button></div>
+<div id="movePad" aria-hidden="true"><i></i></div>
+<button type="button" id="touchInteract" aria-label="Interact with the nearest object or attendant">E</button>
 <div class="hint">Click / tap to walk · drag to pan · WASD / arrows · E to interact</div>
 <div id="toast" role="status" class="toast"></div>
 </main>
@@ -76,7 +97,7 @@
 <script defer src="plaza/cosmetics-api.js?v=pu20"></script>
 <script defer src="plaza/avatar-cosmetics.js?v=pu20"></script>
 <script defer src="plaza/cosmetic-ui.js?v=pu20"></script>
-<script defer src="plaza/plaza.js?v=pu203"></script>
+<script defer src="plaza/plaza.js?v=pu21"></script>
 <script type="module" src="entrance/entrance.js?v=pu204"></script>
 </body>
 </html>
