@@ -282,7 +282,16 @@ function advanceBall(t){const g=bannerGeom,b=ballClock,scale=titleFont/140,G=850
  else if(b.stage===3){b.x=Math.min(g.endX,b.x+b.vx*h);b.vy+=G*h;b.y+=b.vy*h;if(b.y>=g.endY&&b.vy>=0){b.y=g.endY;b.vy=-b.vy*REST;b.vx*=.65;if(Math.abs(b.vy)<18*scale){b.vy=0;b.stage=4}}}
  if(b.elapsed>12)b.stage=4;
  }if(b.stage===4){b.x=g.endX;b.y=g.endY;b.doneAt=t}}
-function drawHeroCard(c,x,y,rotation,front){const w=130,h=184;c.save();c.translate(x,y);c.rotate(rotation*Math.PI/180);c.shadowColor='#0008';c.shadowBlur=12;c.shadowOffsetY=9;c.fillStyle=front?'#e7dfcc':'#762d32';c.strokeStyle='#9c875c';c.lineWidth=1.6;c.beginPath();c.roundRect(-w/2,-h/2,w,h,6);c.fill();c.shadowColor='transparent';c.shadowBlur=0;c.stroke();if(!front){c.strokeStyle='#c8a77b';c.strokeRect(-w/2+9,-h/2+9,w-18,h-18);c.fillStyle='#c8a77b';c.font='81px Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText('♦',0,2)}else{c.fillStyle='#181916';c.font='17px Georgia,serif';c.textAlign='left';c.textBaseline='top';c.fillText('A ♠',-w/2+10,-h/2+11);c.font='78px Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText('♠',0,0);c.save();c.rotate(Math.PI);c.font='17px Georgia,serif';c.textAlign='left';c.textBaseline='top';c.fillText('A ♠',-w/2+10,-h/2+11);c.restore()}c.restore()}
+// Use the same transparent logo mask as the standard Fire back on the Plaza sign.
+const fireMark=document.createElement('canvas'),markImage=new Image();
+markImage.onload=()=>{
+ fireMark.width=256;fireMark.height=234;
+ const ink=fireMark.getContext('2d');ink.drawImage(markImage,0,0,256,234);
+ ink.globalCompositeOperation='source-in';ink.fillStyle='#000';ink.fillRect(0,0,256,234);
+ boardLastFrame=-1; // Redraw once if reduced motion froze the sign before the logo loaded.
+};
+markImage.src=new URL('j.brand.png',document.baseURI).href;
+function drawHeroCard(c,x,y,rotation,front){const w=130,h=184;c.save();c.translate(x,y);c.rotate(rotation*Math.PI/180);c.shadowColor='#0008';c.shadowBlur=12;c.shadowOffsetY=9;c.fillStyle=front?'#e7dfcc':'#dd513b';c.strokeStyle=front?'#9c875c':'#000';c.lineWidth=1.6;c.beginPath();c.roundRect(-w/2,-h/2,w,h,6);c.fill();c.shadowColor='transparent';c.shadowBlur=0;c.stroke();if(!front){c.strokeRect(-w/2+9,-h/2+9,w-18,h-18);c.drawImage(fireMark,-51,-46.5,102,93)}else{c.fillStyle='#181916';c.font='17px Georgia,serif';c.textAlign='left';c.textBaseline='top';c.fillText('A ♠',-w/2+10,-h/2+11);c.font='78px Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText('♠',0,0);c.save();c.rotate(Math.PI);c.font='17px Georgia,serif';c.textAlign='left';c.textBaseline='top';c.fillText('A ♠',-w/2+10,-h/2+11);c.restore()}c.restore()}
 function updateBanner(t){if(!bannerGeom)buildBannerStatic();let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduced&&boardLastFrame>=0)return;let tick=Math.floor(t/33);if(tick===boardLastFrame)return;boardLastFrame=tick;if(!reduced)advanceBall(t);
  let c=bannerCtx,g=bannerGeom,b=reduced?{x:g.endX,y:g.endY}:ballClock;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,760,342);c.drawImage(bannerStatic,0,0);
  let phase=reduced?0:Math.cos(t/6000*Math.PI*2),angle=-20*phase*Math.PI/180,tilt=(4*phase)*Math.PI/180;
@@ -1182,7 +1191,7 @@ function openNPC(n){
  openDialog(n.name,n.title.toUpperCase(),n);playerDialogNPC=n;
  let body=$('#dialogBody');body.append(el('p',n.dialog));
  if(n.id==='community'){if(!isPlayerAccount()){guestPrompt('Sign in to send suggestions to the Community Office.');return}communityBody(body);return}
-  if(n.id==='gifts'){if(!isPlayerAccount()){guestPrompt('Mira sells gifts and bags. Sign in to browse and collect them.');return}giftBody(body);return}
+  if(n.id==='gifts'){if(!isPlayerAccount()){guestPrompt('Mira sells gifts, bags and decks. Sign in to browse and collect them.');return}giftBody(body);return}
  if(n.id==='clothes'){if(!isPlayerAccount()){guestPrompt('Teddy sells everyday clothes. Sign in to personalise your outfit.');return}clothesBody(body);return}
  if(n.coming){body.append(el('div','Capitalism is coming soon. No rooms or gameplay are connected yet.','room-note'));return}
  const rooms='rooms/index.html?game='+encodeURIComponent(n.game);
@@ -1197,7 +1206,7 @@ function openNPC(n){
  }
 }
 function goShop(){let host=npcs.find(n=>n.id==='gifts');$('#places').hidden=true;walkTo(host.x,host.y,openShop,true)}
-function openShop(){openDialog('General Shop','Gifts & clothing',null);let body=$('#dialogBody');body.append(el('p','Two retailers, one shop. Choose who to visit.'));let actions=el('div','','actions');body.append(actions);action(actions,'Mira · Gifts & bags',()=>{dlg.close();goNPC(npcs.find(n=>n.id==='gifts'))},'primary');action(actions,'Teddy · Clothing',()=>{dlg.close();goNPC(npcs.find(n=>n.id==='clothes'))})}
+function openShop(){openDialog('General Shop','Gifts, decks & clothing',null);let body=$('#dialogBody');body.append(el('p','Two retailers, one shop. Choose who to visit.'));let actions=el('div','','actions');body.append(actions);action(actions,'Mira · Gifts, bags & decks',()=>{dlg.close();goNPC(npcs.find(n=>n.id==='gifts'))},'primary');action(actions,'Teddy · Clothing',()=>{dlg.close();goNPC(npcs.find(n=>n.id==='clothes'))})}
 function communityBody(body){
  if(!window.PUCommunity){body.append(el('p','Community office could not load. Refresh the plaza.','room-note'));return}
  window.PUCommunity.open(body,actions=>link(actions,'Sign in / Create account','account/index.html').classList.add('primary'));
@@ -1500,6 +1509,7 @@ function applyIdentity(profile){
  releaseStick();
  if(isPlayerAccount())savePlazaPosition();
  identity=profile?{mode:'player',username:profile.username,user_id:profile.user_id,appearance:profile.appearance}:{mode:'guest',username:'Guest',user_id:null};
+ window.PUDecks.reset();if(profile)window.PUDecks.sync();
  state=newState();honorState={};wallet={status:'idle',balance:null,activity:[],error:''};walletRequest=null;
  if(profile){const a=profile.appearance;state.build=a.build;state.looks[a.build]={...defaults[a.build],...a};loadHonor();refreshInventory(true)}
  window.PUPhone.reset();

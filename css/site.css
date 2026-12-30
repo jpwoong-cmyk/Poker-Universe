@@ -45,7 +45,7 @@ h1 .title-dot{color:#a43d40}
 .cta:hover{background:var(--gold);color:var(--bg)}
 .emblem{position:relative;height:330px;display:grid;place-items:center}
 .playing-card{position:absolute;width:190px;height:270px;border:1px solid #9c875c;border-radius:8px;box-shadow:0 16px 40px #0008}
-.back{background:#762d32;color:#c8a77b;transform:translateX(45px) rotate(17deg);display:grid;place-items:center;font-size:120px;outline:1px solid #c8a77b;outline-offset:-12px}
+.back{transform:translateX(45px) rotate(17deg)}
 .front{background:#e7dfcc;color:#181916;transform:translateX(-35px) rotate(-12deg);display:flex;flex-direction:column;justify-content:space-between;padding:15px;font:24px Georgia,serif}
 .front b{font-size:110px;text-align:center}
 .front span:last-child{transform:rotate(180deg)}

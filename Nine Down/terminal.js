@@ -174,7 +174,7 @@
   dialog.innerHTML='<section class="nd-game"><header><button class="nd-exit">Leave</button>'+title+'<div><b id="nd-sec">60</b> s</div></header>'+
    '<div id="nd-count" role="status" aria-live="assertive"></div><div class="nd-center"><div class="nd-metrics"><span>Cleared <b id="nd-score">0</b></span><span>Refresh · 5s</span></div><div class="nd-track"><i id="nd-line"></i></div>'+
    '<div class="nd-grid">'+Array.from({length:9},(_,i)=>'<button id="nd-t'+i+'"></button>').join('')+'</div></div>'+
-   '<div class="nd-controls"><div class="nd-pair"><button id="nd-deck" aria-label="Draw another card"><b>♠</b><span class="nd-draw">E</span><span id="nd-left">DRAW</span></button><div id="nd-hand" aria-live="polite"></div></div><div id="nd-hint" role="status">Preparing deck…</div></div></section>';
+   '<div class="nd-controls"><div class="nd-pair"><button id="nd-deck" aria-label="Draw another card"><b aria-hidden="true"></b><span class="nd-draw">E</span><span id="nd-left">DRAW</span></button><div id="nd-hand" aria-live="polite"></div></div><div id="nd-hint" role="status">Preparing deck…</div></div></section>';
   $('.nd-exit').onclick=leave;
   for(let i=0;i<9;i++)tile(i).onclick=()=>move(i);
   $('#nd-deck').onclick=()=>move(-1);

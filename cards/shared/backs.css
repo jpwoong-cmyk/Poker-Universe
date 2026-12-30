@@ -1,0 +1,23 @@
+/* Fire is available before sign-in and when the collection service is offline. */
+:root,[data-pu-deck="fire"]{--deck-paper:#dd513b;--deck-ink:#000}
+[data-pu-deck="harmony"]{--deck-paper:#55b593;--deck-ink:#000}
+[data-pu-deck="peace"]{--deck-paper:#f3e9cf;--deck-ink:#000}
+[data-pu-deck="strength"]{--deck-paper:#562646;--deck-ink:#fff}
+[data-pu-deck="calm"]{--deck-paper:#132745;--deck-ink:#fff}
+
+.deck-swatch{display:block;position:relative;aspect-ratio:190/270;box-sizing:border-box;border:1px solid;border-radius:5%;width:100%}
+.pu-card .pu-card-back,.emblem .playing-card.back,.deck-swatch,.war-deck-stack span,
+.field-card.hidden-card,.classic-wait-center .classic-deck span{
+ background:var(--deck-paper);border-color:var(--deck-ink);outline:none;
+}
+:is(.pu-card-back,.emblem .playing-card.back,.deck-swatch,.war-deck-stack span,.field-card.hidden-card,.classic-deck span)::before{
+ content:"";position:absolute;inset:4.45% 6.32%;border:1px solid var(--deck-ink);border-radius:2%;pointer-events:none
+}
+:is(.pu-card-back,.emblem .playing-card.back,.deck-swatch,.war-deck-stack span,.field-card.hidden-card,.classic-deck span)::after{
+ content:"";position:absolute;inset:0;background:var(--deck-ink);pointer-events:none;
+ -webkit-mask:url("../../j.brand.png") center/78% auto no-repeat;
+ mask:url("../../j.brand.png") center/78% auto no-repeat
+}
+/* Pages still cached with the previous diamond. */
+.pu-card-back b{display:none}
+.field-card.hidden-card,.emblem .playing-card.back{color:transparent}

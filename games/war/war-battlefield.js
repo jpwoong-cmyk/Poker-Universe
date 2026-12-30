@@ -122,7 +122,7 @@ export function mountBattlefield(){
             showCard(cardBox,o.id);
             if(who===0 && humanTurn() && o){bindDraggable(cardBox,o.id,i);} 
           } else if(o && who===1){
-            const hidden=make('div','field-card hidden-card','♦'); if(isAnimating && s.phase==='revealed' && i===reveal.revealed-1) hidden.classList.add('enemy-reveal'); cardBox.append(hidden);
+            const hidden=make('div','field-card hidden-card',''); if(isAnimating && s.phase==='revealed' && i===reveal.revealed-1) hidden.classList.add('enemy-reveal'); cardBox.append(hidden);
           } else {
             cardBox.classList.add('empty-card'); cardBox.textContent=active?`0${i+1}`:'—';
           }

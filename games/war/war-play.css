@@ -15,8 +15,7 @@
 .war-resource-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font:11px/1.4 monospace;text-transform:uppercase;color:#c8b791;margin-bottom:10px}
 .war-resource-head strong{font-size:30px;line-height:1;color:#f1e2bf}
 .war-deck-stack{position:relative;height:108px;display:grid;place-items:center}
-.war-deck-stack span{position:absolute;width:78px;aspect-ratio:190/270;border-radius:4px;background:#762d32;border:1px solid #9c875c;outline:1px solid #c8a77b;outline-offset:-4px;box-shadow:0 6px 14px #0007}
-.war-deck-stack span::before{content:"♦";position:absolute;inset:0;display:grid;place-items:center;color:#c8a77b;font:44px/1 Georgia,serif}
+.war-deck-stack span{position:absolute;width:78px;aspect-ratio:190/270;border-radius:4px;border:1px solid var(--deck-ink);box-shadow:0 6px 14px #0007}
 .war-deck-stack span:nth-child(1){transform:translate(0,0) rotate(-2deg)}
 .war-deck-stack span:nth-child(2){transform:translate(4px,-5px) rotate(3deg)}
 .war-deck-stack span:nth-child(3){transform:translate(9px,-10px) rotate(7deg)}

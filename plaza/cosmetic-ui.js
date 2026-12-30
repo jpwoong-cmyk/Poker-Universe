@@ -58,7 +58,20 @@ window.PUCosmeticUI={create(d){
  }
  function shop(source){if(!guard())return;const root=body();ensure(root,()=>renderShop(root,source))}
  function renderShop(root,source){
-  root.replaceChildren();balanceLine(root);if(!state().ready){status(root,state().error||'Inventory unavailable.');action(root,'Retry',()=>shop(source));return}
+  root.replaceChildren();
+  if(source==='mira'){
+   const tabs=el('div','','slotTabs');
+   const gifts=action(tabs,'Gifts & accessories',()=>renderShop(root,source),'active');
+   const decks=action(tabs,'Decks',()=>{
+    gifts.classList.remove('active');gifts.setAttribute('aria-pressed','false');
+    decks.classList.add('active');decks.setAttribute('aria-pressed','true');
+    const panel=el('div');root.replaceChildren(tabs,panel);root.scrollTop=0;
+    window.PUDeckShop.mount(panel,true,d.refreshWallet);
+   });
+   gifts.setAttribute('aria-pressed','true');decks.setAttribute('aria-pressed','false');
+   root.append(tabs);root.scrollTop=0;
+  }
+  balanceLine(root);if(!state().ready){status(root,state().error||'Inventory unavailable.');action(root,'Retry',()=>shop(source));return}
   const category=source==='mira'?[['held','Gifts'],['headset','Headsets'],['necklace','Necklaces'],['bag','Bags']]:[['top','Shirts'],['headwear','Caps & hats'],['bottom','Jeans & pants'],['shoes','Footwear']];
   for(const [slot,label] of category){root.append(el('h3',label));const list=el('div','','items shopItems');
    for(const i of catalog.filter(i=>i.source===source&&i.slot===slot)){

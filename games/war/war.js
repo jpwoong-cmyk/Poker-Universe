@@ -5,7 +5,7 @@ import {verifyConnection} from '../../AI/connection.js';
 
 import {mountConnection,openConnection} from '../../AI/ai-selector.js';
 import {multiplayer} from '../../core/multiplayer.js';
-import {mountBattlefield} from './war-battlefield.js?v=29';
+import {mountBattlefield} from './war-battlefield.js?v=36';
 import {setupUniverseScreen,setupHandPager} from '../../core/universe-screen.js?v=first-paint-1';
 const board=document.getElementById('live-battle'),heading=document.getElementById('battle-title'),triggers=document.querySelectorAll('[data-start-game]');
 const behavior=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
