@@ -1,4 +1,4 @@
-/* Fire is available before sign-in and when the collection service is offline. */
+/* Heart Rush is available before sign-in and when the collection service is offline. */
 :root,[data-pu-deck="fire"]{--deck-paper:#dd513b;--deck-ink:#000}
 [data-pu-deck="harmony"]{--deck-paper:#55b593;--deck-ink:#000}
 [data-pu-deck="peace"]{--deck-paper:#f3e9cf;--deck-ink:#000}
@@ -21,3 +21,87 @@
 /* Pages still cached with the previous diamond. */
 .pu-card-back b{display:none}
 .field-card.hidden-card,.emblem .playing-card.back{color:transparent}
+
+/* Face artwork follows the nearest deck, including Mira's unequipped preview. */
+:root,[data-pu-deck]{
+ --face-paper:#f7efdc;--black-suit:#171b1e;--red-suit:#ac2031;
+ --outline:transparent;--red-outline:transparent;--trim:none;--trail:none;
+ --sky:none;--jade:none;--pu-frame:none;--small-outline:clamp(.75px,.065em,3px);
+}
+:root:not([data-pu-deck]),[data-pu-deck="fire"]{
+ --outline:#e54030;--red-outline:#680b25;
+ --trail:linear-gradient(90deg,transparent,#e94b31) 16% 42% / 23% 3% no-repeat,
+ linear-gradient(90deg,transparent,#bd2332) 4% 51% / 29% 3% no-repeat,
+ linear-gradient(90deg,transparent,#ed5941) 12% 60% / 22% 3% no-repeat;
+}
+[data-pu-deck="harmony"]{
+ --small-outline:clamp(.7px,.048em,3px);
+ --outline:#208363;--red-outline:#208363;
+ --jade:0 .037em #fff9ea,0 -.037em #fff9ea,.037em 0 #fff9ea,-.037em 0 #fff9ea,
+ .05em .05em #49ac8b,-.05em -.05em #49ac8b,.05em -.05em #49ac8b,-.05em .05em #49ac8b,
+ .022em .063em #49ac8b,-.022em .063em #49ac8b,.022em -.063em #49ac8b,-.022em -.063em #49ac8b,
+ .063em .022em #49ac8b,-.063em .022em #49ac8b,.063em -.022em #49ac8b,-.063em -.022em #49ac8b,
+ 0 .07em #49ac8b,0 -.07em #49ac8b,.07em 0 #49ac8b,-.07em 0 #49ac8b;
+}
+[data-pu-deck="peace"]{
+ --trim:linear-gradient(90deg,transparent,#bd9e63 32%,#d3ba85 50%,#bd9e63 68%,transparent);
+
+}
+[data-pu-deck="strength"]{
+ --pu-frame:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 88' preserveAspectRatio='none'%3E%3Cpath d='M40 2Q55 10 78 10V45Q78 69 40 86Q2 69 2 45V10Q25 10 40 2Z' fill='none' stroke='%23612b50' stroke-width='2.5'/%3E%3C/svg%3E");
+}
+[data-pu-deck="calm"]{
+ --face-paper:#101c32;--black-suit:#dfedff;--red-suit:#ff637d;
+ --sky:radial-gradient(ellipse at 50% 48%,#233f65,transparent 68%),
+ radial-gradient(circle at 17% 31%,#bad9ff 0.7px,transparent 1.2px),
+ radial-gradient(circle at 82% 64%,#bad9ff 0.8px,transparent 1.2px),
+ radial-gradient(circle at 73% 19%,#bad9ff 0.5px,transparent 1px);
+ --outline:#6e99ce;--red-outline:#bc264e;
+}
+.pu-card .pu-card-front,.emblem .playing-card.front,#nd span.nd-card,#classic-match .cm-hand .cm-card,
+.war-card-fallback,.sample-fallback,.bor-stack-row .bor-stack-card{
+ background:var(--sky) var(--face-paper);color:var(--black-suit);
+ --stroke:var(--outline);
+}
+.pu-card:is([data-card-id$="H"],[data-card-id$="D"]) .pu-card-front,
+#nd span.nd-card.red,#classic-match .cm-hand .cm-card.cm-red,.war-card-fallback.red-ink,
+.sample-fallback.red,.bor-stack-row .bor-stack-card.red{
+ color:var(--red-suit);--stroke:var(--red-outline)
+}
+.bor-stack-card .bor-stack-owner{color:inherit}
+:is(.pu-card-corner,.pu-card-symbol,.emblem .playing-card.front>*,#nd .nd-card>*,#classic-match .cm-hand .cm-card,.bor-stack-rank,.war-card-fallback,.sample-fallback){
+ paint-order:stroke fill;
+ -webkit-text-stroke:var(--small-outline) var(--stroke);
+ text-shadow:var(--jade);
+}
+.pu-card-corner,.pu-card-symbol,.emblem .playing-card.front>*{
+ position:relative;width:max-content;max-width:100%;
+}
+.pu-card-corner-bottom,.emblem .playing-card.front>span:last-child{align-self:flex-end}
+.pu-card-symbol,.emblem .playing-card.front>b{
+ align-self:center;width:100%;background:var(--trail);
+}
+:where(.pu-card-corner,.pu-card-symbol,.emblem .playing-card.front>*,#nd .nd-card>*)::after{
+ content:"";pointer-events:none;position:absolute;inset:-.23em -.23em -.31em;
+ background:var(--pu-frame) center/100% 100% no-repeat,var(--trim) center 10%/100% max(1px,.034em) no-repeat,var(--trim) center 87%/100% max(1px,.034em) no-repeat;
+}
+.pu-card-symbol::after,.emblem .playing-card.front>b::after{
+ inset:50% auto auto 50%;transform:translate(-50%,-50%);width:.94em;height:1em
+}
+#nd .nd-card>*{position:relative;width:max-content}
+#nd .nd-card i{align-self:center;width:100%;background:var(--trail)}
+#nd .nd-card b:last-child{align-self:flex-end}
+#nd .nd-card>*::after{inset:-.1em -.12em -.14em}
+#nd .nd-card i::after{width:1em;left:50%;transform:translateX(-50%)}
+/* Compact ranks keep the motif without taking space from taps or selection. */
+#classic-match .cm-hand .cm-card,#classic-match .cm-hand button.cm-card[aria-pressed=true],.war-card-fallback,.sample-fallback{
+ background:var(--pu-frame) center/92% 68% no-repeat,var(--trim) center 28%/86% 1px no-repeat,
+ var(--trim) center 72%/86% 1px no-repeat,var(--trail),var(--sky) var(--face-paper);
+}
+#classic-match .cm-hand button.cm-card[aria-pressed=true]{background-color:var(--face-paper);border-color:#c69936;box-shadow:0 0 0 2px #ffdc88, inset 0 0 8px #ffce4880}
+.bor-stack-rank{background:var(--trim) center bottom/100% 1px no-repeat,var(--pu-frame) center/100% 100% no-repeat}
+@container (max-width:110px){
+ .pu-card-corner::after{inset:-.13em -.15em -.19em}
+ .pu-card-symbol::after{width:.9em}
+ .pu-card .pu-card-corner{font-weight:700}
+}

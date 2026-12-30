@@ -1,6 +1,7 @@
 window.PUDecks=(()=>{
  const names=['fire','harmony','peace','strength','calm'];
- const title=id=>id[0].toUpperCase()+id.slice(1);
+ const labels={fire:'Heart Rush',harmony:'In Sync',peace:'Easy Breeze',strength:'Steady Nerve',calm:'Midnight Hush'};
+ const title=id=>labels[id];
  const token=()=>sessionStorage.getItem('poker-universe.session.v1');
  let version=0;
  function apply(id){
@@ -14,7 +15,7 @@ window.PUDecks=(()=>{
   try{
    response=await fetch('https://fbkftuscwsghpxgeqgqk.supabase.co/functions/v1/poker-universe-decks',{
     method:'POST',headers:{'Content-Type':'application/json','x-pu-session':session},
-    body:JSON.stringify({action,deck}),cache:'no-store',signal:AbortSignal.timeout(12000)
+    body:JSON.stringify({action,deck:action==='buy'&&deck==='calm'?'calm:150':deck}),cache:'no-store',signal:AbortSignal.timeout(12000)
    });
    data=await response.json();
   }catch{throw Error('Could not confirm your decks. Refresh to check your collection.')}

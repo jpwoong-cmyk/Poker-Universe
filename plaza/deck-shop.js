@@ -19,6 +19,7 @@ window.PUDeckShop=(()=>{
    tell.textContent=action==='list'?'Checking your decks…':'Saving…';root.append(tell);
    try{
     data=await request(action,selected);
+    if(!data.prices)throw Error('Refresh to get the latest prices.');
     if(action==='buy')await refreshWallet();
     if(!root.isConnected)return;
     selected=action==='list'?data.active:selected;
@@ -35,23 +36,24 @@ window.PUDeckShop=(()=>{
    for(const id of names){
     const owned=data.owned.includes(id);
     if(!owned&&!shop)continue;
-    const b=button('',()=>{selected=id;confirm=false;tell.textContent='';front=false;paint();root.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})});
-    b.append(swatch(id),text('span',title(id)),text('small',data.active===id?'In use':owned?'Owned':data.price+' PU'));
+    const b=button('',()=>{selected=id;confirm=false;tell.textContent='';paint();root.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})});
+    b.append(swatch(id),text('span',title(id)),text('small',data.active===id?'In use':owned?'Owned':data.prices[id]+' PU'));
     b.setAttribute('aria-pressed',String(id===selected));options.append(b)
    }
    root.replaceChildren(options);
    if(shop)preview();
    const actions=text('div','','deck-actions');
+   const price=data.prices[selected];
    if(data.active===selected)actions.append(text('span',title(selected)+' · Equipped'));
    else if(data.owned.includes(selected))actions.append(button('Equip '+title(selected),()=>change('equip'),'primary'));
    else if(confirm){
-    actions.append(text('span','Unlock '+title(selected)+' permanently for '+data.price+' PU?'),
-     button('Confirm · '+data.price+' PU',()=>change('buy'),'primary'),button('Cancel',()=>{confirm=false;paint()}));
+    actions.append(text('span','Unlock '+title(selected)+' permanently for '+price+' PU?'),
+     button('Confirm · '+price+' PU',()=>change('buy'),'primary'),button('Cancel',()=>{confirm=false;paint()}));
    }else{
-    const b=button('Buy '+title(selected)+' · '+data.price+' PU',()=>{confirm=true;paint()},'primary');
-    b.disabled=data.balance<data.price;
+    const b=button('Buy '+title(selected)+' · '+price+' PU',()=>{confirm=true;paint()},'primary');
+    b.disabled=data.balance<price;
     actions.append(b);
-    if(b.disabled)actions.append(text('small',(data.price-data.balance)+' more PU needed.'))
+    if(b.disabled)actions.append(text('small',(price-data.balance)+' more PU needed.'))
    }
    if(shop)root.append(text('small',data.balance.toLocaleString('en-SG')+' PU available · One-time unlock'));
    root.append(actions,tell);

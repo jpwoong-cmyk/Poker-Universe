@@ -24,3 +24,6 @@
  .deck-options{gap:3px}
  .deck-store .deck-options button{flex-basis:47px;padding-inline:1px;font-size:10px}
 }
+
+.deck-store .deck-options button{grid-template-rows:auto 2.35em auto;align-items:center;line-height:1.15}
+.deck-options button>span:not(.deck-swatch){text-wrap:balance;overflow-wrap:anywhere}
