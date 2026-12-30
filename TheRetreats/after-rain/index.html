@@ -5,9 +5,9 @@
 <meta name="theme-color" content="#0e1116">
 <title>After Rain · Poker Universe</title>
 <link rel="icon" href="mark.png">
-<link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script>
-</head>
+<link rel="stylesheet" href="style.css?v=records1">
+<script defer src="app.js?v=records1"></script>
+<script type="module" src="../../core/fullscreen.js?v=1"></script></head>
 <body>
 <main id="world">
 <canvas id="view" aria-label="First person apartment overlooking Tokyo"></canvas>
@@ -36,6 +36,17 @@
 <div id="joy"><div></div></div>
 <button id="action" hidden></button>
 </div>
+<dialog id="records" aria-labelledby="recordsTitle">
+<div class="kicker">After Rain <i></i> Stereo</div>
+<h2 id="recordsTitle">Record player</h2>
+<button type="button" class="round" id="closeRecords" aria-label="Close record player">×</button>
+<p id="recordStatus" role="status">Choose a track to start. The two tracks alternate automatically.</p>
+<div id="recordList">
+<button type="button" data-record="0">Track 01</button>
+<button type="button" data-record="1">Track 02</button>
+<button type="button" id="stopRecord" disabled>Stop music</button>
+</div>
+</dialog>
 <dialog id="settings" aria-label="Room controls">
 <div class="kicker">After Rain <i></i> 01</div>
 <h2>Room controls</h2>

@@ -20,7 +20,17 @@ for(let {draw,memory} of [wasm,cpu]){
  assert(filled>50000&&filled<99000)
  console.log(f.length/15,'triangles,',filled,'covered pixels')
 }
-for(let file of ['on.webp','off.webp','rain.mp3','two-seventeen.mp3','mark.png','app.js'])assert(fs.statSync('../'+file).size>10000)
+for(let file of ['on.webp','off.webp','rain.mp3','mark.png','app.js'])assert(fs.statSync('../'+file).size>10000)
+// The two records can be uploaded separately after the web build.
+for(const name of ['track-1.wav','track-2.wav']){
+ const path='../'+name
+ if(!fs.existsSync(path))continue
+ const fd=fs.openSync(path,'r'),header=Buffer.alloc(12)
+ try { fs.readSync(fd,header,0,12,0) } finally { fs.closeSync(fd) }
+ assert.equal(header.toString('ascii',0,4),'RIFF',name+' needs a WAV header')
+ assert.equal(header.toString('ascii',8,12),'WAVE',name+' must be a WAV file')
+}
+
 import {rainfall} from './rain.js'
 assert(fs.statSync('../minato.webp').size>100000)
 const {advance,small,runs}=rainfall()

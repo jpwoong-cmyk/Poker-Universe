@@ -34,23 +34,74 @@ init().catch(e=>{console.error(e);$('load').textContent='Reload room';$('enter')
 
 // Small spatial mix. The closed window muffles the city, while the record stays in the room.
 let audio,tracks=[]
+const records=$('records'), files=['track-1.wav','track-2.wav']
+let selected=-1,playRequest=0
+const missing=new Set()
 function startAudio(){
  try{
- if(!audio){
-  audio=new AudioContext()
-  for(const file of ['rain.mp3','two-seventeen.mp3']){
-   const el=new Audio(file);el.loop=true
-   const gain=audio.createGain(),filter=audio.createBiquadFilter(),pan=audio.createStereoPanner()
-   gain.gain.value=0;filter.type='lowpass';filter.Q.value=-2
-   audio.createMediaElementSource(el).connect(filter).connect(pan).connect(gain).connect(audio.destination)
-   tracks.push({el,gain,filter,pan})
+  if(!audio){
+   audio=new AudioContext()
+   for(const rain of [true,false]){
+    const el=new Audio()
+    if(rain){el.loop=true;el.src='rain.mp3'}
+    const gain=audio.createGain(),filter=audio.createBiquadFilter(),pan=audio.createStereoPanner()
+    gain.gain.value=0;filter.type='lowpass';filter.Q.value=-2
+    audio.createMediaElementSource(el).connect(filter).connect(pan).connect(gain).connect(audio.destination)
+    tracks.push({el,gain,filter,pan})
+   }
+   tracks[1].el.onended=()=>{if(music)playRecord(missing.has(1-selected)?selected:1-selected)}
+   tracks[1].el.onerror=()=>{if(music&&tracks[1].el.error)skipMissing()}
   }
- }
- audio.resume()
- for(const track of tracks)track.el.play().catch(()=>{if(inside)tip('Tap the speaker to resume audio')})
- mix()
- }catch{tip('Audio is unavailable in this browser')}
+  audio.resume().catch(()=>tip('Tap the speaker to resume audio'))
+  if(tracks[0].el.paused)tracks[0].el.play().catch(()=>tip('Tap the speaker to resume rain'))
+  mix()
+  return true
+ }catch{tip('Audio is unavailable in this browser');return false}
 }
+function recordStatus(message){
+ $('recordStatus').textContent=message
+ $('stopRecord').disabled=!music
+ for(const b of records.querySelectorAll('[data-record]')){
+  b.setAttribute('aria-pressed',String(music&&selected===Number(b.dataset.record)))
+ }
+ if(!records.open)tip(message,2400)
+}
+function stopRecord(message){
+ ++playRequest
+ music=false
+ tracks[1]?.el.pause()
+ mix();recordStatus(message)
+}
+function skipMissing(){
+ missing.add(selected)
+ if(missing.size===files.length)stopRecord('Both tracks are unavailable. Rain will continue.')
+ else playRecord(1-selected)
+}
+function playRecord(i){
+ const el=tracks[1].el, request=++playRequest
+ music=true;selected=i
+ if(el.getAttribute('src')!==files[i]||el.error)el.src=files[i]
+ else el.currentTime=0
+ mix()
+ el.play().then(()=>{
+  if(request!==playRequest)return
+  recordStatus('Now playing · Track 0'+(i+1)+(missing.size?' · The other track is unavailable.':''))
+ }).catch(error=>{
+  if(request!==playRequest)return
+  if(error.name==='NotSupportedError')skipMissing()
+  else stopRecord('Select a track to resume playback.')
+ })
+}
+for(const button of records.querySelectorAll('[data-record]')){
+ button.onclick=()=>{
+  muted=false;speaker();missing.clear()
+  if(!startAudio())return
+  playRecord(Number(button.dataset.record))
+ }
+}
+$('stopRecord').onclick=()=>stopRecord('Music stopped. Choose a track to play.')
+$('closeRecords').onclick=()=>records.close()
+records.onclick=e=>{if(e.target===records&&!(e.offsetX>=0&&e.offsetY>=0&&e.offsetX<records.clientWidth&&e.offsetY<records.clientHeight))records.close()}
 function mix(){
  if(tracks.length!==2)return
  const outside=clamp((-z-2.8)/.65,0,1),air=Math.max(outside,slide*(.78-.06*Math.abs(x-1)))
@@ -90,10 +141,8 @@ const actions=[
   if(open&&Math.abs(z+3.04)<.22){tip('Step clear of the doorway');return}
   open=!open;tip(open?'The balcony is open':'The balcony is closed',1600)
  }},
- {name:()=>music?'Stop record':'Play record',position:()=>[3.4,.98,.41],run(){
-  music=!music
-  if(music){if(tracks[1])tracks[1].el.currentTime=0;muted=false;speaker();startAudio();tip('Now playing  ·  Two Seventeen')}
-  else {mix();tip('Record stopped',1500)}
+ {name:()=>'Record player',position:()=>[3.4,.98,.41],run(){
+  clearInput();records.showModal()
  }}
 ]
 function activate(i){
@@ -157,7 +206,7 @@ function wake(){
  $('play').classList.remove('quiet')
  clearTimeout(idle)
  idle=setTimeout(()=>{
-  if(dialog.open||look||keys.size||stickId!==null||document.activeElement?.matches(':focus-visible')){wake();return}
+  if(dialog.open||records.open||look||keys.size||stickId!==null||document.activeElement?.matches(':focus-visible')){wake();return}
   $('play').classList.add('quiet')
  },8000)
 }
@@ -168,7 +217,7 @@ function clearInput(){
 window.addEventListener('blur',clearInput)
 document.addEventListener('visibilitychange',()=>{clearInput();mix()})
 window.addEventListener('keydown',e=>{
- if(!inside||dialog.open||e.altKey||e.ctrlKey||e.metaKey)return
+ if(!inside||dialog.open||records.open||e.altKey||e.ctrlKey||e.metaKey)return
  if(e.code==='Escape'||e.code==='KeyR'){e.preventDefault();if(!e.repeat){clearInput();dialog.showModal()}return}
  if(e.code==='KeyE'&&!e.repeat)activate(current)
  if(/^Arrow|^Key[WASD]$/.test(e.code)){e.preventDefault();keys.add(e.code)}
@@ -211,7 +260,7 @@ function walk(dt,t){
   if(u>=1)transition=null
   invalid=true;return
  }
- if(!inside||dialog.open)return
+ if(!inside||dialog.open||records.open)return
  let right=jx+key('D','Right')-key('A','Left'),back=jy+key('S','Down')-key('W','Up')
  if(Math.hypot(right,back)<.08)return
  if(sit){activate(0);return}

@@ -204,5 +204,4 @@
 .world .controls{bottom:max(8px,env(safe-area-inset-bottom));right:max(8px,env(safe-area-inset-right))}
 @media(max-width:410px){.world .controls{gap:3px}.world .controls button{padding-inline:5px;min-width:34px}}
 .controls [data-fullscreen] svg{vertical-align:middle}
-.controls [aria-pressed="false"] path:last-child,.controls [aria-pressed="true"] path:first-child{display:none}
 @media(max-width:680px){.near-stairs .mapPanel{visibility:hidden}}
