@@ -1,0 +1,6 @@
+{
+  "private":true, "type":"module",
+  "scripts":{"build":"esbuild src/main.js --bundle --minify --outfile=app.js","test":"node --test tests/*.test.js"},
+  "dependencies":{"three":"0.171.0"},
+  "devDependencies":{"esbuild":"0.28.2"}
+}

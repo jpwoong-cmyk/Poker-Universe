@@ -165,7 +165,7 @@ function openHonor(o){if(!isPlayerAccount()){guestPrompt("Sign in to use this pl
 const DIST_W=64,DIST_H=48;
 const zones=[
  {id:'social',name:'Grand Plaza · Main hall',x:1,y:10,w:62,h:27,color:'#4d8b72',floor:['#46594e','#546659','#4b5e53','#5a6b5e']},
- {id:'retreat',name:'Retreat · After Rain',x:1,y:14,w:4,h:4,color:'#b79462',floor:['#354d46','#43554f','#435a53','#394d47']},
+ {id:'retreat',name:'Retreat',x:1,y:14,w:4,h:4,color:'#b79462',floor:['#354d46','#43554f','#435a53','#394d47']},
  {id:'arrival',name:'Arrival · Welcome entrance',x:10,y:10,w:7,h:7,color:'#a89567',floor:['#647063','#738072','#6b7869','#7c8875']},
  {id:'dai',name:'Dai Di · Card club',x:17,y:1,w:14,h:9,color:'#177654',floor:['#593925', '#604330', '#74513d', '#634331']},
  {id:'garden',name:'Ban Luck · Garden table',x:31,y:1,w:14,h:9,color:'#bb3330',floor:['#922622', '#9d2b25', '#b1352d', '#a93227']},
@@ -817,7 +817,7 @@ function openWelcome(n){
   quick.onclick=()=>{dlg.close();goNine(o)};list.prepend(quick);
  }
  body.append(list,el('h3','Make the plaza your own'),el('p','Find Mira and Teddy at their shared General Shop, try on outfits, and showcase demo trophies along the hall. Visit the Community office to prepare feedback. Visitors and plaza speech are simulated locally. Your PU Credits wallet is linked to your account. Tap a visitor to see where to buy their outfit. To meet real players, open the live Lounge or a game room.'));
- let actions=el('div','','actions');body.append(actions);action(actions,'Walk to Retreat · After Rain',()=>{dlg.close();goRetreat()});action(actions,'Explore the plaza',()=>dlg.close(),'primary');link(actions,'Enter live Lounge','lounge/index.html');link(actions,'Open game directory','gateway.html#universes');
+ let actions=el('div','','actions');body.append(actions);action(actions,'Walk to the Retreat cabin',()=>{dlg.close();goRetreat()});action(actions,'Explore the plaza',()=>dlg.close(),'primary');link(actions,'Enter live Lounge','lounge/index.html');link(actions,'Open game directory','gateway.html#universes');
 }
 
 function worldToScreen(x,y){return [x*fitScale*zoom+camX,y*fitScale*zoom+camY]}
@@ -887,8 +887,16 @@ function goRetreat(){
  canvas.focus({preventScroll:true});
  walkTo(retreat.doorX,retreat.doorY,()=>{
   releaseStick();player.facing='ne';player.walk=false;
-  if(window.PURetreat)window.PURetreat.open();
-  else location.assign(new URL('TheRetreats/after-rain/',gameBase));
+  openDialog('The Retreats','Grand Plaza');
+  const choices=el('div','','actions');
+  $('#dialogBody').append(choices);
+  function visit(id){
+   dlg.close();
+   if(window.PURetreat)window.PURetreat.open(id);
+   else location.assign(new URL('TheRetreats/'+id+'/',gameBase));
+  }
+  action(choices,'After Rain · Tokyo, 02:17 AM',()=>visit('after-rain'));
+  action(choices,'Forest Walk · Maple trail, 08:36 AM',()=>visit('forest-walk'));
  });
 }
 let nineSpot=null,nineHold=0;
@@ -1413,7 +1421,7 @@ $('#dialogClose').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.
 $('#wardrobeBtn').onclick=openWardrobe;$('#crowdBtn').onclick=openCrowd;$('#helpBtn').onclick=openHelp;$('#placesBtn').onclick=()=>$('#places').hidden=!$('#places').hidden;$('#closePlaces').onclick=()=>$('#places').hidden=true;
 const restStop=el('button','','destination'),restInfo=el('span');
 restStop.type='button';
-restInfo.append(el('strong','Retreat'),el('small','After Rain · Tokyo at 02:17 AM'));
+restInfo.append(el('strong','Retreat'),el('small','After Rain · Forest Walk'));
 restStop.append(el('span','☾','sym'),restInfo,el('span','›'));
 restStop.onclick=goRetreat;
 for(let n of npcs){let b=el('button','','destination'),sym=el('span',n.symbol,'sym'),info=el('span'),arrow=el('span','›');info.append(el('strong',n.title),el('small',n.subtitle));b.append(sym,info,arrow);b.onclick=()=>goNPC(n);$('#destinations').append(b);if(n.id==='welcome')$('#destinations').append(restStop)}

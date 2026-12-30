@@ -2,7 +2,7 @@ import {enterPlazaMusic,leavePlazaMusic} from '../plaza/music.js?v=1';
 
 const room=document.getElementById('retreat');
 const cancel=room.querySelector('button'),status=room.querySelector('[role=status]');
-const url=new URL('./after-rain/index.html?plaza', import.meta.url);
+
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let frame,timeout,closing=false;
 function close(){
@@ -34,15 +34,17 @@ window.addEventListener('message',e=>{
  }
 });
 window.PURetreat={
- open(){
+ open(id='after-rain'){
   if(room.open||document.querySelector('dialog[open]')||document.body.classList.contains('pu-entry-active'))return;
   leavePlazaMusic();
-  status.textContent='Opening After Rain…';
+  const forest=id==='forest-walk';
+  const url=new URL(forest?'./forest-walk/index.html?plaza':'./after-rain/index.html?plaza',import.meta.url);
+  status.textContent=forest?'Opening Forest Walk…':'Opening After Rain…';
   room.showModal();
   frame=document.createElement('iframe');
-  frame.title='After Rain · Tokyo apartment';
+  frame.title=forest?'Forest Walk · Maple trail':'After Rain · Tokyo apartment';
   frame.src=url.href;
   room.append(frame);
-  timeout=setTimeout(()=>{status.textContent='The apartment is taking longer to load. You can wait or return to the Plaza.'},18000);
+  timeout=setTimeout(()=>{status.textContent='This retreat is taking longer to load. You can wait or return to the Plaza.'},18000);
  }
 };

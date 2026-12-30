@@ -1,0 +1,20 @@
+:root{--gold:#ffd59d}
+#world{background:#21190f}
+#cover{background:linear-gradient(0deg,#180e08cc,transparent 55%),linear-gradient(42deg,#210e03a6,transparent 58%),linear-gradient(#190c078c,transparent 25%)}
+em{color:#ffdaaa}
+#title{max-width:90vw}
+#trailActions{position:absolute;bottom:max(6vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:10px}
+#trailActions button{border:1px solid #fff3df61;background:#21170dbd;backdrop-filter:blur(12px);border-radius:38px;min-height:46px;justify-content:center;padding:0 22px;font-size:14px;white-space:nowrap}
+#trailActions #seat,#walk[aria-pressed=true]{background:#ffeed5;color:#2a180a}
+#settings{background:#19170ff5}
+.round,#tip,.time{background:#16120cb3}
+.time{padding:7px 11px;border-radius:20px}
+#tip.visible{opacity:1}
+#world.fallback #view{background:url('trail.webp') center/cover;cursor:auto}
+.fallback :is(#trailActions,#joy,#options,#settings p){display:none}
+@media(any-pointer:coarse),(max-width:760px){
+ #trailActions{left:auto;right:var(--pad);transform:none;flex-direction:column}
+ #trailActions button{min-width:115px}
+}
+@media(max-width:620px){h1{font-size:15.3vw}.kicker{font-size:9px}#title{bottom:10vh}}
+@media(max-height:480px){h1{font-size:min(15vh,14vw)}#title{bottom:6vh}.entry{flex-direction:row;align-items:center}#note{display:none}}

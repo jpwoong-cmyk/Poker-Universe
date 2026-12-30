@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<title>Forest Walk · Poker Universe</title>
+<link rel="icon" href="../after-rain/mark.png">
+<link rel="stylesheet" href="../after-rain/style.css">
+<link rel="stylesheet" href="trail.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<main id="world">
+<canvas id="view" aria-label="First person walk through the maple forest"></canvas>
+
+
+<div id="vignette"></div><div id="blackout"></div>
+<section id="cover">
+<div class="signature"><img alt="" src="../after-rain/mark.png">jDeaMouse</div>
+<button type="button" id="backPlaza" class="collection">← Grand Plaza</button>
+<div id="title">
+<div class="kicker"><span>Maple trail</span><i></i> 08:36 AM</div>
+<h1>Forest <em>Walk</em></h1>
+<div class="entry"><button id="enter" disabled><span id="load">Finding the trail…</span><svg viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></button>
+<div id="note"><svg viewBox="0 0 24 24"><path d="M3 15v-4a9 9 0 0 1 18 0v4M3 14q0-2 2-2h2v8H5q-2 0-2-2zM21 14q0-2-2-2h-2v8h2q2 0 2-2z"/></svg>Headphones recommended</div></div>
+</div>
+</section>
+<div id="play" hidden>
+<nav>
+<button class="round" id="exit" aria-label="Return to Grand Plaza" title="Return to Grand Plaza"><svg viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg></button>
+<div class="time">08:36 <small>AM</small></div>
+<button class="round" id="sound" aria-label="Mute" title="Sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M15 9q3 3 0 6m3-9q6 6 0 12"/><path id="cross" d="m16 9 6 6m0-6-6 6"/></svg></button>
+<button class="round" id="tools" title="Trail controls" aria-label="Trail controls"><svg viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h9m4 0h5"/><circle cx="10" cy="7" r="2.2"/><circle cx="14" cy="17" r="2.2"/></svg></button>
+</nav>
+
+<div id="tip" role="status"></div>
+<div id="joy"><div></div></div>
+<div id="trailActions"><button id="seat" hidden>Sit down</button><button id="walk" aria-pressed="false">Auto walk</button></div>
+</div>
+<dialog id="settings" aria-label="Trail controls">
+<div class="kicker">Forest Walk <i></i> 02</div>
+<h2>Trail controls</h2>
+<button class="round" id="close" aria-label="Close controls">×</button>
+<p>Drag to look around. Follow the path with WASD, the arrow keys or the touch stick. Press Space for auto walk and E by the bench to sit or stand.</p>
+<div id="options">
+<button id="face">Face the path</button>
+<button id="rest">Rest beside the stream</button>
+</div>
+<label>Forest sounds<input id="volume" type="range" min="0" max="100" value="68"></label>
+<label>Reduced motion<input id="reduce" type="checkbox"></label>
+<footer>Forest textures from <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>.</footer>
+</dialog>
+</main>
+</body></html>
