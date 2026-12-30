@@ -143,7 +143,10 @@ export function atmosphere(renderer,project,layer,g){
    b.data[i+3]=f
    if(moving)continue
    const bright=clamp((Math.max(samples[i],samples[i+1],samples[i+2])-126)/107,0,1)
-   c.data[i]=samples[i]*bright;c.data[i+1]=samples[i+1]*bright;c.data[i+2]=samples[i+2]*bright;c.data[i+3]=255
+   // This layer sits above the scene. Weight glow by opacity so unlit pixels
+   // remain transparent when the higher quality idle pass takes over.
+   if(!bright)continue
+   c.data[i]=samples[i];c.data[i+1]=samples[i+1];c.data[i+2]=samples[i+2];c.data[i+3]=255*bright
   }
   glass.putImageData(a,0,0);floor.putImageData(b,0,0);high.putImageData(c,0,0)
   // Floor finish has a broad lobe and a much fainter sharper one.
