@@ -5,7 +5,7 @@
 <title>Poker Universe — The Grand Plaza</title>
 <link rel="stylesheet" href="AI/ai-selector.css">
 <link rel="stylesheet" href="css/creator-brand.css?v=plaza-brand-16">
-<link rel="stylesheet" href="plaza/plaza.css?v=pu33">
+<link rel="stylesheet" href="plaza/plaza.css?v=stairs1">
 <link rel="stylesheet" href="entrance/entrance.css?v=arrival23">
 <script>
  // Choose the return screen before first paint; ordinary visits keep the aisle.
@@ -81,7 +81,7 @@
 <canvas id="scene" tabindex="0" aria-label="Explorable isometric plaza. Click a floor tile to walk, click an attendant for game information. Arrow keys or WASD move, E interacts with nearby objects. Use the Places menu for accessible navigation."></canvas>
 <div class="heading"><small>POKER UNIVERSE / SOCIAL WORLD</small><h1>The Grand Plaza.</h1><p id="where">Arrival · Welcome entrance · Simulated visitors</p></div>
 <div class="mapPanel"><div class="mapTitle">District map</div><canvas id="miniMap" width="208" height="158" aria-label="District map. Tap to walk to a destination."></canvas><div id="crowdStatus">Loading visitors…</div><div id="visibleStatus"></div></div><aside id="places" class="panel" hidden><button class="close" id="closePlaces" aria-label="Close places">×</button><h2>Places</h2><p>Choose a destination and walk there.</p><div class="directory" id="destinations"></div></aside>
-<div class="controls" aria-label="Camera controls"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="center" aria-label="Center on player" title="Center on player">◎</button><button class="fit" id="fit">Fit map</button><button id="plazaMusicBtn" type="button" aria-label="Mute plaza music" aria-pressed="true" title="Plaza music">♫</button></div>
+<div class="controls" aria-label="Camera controls"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="center" aria-label="Center on player" title="Center on player">◎</button><button class="fit" id="fit">Fit map</button><button type="button" data-fullscreen aria-label="Enter fullscreen" title="Enter fullscreen"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/><path d="M2 7H7V2M13 2V7H18M18 13H13V18M7 18V13H2"/></svg></button><button id="plazaMusicBtn" type="button" aria-label="Mute plaza music" aria-pressed="true" title="Plaza music">♫</button></div>
 <div id="movePad" aria-hidden="true"><i></i></div>
 <button type="button" id="touchInteract" aria-label="Interact with the nearest object or attendant">E</button>
 <div class="hint">Click / tap to walk · drag to pan · WASD / arrows · E to interact</div>
@@ -104,10 +104,18 @@
   <iframe id="plazaServiceFrame" title="Poker Universe service" allow="clipboard-write" hidden></iframe>
  </div>
 </dialog>
+<dialog id="retreatLanding" aria-labelledby="landingTitle">
+ <small>THE RETREAT</small>
+ <h2 id="landingTitle">Where would you like to escape?</h2>
+ <button data-destination="after-rain">After Rain<span>Tokyo · 02:17 AM · Solitude</span></button>
+ <button data-destination="forest-walk">Forest Walk<span>Maple trail · 08:36 AM · Serenity</span></button>
+ <button data-destination="merry-go-round">MerryGo@Round<span>Waterfront · Five minutes · Together</span></button>
+ <footer><button data-return>← Walk back down</button><button data-fullscreen>Enter fullscreen</button></footer>
+</dialog>
 <dialog id="retreat" aria-label="Retreat">
  <div><p role="status">Opening retreat…</p><button type="button">← Grand Plaza</button></div>
 </dialog>
-<script type="module" src="TheRetreats/retreat.js?v=3"></script>
+<script type="module" src="TheRetreats/retreat.js?v=stairs1"></script>
 <span id="pu-connection-anchor" hidden></span>
 <script defer src="plaza/services.js?v=16"></script>
 <script defer src="plaza/community.js?v=0.10-experience"></script>
@@ -126,8 +134,8 @@
 <link rel="stylesheet" href="Nine%20Down/terminal.css?v=36">
 <script defer src="Nine%20Down/round.js?v=25"></script>
 <script defer src="Nine%20Down/terminal.js?v=36"></script>
-<script defer src="plaza/plaza.js?v=pu36"></script>
-<script type="module" src="entrance/entrance.js?v=arrival31"></script>
+<script defer src="plaza/plaza.js?v=stairs1"></script>
+<script type="module" src="entrance/entrance.js?v=stairs1"></script>
 </body>
 </html>
 

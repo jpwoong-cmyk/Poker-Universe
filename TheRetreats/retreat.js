@@ -1,4 +1,4 @@
-import {enterPlazaMusic,leavePlazaMusic} from '../plaza/music.js?v=1';
+import {enterPlazaMusic,leavePlazaMusic} from '../plaza/music.js?v=stairs1';
 
 const room=document.getElementById('retreat');
 const cancel=room.querySelector('button'),status=room.querySelector('[role=status]');

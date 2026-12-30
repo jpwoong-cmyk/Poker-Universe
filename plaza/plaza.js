@@ -129,7 +129,7 @@ const TROPHIES=[
  {id:'dai',name:'Dai Di Masters Trophy',shape:'cup',color:'#8db5bd',description:'Demo collectible · Dai Di'},
  {id:'ban',name:'Ban Luck Golden Star',shape:'star',color:'#dfb46d',description:'Demo collectible · Ban Luck'}
 ];
-const HONOR_LOCATIONS=[[2.4,18.3],[2.4,23.3],[2.4,28.3],[60.3,18.3],[60.3,23.3],[60.3,28.3]];
+const HONOR_LOCATIONS=[[2.4,23.3],[2.4,26.8],[2.4,30.3],[60.3,18.3],[60.3,23.3],[60.3,28.3]];
 const honorStorage='pu-plaza-honor-v05';let honorState={};
 function loadHonor(){try{let val=JSON.parse(localStorage.getItem(accountKey(honorStorage))||'{}');let used=new Set();for(let i=0;i<HONOR_LOCATIONS.length;i++){let id=val['honor-'+(i+1)];if(TROPHIES.some(t=>t.id===id)&&!used.has(id)){honorState['honor-'+(i+1)]=id;used.add(id)}}}catch{}}
 function saveHonor(){if(isPlayerAccount())try{localStorage.setItem(accountKey(honorStorage),JSON.stringify(honorState))}catch{}}
@@ -165,7 +165,7 @@ function openHonor(o){if(!isPlayerAccount()){guestPrompt("Sign in to use this pl
 const DIST_W=64,DIST_H=48;
 const zones=[
  {id:'social',name:'Grand Plaza · Main hall',x:1,y:10,w:62,h:27,color:'#4d8b72',floor:['#46594e','#546659','#4b5e53','#5a6b5e']},
- {id:'retreat',name:'Retreat',x:1,y:14,w:4,h:4,color:'#b79462',floor:['#354d46','#43554f','#435a53','#394d47']},
+ {id:'retreat',name:'The Retreat',x:1,y:13,w:5,h:6,color:'#b79462',floor:['#354d46','#43554f','#435a53','#394d47']},
  {id:'arrival',name:'Arrival · Welcome entrance',x:10,y:10,w:7,h:7,color:'#a89567',floor:['#647063','#738072','#6b7869','#7c8875']},
  {id:'dai',name:'Dai Di · Card club',x:17,y:1,w:14,h:9,color:'#177654',floor:['#593925', '#604330', '#74513d', '#634331']},
  {id:'garden',name:'Ban Luck · Garden table',x:31,y:1,w:14,h:9,color:'#bb3330',floor:['#922622', '#9d2b25', '#b1352d', '#a93227']},
@@ -210,9 +210,9 @@ function loungeGroup(x,y,color='#246353'){
 
 // Seating clusters, laid out around a wide, uninterrupted central promenade.
 for(const [x,y,c] of [[15.5,18.5,'#315f52'],[28,15,'#32665a'],[43,15,'#315f52'],[28,27,'#2c544b'],[43,27,'#32665a'],[10,29,'#315f52']])loungeGroup(x,y,c);
-add('billboard',7.4,23.5,8.8,.55,{id:'billboard',title:'Poker Universe',block:false});
-add('companySign',1.7,10.2,8.5,.20,{block:false});
-const retreat=add('retreat',1.23,14.06,3.69,2.83,{doorX:3.5,doorY:17.5});
+add('billboard',10.8,24.5,8.8,.55,{id:'billboard',title:'Poker Universe',block:false});
+add('companySign',3.4,10.2,8.5,.20,{block:false});
+const retreat=add('retreat',1.15,13.1,4.7,5.9,{doorX:3.5,doorY:19.5});
 const nineCabinets=['mint','violet'].map((machine,i)=>add('nine',i?48.1:21.1,i?26.1:18.1,1.8,.8,{
  machine,id:'nine-'+machine,name:i?'Nine Down · Violet':'Nine Down · Mint',light:i?'#da9bff':'#71ffe2'
 }));
@@ -225,12 +225,12 @@ add('display',56,32.4,1.5,.65);
 function patioGroup(x,y){add('gardenTable',x,y,1.1,1.1);let a=add('gardenChair',x-1,y+.15,.75,.85,{back:'xMin'}),b=add('gardenChair',x+1.35,y+.15,.75,.85,{back:'xMax'}),c=add('gardenChair',x+.12,y+1.3,.8,.8,{back:'yMax'});addSeat(a);addSeat(b);addSeat(c)}
 patioGroup(34.2,7);patioGroup(42.1,7);
 for(const [x,y] of [[31.3,1.4],[43.8,1.4],[31.3,8.5],[44,8.5]])add('flower',x,y,.85,.9);
-for(const [x,y] of [[17.4,1.3],[30.0,1.3],[45.4,1.3],[61.5,1.3],[2.2,11.1],[6.2,34],[7.4,38.4],[18.6,46.0],[20.4,45.5],[49.1,45.5],[61.5,38.5],[61.5,33.5],[17.5,14]])add('plant',x,y,.74,.74);
+for(const [x,y] of [[17.4,1.3],[30.0,1.3],[45.4,1.3],[61.5,1.3],[1.15,19.12],[5.03,19.12],[6.2,34],[7.4,38.4],[18.6,46.0],[20.4,45.5],[49.1,45.5],[61.5,38.5],[61.5,33.5],[17.5,14]])add('plant',x,y,.74,.74);
 HONOR_LOCATIONS.forEach(([x,y],i)=>add('honor',x,y,.74,.74,{id:'honor-'+(i+1),number:i+1}));
-for(const [x,y,back] of [[4,13,'yMin'],[5.5,31,'xMin'],[58.2,12,'xMax'],[58.2,35,'xMax'],[17.2,40,'xMax'],[21.0,10.6,'yMin'],[49.5,10.6,'yMin'],[7.8,44.4,'xMin'],[51.0,38.8,'yMin']]){
+for(const [x,y,back] of [[8,14,'yMin'],[5.5,31,'xMin'],[58.2,12,'xMax'],[58.2,35,'xMax'],[17.2,40,'xMax'],[21.0,10.6,'yMin'],[49.5,10.6,'yMin'],[7.8,44.4,'xMin'],[51.0,38.8,'yMin']]){
  let xside=back[0]==='x',bench=add('bench',x,y,xside?.82:1.9,xside?1.9:.82,{back});addSeat(bench,.30);addSeat(bench,.70)
 }
-for(const [x,y] of [[10.4,10.4],[15.5,10.4],[5.5,18],[5.5,26],[20.2,14],[20.2,25],[37.6,15],[37.6,27],[53.7,14],[53.7,25],[22.5,35.2],[39.5,35.2],[55.5,35.2]])add('lamp',x,y,.35,.35,{block:false});
+for(const [x,y] of [[12.3,10.4],[15.5,10.4],[5.5,26],[20.2,14],[20.2,25],[37.6,15],[37.6,27],[53.7,14],[53.7,25],[22.5,35.2],[39.5,35.2],[55.5,35.2]])add('lamp',x,y,.35,.35,{block:false});
 // Office and shop enclosures are cut away on the camera-facing side. Doorways
 // are three tiles wide and remain open for players and simulated visitors.
 function partitionX(x,y,d){add('partitionX',x,y,.22,d)}
@@ -517,68 +517,88 @@ function drawCompanySign(c,o){
  const a=project(x+.08,y+.21,z+h-3),b=project(x+w-.08,y+.21,z+h-3),d=project(x+.08,y+.21,z+3);
  c.save();c.transform((b[0]-a[0])/art.width,(b[1]-a[1])/art.width,(d[0]-a[0])/art.height,(d[1]-a[1])/art.height,a[0],a[1]);c.drawImage(art,0,0);c.restore();
 }
-// The cabin uses the same isometric projection and materials as the Plaza.
-// Paint the architecture once, then reuse it while the camera moves.
-let cabinArt;
+// One projection for the treads, walking path and tap target.
+const flight={count:9,rise:10,run:.53};
+let staircaseArt;
 function drawRetreat(c,o){
- const {x,y,w,d}=o,front=y+d,right=x+w,h=132;
- const [u,v]=project(x,front);
- if(!cabinArt){
-  cabinArt=document.createElement('canvas');
-  cabinArt.width=540;cabinArt.height=560;
-  const g=cabinArt.getContext('2d');
-  g.scale(2,2);g.translate(30-u,211-v);
+ const {x,y,w,d}=o,right=x+w,foot=y+d,top=foot-flight.count*flight.run;
+ const height=flight.count*flight.rise;
+ const [u,v]=project(x,foot);
+ if(!staircaseArt){
+  const art=staircaseArt=document.createElement('canvas');
+  art.width=860;art.height=990;
+  const g=art.getContext('2d');
+  g.scale(2,2);g.translate(44-u,378-v);
   shadow(g,x,y,w,d);
-  box(g,x,y,w,d,0,6,'#856a46','#41382a','#665437');
-  box(g,x,y,w,d,6,h-6,'#38433c','#231d19','#1b2626');
-  // From the left jamb, x points right along the front or towards the rear on the side.
-  function face(side){
-   const length=32*(side?d:w);
-   g.save();g.translate(...project(side?right:x,front,h));g.transform(1,side?-.5:.5,0,1,0,0);
-   const timber=['#8b5636','#a96d43','#7c492f','#99603a','#a46845'];
-   for(let a=0;a<length-2;a+=5){
-    f(g,a,0,3.7,h-6,timber[(a/5)%5]);
-    f(g,a,0,.8,h-6,'#d5a36b88');
-   }
-   const a=side?17:30,b=side?length-17:length-24,top=side?21:35,base=h-(side?23:7);
-   f(g,a-4,top-4,b-a+8,base-top+8,'#282624');
-   const glass=g.createLinearGradient(a,top,b,base);
-   for(const [at,color] of [[0,'#172525'],[.35,'#365054'],[.51,'#324445'],[.72,'#1b2b30'],[1,'#18201f']])glass.addColorStop(at,color);
-   f(g,a,top,b-a,base-top,glass);
-   g.save();g.beginPath();g.rect(a,top,b-a,base-top);g.clip();
-   for(let i=0;i<3;i++){
-    let j=a+8+i*12;
-    poly(g,[[j,top],[j+9,top],[j-23,base],[j-32,base]],i===1?'#c8e7e506':'#9ab8c018');
-   }
-   if(side){
-    for(let i=0;i<6;i++)f(g,a+6+i*8,top,2,base-top,'#e5c38924');
-    f(g,(a+b)/2,top,3,base-top,'#182422');
-   }else{
-    f(g,b-10,70,5,26,'#18211f');
-    f(g,b-10,69,2,25,'#e0bf7a');
-    f(g,b-8,69,1,25,'#8b683e');
-   }
-   g.restore();
-   g.strokeStyle='#ad8c57';g.lineWidth=1;g.strokeRect(a-1,top-1,b-a+2,base-top+2);
-   g.shadowColor='#ffbb5b';g.shadowBlur=10;
-   f(g,a-2,top,1,base-top,'#ffdb99');f(g,a,base+1,b-a,1,'#ffc679');
-   if(!side){
-    g.shadowBlur=0;f(g,4,5,length-8,23,'#132b27');
-    g.strokeStyle='#c3a069';g.strokeRect(4,5,length-8,23);
-    g.fillStyle='#ffe3a7';g.font='16px Georgia,serif';g.textAlign='center';g.textBaseline='middle';
-    g.shadowColor='#e6ae52';g.shadowBlur=5;g.fillText('R E T R E A T',length/2,17,length-16);
-    f(g,13,60,3,22,'#ffe1a9');f(g,length-12,60,3,22,'#ffe1a9');
-   }
-   g.restore();
+  const brass='#d4b370',jade='#144238';
+  function beam(a,b,width){
+   g.lineCap='round';
+   line(g,a,b,'#523e2a',width+1.7);line(g,a,b,brass,width);
+   line(g,[a[0],a[1]-1],[b[0],b[1]-1],'#fff1bf',.8);
   }
-  face(true);face(false);
-  box(g,x-.045,y-.045,w+.09,d+.09,h,3,'#d9bd81','#937041','#caa765');
-  box(g,x-.065,y-.065,w+.13,d+.13,h+3,6,'#30413c','#162723','#21302c');
-  rect(g,x+.13,y+.13,w-.26,d-.26,h+9,'#223632','#997948');
-  for(let i=0;i<9;i++)line(g,project(x+.24,y+.27+i*.28,h+9),project(right-.24,y+.27+i*.28,h+9),'#344842',.85);
+  function glow(a,b,r){
+   const light=g.createRadialGradient(a,b,0,a,b,r);
+   light.addColorStop(0,'#ffdd944d');light.addColorStop(1,'#ffc36a00');
+   ellipse(g,a,b,r,r,light)
+  }
+  // Raised landing, recessed timber arch and an illuminated transom.
+  box(g,x,y,w,top-y,0,height,'#deceac','#615842','#aa9570');
+  rect(g,x+.88,y+.04,w-1.76,top-y,height,jade,brass);
+  const h=146,L=w*32;
+  box(g,x,y,w,.22,height,h,'#665138','#694c33','#493122');
+  g.save();g.translate(...project(x,y+.22,height+h));g.transform(1,.5,0,1,0,0);
+  for(let i=0;i<L-2;i+=4)f(g,i,0,2,h,'#ac7749');
+  const glass=g.createLinearGradient(0,42,0,h);
+  for(const [t,col] of [[0,'#09241f'],[.45,'#21443c'],[.85,'#806e47'],[1,'#ffdf97']])glass.addColorStop(t,col);
+  function arch(k,colour){
+   g.beginPath();g.moveTo(k,h);g.lineTo(k,78);g.bezierCurveTo(k,24,L-k,24,L-k,78);g.lineTo(L-k,h);
+   if(colour){g.fillStyle=colour;g.fill()}
+   g.strokeStyle=brass;g.lineWidth=1.5;g.stroke()
+  }
+  arch(14,glass);arch(19);
+  for(const a of [6,L-9]){
+   g.shadowColor='#ffc97a';g.shadowBlur=12;f(g,a,55,3,81,'#ffe6a9');g.shadowBlur=0
+  }
+  f(g,-4,1,L+8,32,'#102d28');g.strokeStyle=brass;g.strokeRect(-4,1,L+8,32);
+  g.lineWidth=.6;g.strokeRect(-1,4,L+2,26);
+  g.shadowColor='#f9d291';g.shadowBlur=6;
+  g.font='bold 16px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffeabb';
+  g.fillText('THE RETREAT',L/2,18,L-15);g.restore();
+  box(g,x-.12,y-.06,w+.24,.39,height+h,4,'#efcf8b','#967543',brass);
+  // Stone nosings, under-step lighting and a continuous woven runner.
+  for(let i=flight.count;i>0;i--){
+   const z=i*flight.rise,a=foot-i*flight.run,b=a+flight.run;
+   box(g,x,a,w,flight.run,0,z,'#e3d5b7','#8d816b','#95866f');
+   box(g,x-.02,a,w+.04,flight.run+.015,z-2,2,'#e9dcc0','#ae986e','#d2bf94');
+   g.save();g.shadowColor='#ffbb50';g.shadowBlur=7;
+   line(g,project(x+.035,b,z-3),project(right-.035,b,z-3),'#ffe5a0',1.7);g.restore();
+   const l=x+.88,r=right-.88;
+   rect(g,l,a,r-l,flight.run+.02,z+.4,i%2?'#195447':'#174f43');
+   poly(g,[project(l,b,z),project(r,b,z),project(r,b,z-10),project(l,b,z-10)],'#103b34');
+   for(const k of [l+.05,l+.14,r-.14,r-.05]){
+    line(g,project(k,a,z+.5),project(k,b,z+.5),brass,.85);
+    line(g,project(k,b,z),project(k,b,z-10),'#b1965c',.85)
+   }
+  }
+  for(const side of [x+.19,right-.19]){
+   for(let i=0;i<=flight.count;i++){
+    const a=foot-i*flight.run,z=i*flight.rise;
+    beam(project(side,a,z),project(side,a,z+36),2.4);
+    ellipse(g,...project(side,a,z+7),2.8,1.7,brass);
+   }
+   beam(project(side,foot,36),project(side,top,height+36),4.4);
+   beam(project(side,top,height+36),project(side,y+.22,height+36),4.4);
+   box(g,side-.22,foot-.24,.44,.44,0,31,'#bda46d','#16392e','#204c40');
+   box(g,side-.24,foot-.26,.48,.48,31,3,'#ead39a','#a18b59',brass);
+   const [sx,sy]=project(side,foot,44);
+   glow(sx,sy,34);
+   box(g,side-.13,foot-.13,.26,.26,34,17,'#e5c481','#ffd98b','#fff3be');
+   box(g,side-.17,foot-.17,.34,.34,51,2,'#e9d29b','#907944',brass);
+   ellipse(g,sx,sy-12,2.5,3,brass);
+  }
  }
- c.drawImage(cabinArt,u-30,v-211,270,280);
- hits.push({object:o,polygon:[project(x,y,h+9),project(right,y,h+9),project(right,y),project(right,front),project(x,front),project(x,front,h+9)]});
+ c.drawImage(staircaseArt,u-44,v-378,430,495);
+ hits.push({object:o,polygon:[project(x,y,height+150),project(right,y,height+150),project(right,y),project(right,foot),project(x,foot),project(x,foot,52),project(x,y,height)]});
 }
 function furniture(c,o){let {type,x,y,w,d}=o;let [sx,sy]=project(x+w/2,y+d/2);switch(type){
 case 'retreat':drawRetreat(c,o);break;
@@ -826,13 +846,22 @@ function openWelcome(n){
   quick.onclick=()=>{dlg.close();goNine(o)};list.prepend(quick);
  }
  body.append(list,el('h3','Make the plaza your own'),el('p','Find Mira and Teddy at their shared General Shop, try on outfits, and showcase demo trophies along the hall. Visit the Community office to prepare feedback. Visitors and plaza speech are simulated locally. Your PU Credits wallet is linked to your account. Tap a visitor to see where to buy their outfit. To meet real players, open the live Lounge or a game room.'));
- let actions=el('div','','actions');body.append(actions);action(actions,'Walk to the Retreat cabin',()=>{dlg.close();goRetreat()});action(actions,'Explore the plaza',()=>dlg.close(),'primary');link(actions,'Enter live Lounge','lounge/index.html');link(actions,'Open game directory','gateway.html#universes');
+ let actions=el('div','','actions');body.append(actions);action(actions,'Walk to The Retreat',()=>{dlg.close();goRetreat()});action(actions,'Explore the plaza',()=>dlg.close(),'primary');link(actions,'Enter live Lounge','lounge/index.html');link(actions,'Open game directory','gateway.html#universes');
 }
 
 function worldToScreen(x,y){return [x*fitScale*zoom+camX,y*fitScale*zoom+camY]}
 function screenToWorld(x,y){return [(x-camX)/(fitScale*zoom),(y-camY)/(fitScale*zoom)]}
 function fitMap(){zoom=1;fitScale=Math.min(vw/WORLD_W,vh/WORLD_H);camX=(vw-WORLD_W*fitScale)/2;camY=(vh-WORLD_H*fitScale)/2;follow=false}
-function centerPlayer(forceZoom=false){if(forceZoom||fitScale*zoom<.58)zoom=clamp((vw<720?1.08:1.16)/fitScale,1,1.55/fitScale);let [x,y]=project(player.x,player.y,18),s=fitScale*zoom;camX=vw/2-x*s;camY=vh/2-y*s;follow=true}
+// Frame the arch and the foot of the stairs together as the player approaches.
+function followPosition(){
+ const [x,y]=project(player.x,player.y,18+(stairWalk?.z||0)),s=fitScale*zoom;
+ const distance=Math.hypot(player.x-retreat.doorX,player.y-retreat.doorY);
+ const weight=stairWalk?1-stairWalk.step/(flight.count+1):clamp(1-distance/5,0,1);
+ const left=clamp(300*s-vw/2,0,vw*.31)*weight;
+ const down=clamp(360*s+64-vh/2,0,vh*.2)*weight;
+ return [vw/2-x*s-left,vh/2-y*s+down]
+}
+function centerPlayer(forceZoom=false){if(forceZoom||fitScale*zoom<.58)zoom=clamp((vw<720?1.08:1.16)/fitScale,1,1.55/fitScale);[camX,camY]=followPosition();follow=true}
 function resize(){let oldScale=fitScale*zoom;vw=world.clientWidth;vh=world.clientHeight;dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(vw*dpr);canvas.height=Math.round(vh*dpr);fitMap();centerPlayer(true);first=false}
 function changeZoom(ratio,point=[vw/2,vh/2]){let p=screenToWorld(...point);zoom=clamp(zoom*ratio,1,Math.max(1,1.55/fitScale));camX=point[0]-p[0]*fitScale*zoom;camY=point[1]-p[1]*fitScale*zoom;follow=false}
 function visible(x,y,w=1,d=1){let p=project(x+w/2,y+d/2),[sx,sy]=worldToScreen(...p),s=zoom*fitScale;let margin=Math.max(140,(w+d)*32)*s;return sx>-margin&&sx<vw+margin&&sy>-margin&&sy<vh+margin}
@@ -852,7 +881,7 @@ function render(t){now=t;if($('#retreat')?.open||window.NineDown?.active||docume
  if(right>left&&bottom>top)ctx.drawImage(backdrop,left,top,right-left,bottom-top,left,top,right-left,bottom-top);
  drawFloorGlow(ctx,t);drawBannerReflection(ctx,t);
  if(marker){const p=project(marker.x,marker.y);ellipse(ctx,p[0],p[1],21,9,'#dfc58044','#eed299');ellipse(ctx,p[0],p[1],4,2,'#f5d89f')}
- const companion=updatePet(player,currentPet(),dt,t);
+ const companion=updatePet(stairWalk?{x:retreat.doorX,y:retreat.doorY,facing:"ne",walk:false}:player,currentPet(),dt,t);
  hits=[];speechLayer=[];let scene=[...liveScene(dt,t),...(companion?[companion]:[]),...objects.filter(o=>visible(o.x,o.y,o.w,o.d)).map(o=>({depth:o.x+o.y+(o.w+o.d)*.5,o})),...npcs.filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n})),...(producer?[...bots,producer]:bots).filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n,bot:true})),...sweepBots.filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n,sweep:true})),{depth:seatVisual(player).depth??(player.x+player.y),n:player,isPlayer:true}].sort((a,b)=>shopLayer(a)-shopLayer(b)||a.depth-b.depth);
  for(let e of scene)e.paintPet?e.paintPet(ctx):e.o?furniture(ctx,e.o):e.sweep?drawSweepBot(ctx,e.n):drawPerson(ctx,e.n,e.isPlayer,e.bot);
  // Bubbles on a separate layer stay legible above people and scenery.
@@ -887,28 +916,81 @@ function stand(after=null){if(seatMotion){if(after){if(seatMotion.kind==='stand'
 function beginSit(seat,best){let exit={x:best.xx+.5,y:best.yy+.5};let finalSeat={...seat,exit,front:best.front,exitPath:best.exitPath};seatMotion={kind:'sit',seat:finalSeat,from:{x:player.x,y:player.y,z:0},to:{x:seat.x,y:seat.y,z:seat.z-3},t:0,duration:.38};player.facing=seat.face;player.walk=false}
 function animateSeat(dt){if(!seatMotion)return false;let m=seatMotion;m.t=Math.min(1,m.t+Math.max(0,dt)/m.duration);let e=m.t*m.t*(3-2*m.t);player.x=m.from.x+(m.to.x-m.from.x)*e;player.y=m.from.y+(m.to.y-m.from.y)*e;player.walk=false;player.facing=m.seat.face;
  if(m.t>=1){seatMotion=null;if(m.kind==='sit'){player.sit=m.seat;notify('You are seated. Tap another spot to stand.');m.after?.()}else{player.sit=null;startRoute([...m.seat.exitPath],()=>{notify('You stood up.');m.after?.()})}}return true}
-function seatVisual(n){if(n.remote&&n.sit)return{z:n.sit.z,sit:true,seat:n.sit,depth:n.sit.depth};if(n!==player)return{z:0,sit:!!n.sit};if(seatMotion){let m=seatMotion,e=m.t*m.t*(3-2*m.t),sit=m.kind==='sit'?m.t>.48:m.t<.52,base=m.from.z+(m.to.z-m.from.z)*e;return{z:base+(sit?3:0),sit,seat:m.seat,depth:m.kind==='sit'&&m.t>.34||m.kind==='stand'&&m.t<.66?m.seat.depth:null}}return n.sit?{z:n.sit.z,sit:true,seat:n.sit,depth:n.sit.depth}:{z:0,sit:false}}
+function seatVisual(n){
+ const z=n===player?stairWalk?.z:n.remote?n.stairZ:undefined;
+ if(z!=null)return{sit:false,z,depth:retreat.x+retreat.y+(retreat.w+retreat.d)*.5+.01+n.y*.001};
+ if(n.remote&&n.sit)return{z:n.sit.z,sit:true,seat:n.sit,depth:n.sit.depth};if(n!==player)return{z:0,sit:!!n.sit};if(seatMotion){let m=seatMotion,e=m.t*m.t*(3-2*m.t),sit=m.kind==='sit'?m.t>.48:m.t<.52,base=m.from.z+(m.to.z-m.from.z)*e;return{z:base+(sit?3:0),sit,seat:m.seat,depth:m.kind==='sit'&&m.t>.34||m.kind==='stand'&&m.t<.66?m.seat.depth:null}}return n.sit?{z:n.sit.z,sit:true,seat:n.sit,depth:n.sit.depth}:{z:0,sit:false}}
 function startRoute(path,cb){route=path;arrival=cb;marker=path.length?path[path.length-1]:null;if(path.length){if(fitScale*zoom<.58)centerPlayer(true);else follow=true}else{arrival=null;cb?.()}}
-function walkTo(x,y,cb=null,near=false){releaseStick();if(seatMotion||player.sit){stand(()=>walkTo(x,y,cb,near));return true}let path=near?nearestPath(x,y)?.path:findPath(x,y);if(path===null||path===undefined){notify('That spot is blocked. Try an open walkway.');return false}startRoute(path,cb);return true}
+function walkTo(x,y,cb=null,near=false){if(stairWalk)return false;releaseStick();if(seatMotion||player.sit){stand(()=>walkTo(x,y,cb,near));return true}let path=near?nearestPath(x,y)?.path:findPath(x,y);if(path===null||path===undefined){notify('That spot is blocked. Try an open walkway.');return false}startRoute(path,cb);return true}
 function goNPC(n){$('#places').hidden=true;if(Math.hypot(player.x-n.x,player.y-n.y)<1.8&&!player.sit&&!seatMotion){route=[];marker=null;arrival=null;openNPC(n)}else walkTo(n.x,n.y,()=>openNPC(n),true)}
+const landing=$('#retreatLanding');
+let stairWalk=null;
 function goRetreat(){
+ if(stairWalk)return;
  $('#places').hidden=true;
  canvas.focus({preventScroll:true});
  walkTo(retreat.doorX,retreat.doorY,()=>{
-  releaseStick();player.facing='ne';player.walk=false;
-  openDialog('The Retreats','Grand Plaza');
-  const choices=el('div','','actions');
-  $('#dialogBody').append(choices);
-  function visit(id){
-   dlg.close();
-   if(window.PURetreat)window.PURetreat.open(id);
-   else location.assign(new URL('TheRetreats/'+id+'/',gameBase));
-  }
-  action(choices,'After Rain · Tokyo, 02:17 AM',()=>visit('after-rain'));
-  action(choices,'Forest Walk · Maple trail, 08:36 AM',()=>visit('forest-walk'));
-  action(choices,'MerryGo@Round · Waterfront, 5 min',()=>visit('merry-go-round'));
+  releaseStick();follow=true;
+  stairWalk={step:0,dir:1,z:0,fromX:player.x,fromY:player.y};
+  player.facing='ne';
+  document.body.classList.add('on-stairs');
+  $('.shell').inert=true;
  });
 }
+// Derive the same tread height for local and remote avatars without extra network messages.
+function stairHeight(step){
+ const i=Math.floor(step),p=step-i;
+ const lift=clamp((p-.14)/.64,0,1);
+ return Math.min(flight.count,i+lift*lift*(3-2*lift))*flight.rise;
+}
+function onFlight(x,y){
+ return Math.abs(x-retreat.doorX)<.001 && y<retreat.doorY &&
+        y>=retreat.y+retreat.d-(flight.count+.5)*flight.run-.01;
+}
+function heightAtY(y){
+ const first=retreat.y+retreat.d-flight.run*.5;
+ return stairHeight(y>first?(retreat.doorY-y)/(retreat.doorY-first):1+(first-y)/flight.run)
+}
+// Rise near each riser, then transfer weight as the foot lands on the tread.
+function climb(dt){
+ const a=stairWalk,lastStep=flight.count+1;
+ if(!a.dir){
+  if(a.pause>0 && (a.pause-=dt)<=0)landing.showModal();
+  return
+ }
+ const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ a.step=clamp(a.step+a.dir*dt*(quiet?18:4.25),0,lastStep);
+ a.z=stairHeight(a.step);
+ const y=retreat.y+retreat.d-(a.step-.5)*flight.run;
+ player.x=retreat.doorX+(a.fromX-retreat.doorX)*Math.max(0,1-a.step);
+ player.y=a.step<1?a.fromY+(retreat.y+retreat.d-flight.run*.5-a.fromY)*a.step:y;
+ player.walk=true;player.facing=a.dir>0?'ne':'sw';
+ document.body.style.setProperty('--ascent',a.step/lastStep);
+ if(a.step===lastStep){
+  player.walk=false;a.dir=0;a.pause=quiet ? .001 : .32;
+ }else if(a.step===0){
+  finishStairs();canvas.focus({preventScroll:true});
+ }
+}
+function finishStairs(){
+ if(!stairWalk)return;
+ player.x=retreat.doorX;player.y=retreat.doorY;player.walk=false;
+ stairWalk=null;document.body.classList.remove('on-stairs');
+ document.body.style.removeProperty('--ascent');
+ $('.shell').inert=document.body.classList.contains('pu-entry-active');
+}
+function descend(){
+ if(!stairWalk||stairWalk.dir)return;
+ stairWalk.dir=-1;player.facing='sw';follow=true;
+}
+landing.addEventListener('close',()=>{if(!$('#retreat').open)descend()});
+$('#retreat').addEventListener('close',descend);
+landing.querySelector('[data-return]').onclick=()=>landing.close();
+landing.querySelectorAll('[data-destination]').forEach(b=>b.onclick=()=>{
+ if(!window.PURetreat){landing.querySelector('small').textContent='Unable to load. Please refresh the Plaza.';return}
+ landing.close();
+ window.PURetreat.open(b.dataset.destination);
+});
 let nineSpot=null,nineHold=0;
 function takeTerminal(o){
  nineSpot=o;nineHold=0;
@@ -1132,18 +1214,19 @@ function driveStick(dt){
  return true;
 }
 
-function update(dt){if(identity.mode==="pending"||document.body.classList.contains("pu-entry-active"))return;if(document.querySelector("dialog[open]")){if(stick.id!==null)releaseStick();player.walk=false}else if(animateSeat(dt)||driveStick(dt)){}else if(route.length&&advance(player,route,dt,5.0)){marker=null;const cb=arrival;arrival=null;if(cb)player.facing='se';cb?.()}else if(!route.length)player.walk=false;
- if(follow){let [a,b]=project(player.x,player.y,18),s=fitScale*zoom,tx=vw/2-a*s,ty=vh/2-b*s;camX+=(tx-camX)*Math.min(1,dt*9);camY+=(ty-camY)*Math.min(1,dt*9)}
+function update(dt){if(identity.mode==="pending"||document.body.classList.contains("pu-entry-active"))return;if(stairWalk)climb(dt);else if(document.querySelector("dialog[open]")){if(stick.id!==null)releaseStick();player.walk=false}else if(animateSeat(dt)||driveStick(dt)){}else if(route.length&&advance(player,route,dt,5.0)){marker=null;const cb=arrival;arrival=null;if(cb)player.facing='se';cb?.()}else if(!route.length)player.walk=false;
+ world.classList.toggle('near-stairs',follow&&player.x<6.5&&player.y<22&&player.y>12);
+ if(follow){const [tx,ty]=followPosition();camX+=(tx-camX)*Math.min(1,dt*9);camY+=(ty-camY)*Math.min(1,dt*9)}
  checkTerminal(dt);updateCrowd(dt);updateSweepBots(dt);
  let t=tiles.get(key(Math.floor(player.x),Math.floor(player.y)))||'path',loc=zoneById[t]?.name||'Connecting avenue';const caption=loc+(livePlayers.size?' · '+livePlayers.size+(livePlayers.size===1?' other player online':' other players online'):' · Simulated visitors');if($('#where').textContent!==caption)$('#where').textContent=caption;
 }
 
 const map=$('#miniMap'),mc=map.getContext('2d');
-function drawMiniMap(){let ww=map.width,hh=map.height,s=Math.min((ww-12)/DIST_W,(hh-12)/DIST_H),ox=(ww-DIST_W*s)/2,oy=(hh-DIST_H*s)/2;mc.clearRect(0,0,ww,hh);mc.fillStyle='#131f19';mc.fillRect(0,0,ww,hh);for(const [k,v] of tiles){let [x,y]=k.split(',').map(Number);mc.fillStyle=zoneById[v]?.color||'#697266';mc.fillRect(ox+x*s,oy+y*s,s+.15,s+.15)}const cabinPoint=[ox+3*s,oy+15.5*s];
- ellipse(mc,...cabinPoint,3.2,3.2,'#fff0bb');
- ellipse(mc,cabinPoint[0]+1.4,cabinPoint[1]-1,2.8,2.8,'#795e3a');
+function drawMiniMap(){let ww=map.width,hh=map.height,s=Math.min((ww-12)/DIST_W,(hh-12)/DIST_H),ox=(ww-DIST_W*s)/2,oy=(hh-DIST_H*s)/2;mc.clearRect(0,0,ww,hh);mc.fillStyle='#131f19';mc.fillRect(0,0,ww,hh);for(const [k,v] of tiles){let [x,y]=k.split(',').map(Number);mc.fillStyle=zoneById[v]?.color||'#697266';mc.fillRect(ox+x*s,oy+y*s,s+.15,s+.15)}const stairPoint=[ox+retreat.doorX*s,oy+16*s];
+ ellipse(mc,...stairPoint,3.2,3.2,'#fff0bb');
+ ellipse(mc,stairPoint[0]+1.4,stairPoint[1]-1,2.8,2.8,'#795e3a');
  for(const bot of bots){mc.fillStyle='#e6ddc9a8';mc.fillRect(ox+bot.x*s-1,oy+bot.y*s-1,2,2)}for(const n of npcs){mc.fillStyle='#efcf83';mc.fillRect(ox+n.x*s-2,oy+n.y*s-2,4,4)}ellipse(mc,ox+player.x*s,oy+player.y*s,3.2,3.2,'#fef3c9','#152719');map._map={s,ox,oy}}
-map.onclick=e=>{let r=map.getBoundingClientRect(),p=map._map;if(!p)return;let x=((e.clientX-r.left)*map.width/r.width-p.ox)/p.s,y=((e.clientY-r.top)*map.height/r.height-p.oy)/p.s;walkTo(x,y,null,!valid(Math.floor(x),Math.floor(y)))};
+map.onclick=e=>{let r=map.getBoundingClientRect(),p=map._map;if(!p)return;let x=((e.clientX-r.left)*map.width/r.width-p.ox)/p.s,y=((e.clientY-r.top)*map.height/r.height-p.oy)/p.s;if(x>=1&&x<6&&y>=13&&y<19)goRetreat();else walkTo(x,y,null,!valid(Math.floor(x),Math.floor(y)))};
 
 function pointInPolygon(x,y,p){let inside=false;for(let i=0,j=p.length-1;i<p.length;j=i++){let a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inside=!inside}return inside}
 function notify(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),3200)}
@@ -1156,7 +1239,7 @@ canvas.addEventListener('pointerup',e=>{pointers.delete(e.pointerId);if(pointers
 canvas.addEventListener('pointercancel',()=>{pointers.clear();gesture=null});
 canvas.addEventListener('wheel',e=>{e.preventDefault();changeZoom(e.deltaY<0?1.12:1/1.12,[e.offsetX,e.offsetY])},{passive:false});
 function interact(){let choices=[{d:Math.hypot(retreat.doorX-player.x,retreat.doorY-player.y),f:goRetreat},...nineCabinets.map(o=>({d:Math.hypot(o.x+.9-player.x,o.y+.4-player.y),f:()=>goNine(o)})),...npcs.map(n=>({d:Math.hypot(n.x-player.x,n.y-player.y),f:()=>goNPC(n)})),...objects.filter(o=>o.type==='capsule').map(o=>({d:Math.hypot(o.x+o.w/2-player.x,o.y+o.d/2-player.y),f:()=>goCapsule(o)})),...seats.map(s=>({d:Math.hypot(s.x-player.x,s.y-player.y),f:()=>goSeat(s)})),...objects.filter(o=>o.type==='honor'||o.type==='billboard').map(o=>({d:Math.hypot(o.x+o.w/2-player.x,o.y+o.d/2-player.y),f:()=>o.type==='honor'?goHonor(o):goBillboard(o)}))].sort((a,b)=>a.d-b.d);if(choices[0].d<=2.2)choices[0].f();else notify('Walk near an attendant, seat, display or arcade machine first.')}
-document.addEventListener('keydown',e=>{if(document.body.classList.contains('pu-entry-active')||document.querySelector('dialog[open]')||['INPUT','TEXTAREA','BUTTON','A','IFRAME'].includes(document.activeElement?.tagName))return;let k=e.key.toLowerCase();let dirs={arrowup:[-1,0],w:[-1,0],arrowdown:[1,0],s:[1,0],arrowleft:[0,1],a:[0,1],arrowright:[0,-1],d:[0,-1]};if(dirs[k]){e.preventDefault();let [dx,dy]=dirs[k];if(!route.length&&!seatMotion){if(player.sit)stand(()=>walkTo(Math.floor(player.x)+dx,Math.floor(player.y)+dy));else walkTo(Math.floor(player.x)+dx,Math.floor(player.y)+dy);if(zoom>1)follow=true}}else if(k==='e'){e.preventDefault();interact()}});
+document.addEventListener('keydown',e=>{if(stairWalk||document.body.classList.contains('pu-entry-active')||document.querySelector('dialog[open]')||['INPUT','TEXTAREA','BUTTON','A','IFRAME'].includes(document.activeElement?.tagName))return;let k=e.key.toLowerCase();let dirs={arrowup:[-1,0],w:[-1,0],arrowdown:[1,0],s:[1,0],arrowleft:[0,1],a:[0,1],arrowright:[0,-1],d:[0,-1]};if(dirs[k]){e.preventDefault();let [dx,dy]=dirs[k];if(!route.length&&!seatMotion){if(player.sit)stand(()=>walkTo(Math.floor(player.x)+dx,Math.floor(player.y)+dy));else walkTo(Math.floor(player.x)+dx,Math.floor(player.y)+dy);if(zoom>1)follow=true}}else if(k==='e'){e.preventDefault();interact()}});
 $('#minus').onclick=()=>changeZoom(1/1.22);$('#plus').onclick=()=>changeZoom(1.22);$('#fit').onclick=fitMap;$('#center').onclick=()=>centerPlayer(true);
 $('#sitBtn').onclick=()=>{if(seatMotion)return;if(player.sit){stand()}else{let best=seats.map(s=>({s,d:Math.hypot(s.x-player.x,s.y-player.y)})).sort((a,b)=>a.d-b.d)[0];goSeat(best.s)}};
 $('#interactBtn').onclick=interact;
@@ -1298,14 +1381,22 @@ function updateLivePlayers(rows){
  for(const {id,username,x,y,facing,appearance} of rows){
   if(!defaults[appearance?.build]||!Number.isFinite(x)||!Number.isFinite(y))continue;
   const seat=seats.find(s=>Math.hypot(s.x-x,s.y-y)<.06);
-  if(!seat&&!valid(Math.floor(x),Math.floor(y)))continue;
+  const upstairs=onFlight(x,y);
+  if(!upstairs&&!seat&&!valid(Math.floor(x),Math.floor(y)))continue;
   const n=livePlayers.get(id)||{id,name:username,remote:true,x,y,facing,route:[],followPet:window.PURobots.follower({valid,findPath,facingToward,project,rows:spriteRows})};
   n.art=publicArt(appearance);n.destinationFacing=facing;
   if(n.tx!==x||n.ty!==y){
-   const path=seat||n.sit?null:findPath(x,y,n);
+   const fromStairs=onFlight(n.x,n.y);
+   const foot={x:retreat.doorX,y:retreat.doorY};
+   const target=upstairs?foot:{x,y};
+   const path=seat||n.sit?null:findPath(target.x,target.y,fromStairs?foot:n);
    if(!path||path.length>18){n.x=x;n.y=y;n.route=[]}
    else{
     if(path.length)path.pop();
+    if(fromStairs!==upstairs){
+     if(fromStairs)path.unshift(foot);
+     else path.push(foot);
+    }
     if(Math.hypot(n.x-x,n.y-y)>.025)path.push({x,y});
     n.route=path;n.speed=Math.max(2.5,path.length/2.5);
    }
@@ -1322,9 +1413,11 @@ function liveScene(dt,t){
  for(const n of livePlayers.values()){
   advance(n,n.route,dt,n.speed);
   if(!n.walk)n.facing=n.destinationFacing;
-  const pet=n.followPet(n,n.art.look.pet,dt,t);
+  const climbing=onFlight(n.x,n.y);
+  n.stairZ=climbing?heightAtY(n.y):undefined;
+  const pet=n.followPet(climbing?{x:retreat.doorX,y:retreat.doorY,facing:"ne",walk:false}:n,n.art.look.pet,dt,t);
   if(pet)scene.push(pet);
-  if(visible(n.x,n.y))scene.push({depth:n.sit?.depth??n.x+n.y,n});
+  if(visible(n.x,n.y))scene.push({depth:seatVisual(n).depth??n.x+n.y,n});
  }
  return scene;
 }
@@ -1335,7 +1428,7 @@ function syncProducer(){
   if(epoch!==producerEpoch||!isPlayerAccount())return;
   if(!document.hidden){
    try{
-    const data=await window.PUCosmetics.request('presence',{x:player.x,y:player.y,facing:player.facing,walking:!!player.walk});
+    const data=await window.PUCosmetics.request('presence',{x:stairWalk?retreat.doorX:player.x,y:player.y,facing:player.facing,walking:!!player.walk});
     if(epoch!==producerEpoch)return;
     updateLivePlayers(data.players);window.PUPhone.sync(data.counts,data.players);
    }catch{/* Keep the last sample for at most the server's presence window. */}
@@ -1362,7 +1455,7 @@ window.addEventListener('pagehide',()=>{producerEpoch++;clearTimeout(producerTim
 window.addEventListener('pageshow',e=>{if(e.persisted)syncProducer()});
 function openCrowd(){openDialog('Plaza visitors','10 simulated visitors',null);$('#dialogBody').append(el('p','Tap a visitor to find out where to buy their outfit. Staff and jDeaMouse are counted separately.'))}
 
-function openHelp(){openDialog('Explore the plaza','Controls',playerArt());const body=$('#dialogBody');body.append(el('p','Click or tap an open floor tile to walk. Meet Elias at Arrival for guidance. For a quiet break, tap the Retreat cabin by the Arrival wall or choose Retreat in Places. Tap an attendant or game poster to approach it. Tap a seat to sit.'),el('p','Tap a player for their profile or open Phone → Players to find them by username. Tap a visitor to see their outfit and shop prices. You might meet jDeaMouse wandering around.'),el('p','Drag to pan, scroll or pinch to zoom. Use WASD or arrow keys to move; E interacts. Your wardrobe and inventory are saved to your account. Find Robot Gacha by the central fountain. Equip one pet from your wardrobe to follow you.'));}
+function openHelp(){openDialog('Explore the plaza','Controls',playerArt());const body=$('#dialogBody');body.append(el('p','Click or tap an open floor tile to walk. Meet Elias at Arrival for guidance. For a quiet break, tap the stairs by Arrival or choose The Retreat in Places. Tap an attendant or game poster to approach it. Tap a seat to sit.'),el('p','Tap a player for their profile or open Phone → Players to find them by username. Tap a visitor to see their outfit and shop prices. You might meet jDeaMouse wandering around.'),el('p','Drag to pan, scroll or pinch to zoom. Use WASD or arrow keys to move; E interacts. Your wardrobe and inventory are saved to your account. Find Robot Gacha by the central fountain. Equip one pet from your wardrobe to follow you.'));}
 
 function openGameDirectory(){
  openDialog('Game directory','Choose your world',null);
@@ -1431,7 +1524,7 @@ $('#dialogClose').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.
 $('#wardrobeBtn').onclick=openWardrobe;$('#crowdBtn').onclick=openCrowd;$('#helpBtn').onclick=openHelp;$('#placesBtn').onclick=()=>$('#places').hidden=!$('#places').hidden;$('#closePlaces').onclick=()=>$('#places').hidden=true;
 const restStop=el('button','','destination'),restInfo=el('span');
 restStop.type='button';
-restInfo.append(el('strong','Retreat'),el('small','After Rain · Forest Walk · MerryGo@Round'));
+restInfo.append(el('strong','The Retreat'),el('small','After Rain · Forest Walk · MerryGo@Round'));
 restStop.append(el('span','☾','sym'),restInfo,el('span','›'));
 restStop.onclick=goRetreat;
 for(let n of npcs){let b=el('button','','destination'),sym=el('span',n.symbol,'sym'),info=el('span'),arrow=el('span','›');info.append(el('strong',n.title),el('small',n.subtitle));b.append(sym,info,arrow);b.onclick=()=>goNPC(n);$('#destinations').append(b);if(n.id==='welcome')$('#destinations').append(restStop)}
@@ -1449,7 +1542,7 @@ function restorePlazaPosition(){
 function savePlazaPosition(){
  if(!isPlayerAccount())return;
  try{
-  let x=Math.floor(player.x),y=Math.floor(player.y);
+  let x=Math.floor(stairWalk?retreat.doorX:player.x),y=Math.floor(stairWalk?retreat.doorY:player.y);
   // A sitting animation may occupy furniture. Save a walkable position instead.
   if(!valid(x,y)){
    const p=nearestPath(player.x,player.y,3);
@@ -1505,6 +1598,7 @@ new ResizeObserver(resize).observe(world);resize();const spriteReadyPromise=init
  }
 // Entry flow shares the exact renderer and sprite catalog with the live plaza.
 function applyIdentity(profile){
+ if(stairWalk){landing.close();finishStairs()}
  if(window.NineDown?.active)window.NineDown.close();nineSpot=null;
  releaseStick();
  if(isPlayerAccount())savePlazaPosition();
@@ -1550,3 +1644,41 @@ window.PUPlazaIdentity={
  enterPlayer:profile=>applyIdentity(profile),
  current:()=>({...identity})
 };
+
+// Keep the entire document (including dialogs and embedded retreats) in fullscreen.
+(()=>{
+ const root=document.documentElement,buttons=document.querySelectorAll('[data-fullscreen]');
+ const native=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ function paint(){
+  const active=!!native()||root.classList.contains('plaza-expanded');
+  const label=active?'Exit fullscreen':'Enter fullscreen';
+  for(const b of buttons){
+   if(!b.closest('.controls'))b.textContent=label;
+   b.title=label;b.setAttribute('aria-label',label);
+   b.setAttribute('aria-pressed',String(active));
+  }
+ }
+ function expand(){
+  root.classList.add('plaza-expanded');
+  notify('Expanded view · Browser bars may remain visible.');
+ }
+ async function toggle(){
+  try{
+   if(native())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+   else if(root.classList.contains('plaza-expanded'))root.classList.remove('plaza-expanded');
+   else if(root.requestFullscreen)await root.requestFullscreen();
+   else if(root.webkitRequestFullscreen)await root.webkitRequestFullscreen();
+   else expand();
+  }catch{if(!native())expand()}
+  paint();
+  if(!landing.open)canvas.focus({preventScroll:true});
+ }
+ buttons.forEach(b=>b.onclick=toggle);
+ document.addEventListener('fullscreenchange',paint);
+ document.addEventListener('webkitfullscreenchange',paint);
+ root.addEventListener('webkitfullscreenerror',()=>{if(!native()){expand();paint()}});
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&root.classList.contains('plaza-expanded'))toggle()
+ });
+ paint();
+})();

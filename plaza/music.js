@@ -42,7 +42,8 @@ function animate(now){
  const begin=Math.min(1,t/edgeFade);
  const end=Number.isFinite(d)?Math.min(1,Math.max(0,d-t)/edgeFade):1;
  const fade=Math.min(1,(now-fadeStart)/1000);
- setLevel(volume*Math.max(0,Math.min(begin,end,fade)));
+ const ascent=Number(document.body.style.getPropertyValue('--ascent'))||0;
+ setLevel(volume*(1-.88*ascent)*Math.max(0,Math.min(begin,end,fade)));
  frame=requestAnimationFrame(animate);
 }
 function stop(){

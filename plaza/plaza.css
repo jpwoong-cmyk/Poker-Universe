@@ -178,3 +178,31 @@
 #retreat.ready>div{display:none}
 @keyframes retreat-fade{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#retreat[open],#retreat[open].leaving{animation:none}}
+
+/* The upper landing is separate from the Phone and its navigation history. */
+.on-stairs .world::after{content:"";position:absolute;inset:0;background:#071711;opacity:calc(var(--ascent,0) * .27);pointer-events:none}
+.on-stairs :is(.heading,.mapPanel,.controls,.hint,#touchInteract,#movePad){opacity:0;pointer-events:none}
+#retreatLanding{width:min(440px,93vw);max-height:92dvh;overflow:auto;padding:clamp(18px,4vmin,32px);border:1px solid #bc9e65;border-radius:6px;background:linear-gradient(150deg,#233c34,#0e201c);color:#fff2d9;box-shadow:0 22px 70px #0009}
+#retreatLanding::backdrop{background:#05120e77;backdrop-filter:blur(4px)}
+#retreatLanding small{font:12px monospace;letter-spacing:.22em;color:#e4c58e}
+#retreatLanding h2{font:normal clamp(25px,5vmin,34px)/1.1 Georgia,serif;margin:12px 0 22px}
+#retreatLanding [data-destination]{display:block;width:100%;text-align:left;padding:15px 16px;border-radius:2px;border:1px solid #d5be8f44;border-left:3px solid #98b8d3;background:#152932;color:#fff5db;font:22px Georgia,serif;margin:9px 0}
+#retreatLanding [data-destination="forest-walk"]{background:#253929;border-left-color:#c4b681}
+#retreatLanding [data-destination="merry-go-round"]{background:#302636;border-left-color:#c999b8}
+#retreatLanding [data-destination]:is(:focus-visible,:hover){border-color:#ead4a3;filter:brightness(1.17)}
+#retreatLanding span{display:block;margin-top:5px;font:13px/1.4 system-ui;color:#ded9cb}
+#retreatLanding footer{display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:10px}
+#retreatLanding footer button{font:14px system-ui;color:#e6d2ac;background:transparent;border:0;padding:6px 0;min-height:44px}
+@media(prefers-reduced-motion:no-preference){
+ #retreatLanding[open]{animation:landingArrive .45s ease-out both}
+ #retreatLanding[open]::backdrop{animation:retreat-fade .45s ease-out both}
+ @keyframes landingArrive{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+}
+.plaza-expanded .shell{grid-template-rows:minmax(0,1fr)!important}
+.plaza-expanded .shell>:is(.dock,.topbar){display:none!important}
+.plaza-expanded .world{grid-row:1}
+.world .controls{bottom:max(8px,env(safe-area-inset-bottom));right:max(8px,env(safe-area-inset-right))}
+@media(max-width:410px){.world .controls{gap:3px}.world .controls button{padding-inline:5px;min-width:34px}}
+.controls [data-fullscreen] svg{vertical-align:middle}
+.controls [aria-pressed="false"] path:last-child,.controls [aria-pressed="true"] path:first-child{display:none}
+@media(max-width:680px){.near-stairs .mapPanel{visibility:hidden}}
