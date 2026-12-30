@@ -1,5 +1,6 @@
 // First-person projection. Each surface is drawn at its own depth, with a
 // second, reflected image below the floor plane. All assets are local.
+import {makeVisitors} from './visitors.js?v=31';
 const mix=(a,b,v)=>a+(b-a)*v;
 function ease(a,b,v){const u=Math.max(0,Math.min(1,(v-a)/(b-a)));return u*u*(3-2*u)}
 export function makeCorridor(canvas,poster,getPlaza){
@@ -15,6 +16,7 @@ export function makeCorridor(canvas,poster,getPlaza){
  const hosts=[0,1].map(i=>{let im=new Image();im.onload=()=>draw(progress,lastTime);im.src=new URL('host'+i+'.png',import.meta.url);return im});
  const bows=new Image();
  bows.src=new URL('bow.webp',import.meta.url);
+ const visitors=makeVisitors(()=>draw(progress,lastTime));
  let plaza;
  const block=(x,y,a,b,col)=>{c.fillStyle=col;c.fillRect(x,y,a,b)};
  function grad(x,y,X,Y,...colors){const g=c.createLinearGradient(x,y,X,Y);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}
@@ -186,6 +188,7 @@ export function makeCorridor(canvas,poster,getPlaza){
    bloom(x,y,.63*s,.105*s,'#000000',shade);
    paint(x-width/2,y-height*.95)
   }
+  if(!reduced)visitors(c,{p,z,f,at,shade,ref,rim,bloom});
   c.restore();
   const edge=c.createRadialGradient(cx,cy,Math.min(w,h)*.22,cx,cy,Math.hypot(w,h)*.63);
   edge.addColorStop(0,'#01060900');edge.addColorStop(1,'rgba(0,5,9,'+shade*.92+')');block(0,0,w,h,edge);
