@@ -2,7 +2,7 @@ export const length=112, bridge=18, bench=23.35
 export const wrap=s=>s-length*Math.floor((s+length/2)/length)
 export const waterDistance=s=>wrap(s-bridge)
 export const path=s=>2.9*Math.sin(s*Math.PI/28)+1.3*Math.sin(s*Math.PI/14+.8)
-export const bearing=s=>Math.atan2(path(s+.3)-path(s-.3),.6)
+export const bearing=s=>Math.atan2(path(s+6)-path(s),6)
 export const height=s=>.34*Math.sin(s*Math.PI/28-.65)+.19*Math.sin(s*Math.PI/14)
 export const stepSize=.71
 export function terrain(x,s){

@@ -20,9 +20,12 @@ Movement, ground level, bridge and sound triggers share the coordinates in src/t
 
 Maple foliage, ferns, terrain, furniture and squirrel are generated in code. The fallback image is a frame from this scene. The four original sound effects were generated with OpenAI Sound and edited for playback. The six leaf steps are cut into separate 640 ms regions in steps.mp3. No music plays in the retreat.
 
+The light atlas is baked once from the generated branches, crown silhouettes and ground cover. The mist pass samples it along camera rays at one third of the display width and height, stopping at scene depth. Nearby folded leaves and grasses are culled by trail section. The wrap uses world coordinates for view distance and repeating coordinates for texture and light lookup.
+
 Photographic sources from [Poly Haven](https://polyhaven.com/license), resized and converted to WebP.
 
 - [Trident Maple Bark](https://polyhaven.com/a/trident_maple_bark)
+- [Jolcham Oak Bark 01](https://polyhaven.com/a/jolcham_oak_bark_01)
 - [Leaves Forest Ground](https://polyhaven.com/a/leaves_forest_ground)
 - [Forest Leaves 04](https://polyhaven.com/a/forest_leaves_04)
 - [Mossy Rock](https://polyhaven.com/a/mossy_rock)

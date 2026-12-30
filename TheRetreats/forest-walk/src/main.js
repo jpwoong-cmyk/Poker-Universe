@@ -161,7 +161,7 @@ function render(time){
   life(s,t,yaw,reduced.checked)
   audio.update(t,waterDistance(s),yaw)
  }
- renderer.render(scene,cam)
+ woods.draw(renderer,scene,cam)
 }
 function still(){
  renderer?.setAnimationLoop(null);renderer=null
@@ -171,8 +171,8 @@ function still(){
 async function init(){
  if(embedded)parent.postMessage({type:'retreat:ready'},location.origin)
  try{
-  renderer=new T.WebGLRenderer({canvas,antialias:devicePixelRatio<1.5,powerPreference:'high-performance'})
-  woods=await makeWorld(scene)
+  renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'})
+  woods=await makeWorld(scene,renderer)
   life=wildlife(scene,woods.leaf)
   life(0,0,0,true)
   resize();window.addEventListener('resize',resize)

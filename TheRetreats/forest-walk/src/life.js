@@ -11,6 +11,10 @@ function squirrel(){
  body.position.y=.084
  tail.position.set(-.09,.1,0)
  const fur=new T.MeshStandardMaterial({vertexColors:true,roughness:.93})
+ // Match the display-referred forest pass before the mist composite.
+ fur.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <colorspace_fragment>', 'gl_FragColor=sRGBTransferOETF(gl_FragColor);')
+ }
  const parts=new Map(),rand=seed(171)
  function shape(parent,x,y,z,w,h,d,color,angle=0){
   const g=new T.SphereGeometry(1,14,10).scale(w,h,d).rotateZ(angle).translate(x,y,z)
@@ -65,8 +69,8 @@ export function wildlife(scene,texture){
  const fall=new T.InstancedMesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({map:texture,alphaTest:.4,side:T.DoubleSide}),125)
  const r=seed(1722),dummy=new T.Object3D(),leaves=[]
  for(let i=0;i<fall.count;i++){
-  leaves.push({x:r()*14-7,z:r()*21,v:.39+r()*.49,phase:r()*7,w:.072+.105*r()})
-  fall.setColorAt(i,new T.Color().setHSL(.025+.12*r(),.88,.44+.26*r()))
+  leaves.push({x:r()*14-7,z:r()*22.4,v:.39+r()*.49,phase:r()*7,w:.072+.105*r()})
+  fall.setColorAt(i,new T.Color().setHSL(.018+.086*r(),.88,.44+.26*r()))
  }
  fall.frustumCulled=false;scene.add(fall)
  let next=3+Math.random()*4,at=0,side=1,begin=0
@@ -74,11 +78,11 @@ export function wildlife(scene,texture){
   fall.visible=!reduce
   if(!reduce){
    leaves.forEach(({x,z,v,phase,w},i)=>{
-    let along=z+21*Math.round((s-z)/21),a=phase+t*v*3.1,h=7-((phase+t*v)%7)
+    let along=z+22.4*Math.round((s-z)/22.4),a=phase+t*v*3.1,h=7-((phase+t*v)%7)
     let px=x+path(along)+.56*Math.sin(a)+Math.cos(.88*t+along)*.68
     dummy.position.set(px,ground(along)+h,-along+.41*Math.cos(a*.79))
     dummy.rotation.set(1+.65*Math.sin(a),a*1.4,.76*Math.sin(a*.84))
-    dummy.scale.setScalar(w*Math.min(1,h*4,(7-h)*3,(10.5-Math.abs(along-s))*.8))
+    dummy.scale.setScalar(w*Math.min(1,h*4,(7-h)*3,(11.2-Math.abs(along-s))*.8))
     dummy.updateMatrix();fall.setMatrixAt(i,dummy.matrix)
    })
    fall.instanceMatrix.needsUpdate=true

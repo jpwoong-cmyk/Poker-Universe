@@ -10,7 +10,7 @@ em{color:#ffdaaa}
 .round,#tip,.time{background:#16120cb3}
 .time{padding:7px 11px;border-radius:20px}
 #tip.visible{opacity:1}
-#world.fallback #view{background:url('trail.webp') center/cover;cursor:auto}
+#world.fallback #view{background:url('trail.webp?v=maple2') center/cover;cursor:auto}
 .fallback :is(#trailActions,#joy,#options,#settings p){display:none}
 @media(any-pointer:coarse),(max-width:760px){
  #trailActions{left:auto;right:var(--pad);transform:none;flex-direction:column}
