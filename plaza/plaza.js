@@ -897,6 +897,7 @@ function goRetreat(){
   }
   action(choices,'After Rain · Tokyo, 02:17 AM',()=>visit('after-rain'));
   action(choices,'Forest Walk · Maple trail, 08:36 AM',()=>visit('forest-walk'));
+  action(choices,'MerryGo@Round · Waterfront, 5 min',()=>visit('merry-go-round'));
  });
 }
 let nineSpot=null,nineHold=0;
@@ -1421,7 +1422,7 @@ $('#dialogClose').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.
 $('#wardrobeBtn').onclick=openWardrobe;$('#crowdBtn').onclick=openCrowd;$('#helpBtn').onclick=openHelp;$('#placesBtn').onclick=()=>$('#places').hidden=!$('#places').hidden;$('#closePlaces').onclick=()=>$('#places').hidden=true;
 const restStop=el('button','','destination'),restInfo=el('span');
 restStop.type='button';
-restInfo.append(el('strong','Retreat'),el('small','After Rain · Forest Walk'));
+restInfo.append(el('strong','Retreat'),el('small','After Rain · Forest Walk · MerryGo@Round'));
 restStop.append(el('span','☾','sym'),restInfo,el('span','›'));
 restStop.onclick=goRetreat;
 for(let n of npcs){let b=el('button','','destination'),sym=el('span',n.symbol,'sym'),info=el('span'),arrow=el('span','›');info.append(el('strong',n.title),el('small',n.subtitle));b.append(sym,info,arrow);b.onclick=()=>goNPC(n);$('#destinations').append(b);if(n.id==='welcome')$('#destinations').append(restStop)}
@@ -1523,6 +1524,12 @@ function arrivalPreview(){
 window.PUPlazaIdentity={
  arrivalPreview,
  ready:spriteReadyPromise,
+ seated(canvas,appearance,facing='s'){
+  const a=appearance?.build==='slim'||appearance?.build==='broad'?appearance:{build:'broad'};
+  const c=canvas.getContext('2d');
+  c.clearRect(0,0,canvas.width,canvas.height);
+  avatar(c,canvas.width/2,canvas.height*.92,publicArt(a),false,true,facing,canvas.height/50);
+ },
  options:build=>Object.fromEntries(['body','hair','top','bottom','shoes'].map(slot=>[slot,SPRITE_ITEMS.filter(i=>i.build===build&&i.slot===slot).map(i=>({id:i.id,name:i.name}))])),
  defaults:build=>({build,...Object.fromEntries(['body','hair','top','bottom','shoes'].map(k=>[k,defaults[build][k]]))}),
  preview:(canvas,a,facing='se',walking=false)=>{const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);const scale=Math.min(canvas.width/46,canvas.height/60);avatar(c,canvas.width/2,canvas.height*.78,{build:a.build,look:{...a,held:'held-deck'}},walking,false,facing,scale)},

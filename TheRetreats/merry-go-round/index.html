@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061322">
+<title>MerryGo@Round · Poker Universe</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Waterfront Ferris wheel at night"></canvas>
+<div id="shade"></div>
+<header>
+ <button id="back">← <span>Grand </span>Plaza</button>
+ <span class="label" id="location">The Retreats</span>
+ <button id="info" aria-label="About this retreat">i</button>
+</header>
+<main id="pier">
+ <div class="panel">
+  <div class="label">Tokyo waterfront &nbsp; / &nbsp; Night ride</div>
+  <h1>MerryGo<em>@</em>Round</h1>
+  <p id="guide">Four seats per cabin. Start a five-minute ride or join for the time left.</p>
+  <div id="list" aria-label="Choose your cabin"></div>
+  <p role="status" id="message"></p>
+  <button id="retry" hidden>Refresh cabins</button>
+  <button id="preview" hidden>Preview the ride alone</button>
+ </div>
+</main>
+<section id="ride" hidden>
+ <div id="hud"><div class="label" id="phase"></div><time id="clock"></time></div>
+ <div id="roster"></div>
+ <div class="toolbar">
+  <p id="status" role="status"></p>
+  <nav>
+   <button id="sound">Sound on</button>
+   <button id="people">Riders</button>
+   <button id="voice">Join voice</button>
+   <button id="mic" hidden>Mic off</button>
+   <button id="leave">Get off</button>
+  </nav>
+ </div>
+</section>
+<dialog id="modal" aria-labelledby="heading">
+ <div class="label">MerryGo@Round</div>
+ <h2 id="heading"></h2><p id="detail"></p>
+ <div id="extra"></div>
+ <div id="credits" hidden><footer>Skyline adapted from <a href="https://commons.wikimedia.org/wiki/File:Tokyo_Tower,_Minato_City.jpg" target="_blank" rel="noopener">Tokyo Tower, Minato City</a> by David Kernan · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Cropped, colour graded and extended for this room.</footer></div>
+ <div id="actions"></div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body></html>
