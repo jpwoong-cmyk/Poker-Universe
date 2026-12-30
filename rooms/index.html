@@ -10,7 +10,10 @@
  <link rel="stylesheet" href="../css/pu-online.css">
  <link rel="stylesheet" href="../css/pu-room-themes.css?v=room-scope-1">
  <link rel="stylesheet" href="../css/pu-classic-tables.css?v=classic-tables-2">
- <script type="module" src="../core/pu-rooms.js?v=29"></script>
+ <link rel="stylesheet" href="../plaza/phone.css?v=32">
+ <script defer src="../plaza/cosmetics-api.js?v=pu20"></script>
+ <script defer src="../plaza/phone.js?v=32"></script>
+ <script type="module" src="../core/pu-rooms.js?v=32"></script>
 <link rel="stylesheet" href="../css/pu-adaptive.css?v=mobile-only-1"><script defer src="../core/pu-adaptive.js?v=adaptive-1"></script><link rel="stylesheet" href="classic-match.css?v=29"></head>
 <body class="pu-rooms-page" data-room-theme="directory">
 <header>
@@ -61,7 +64,7 @@
   </div>
   <div id="players" class="room-players" aria-label="Player seats"></div>
   <p id="room-code" class="pu-muted room-code"></p>
-  <div class="room-waiting-actions"><button id="duel-start" class="pu-button" type="button" hidden disabled>Start match</button><button id="classic-start" class="pu-button" type="button" hidden disabled>Start match</button><button id="ready" class="pu-button" type="button">Ready</button><button id="invite" class="pu-button" type="button" hidden>Share in Lounge</button><button id="copy" class="pu-button secondary" type="button">Copy room link</button></div>
+  <div class="room-waiting-actions"><button id="duel-start" class="pu-button" type="button" hidden disabled>Start match</button><button id="classic-start" class="pu-button" type="button" hidden disabled>Start match</button><button id="ready" class="pu-button" type="button">Ready</button><button id="invite-friends" class="pu-button" type="button" hidden>Invite friends</button><button id="invite" class="pu-button" type="button" hidden>Share in Lounge</button><button id="copy" class="pu-button secondary" type="button">Copy room link</button></div>
  </section>
  <p id="status" class="pu-status" role="status">Connecting…</p>
  <p class="room-engine-note" id="engine-note">Free entry · No real-money wagering.</p>

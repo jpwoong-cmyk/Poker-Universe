@@ -774,7 +774,7 @@ function render(t){now=t;if(window.NineDown?.active||document.body.classList.con
  drawFloorGlow(ctx,t);drawBannerReflection(ctx,t);
  if(marker){const p=project(marker.x,marker.y);ellipse(ctx,p[0],p[1],21,9,'#dfc58044','#eed299');ellipse(ctx,p[0],p[1],4,2,'#f5d89f')}
  const companion=updatePet(player,currentPet(),dt,t);
- hits=[];speechLayer=[];let scene=[...(companion?[companion]:[]),...objects.filter(o=>visible(o.x,o.y,o.w,o.d)).map(o=>({depth:o.x+o.y+(o.w+o.d)*.5,o})),...npcs.filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n})),...(producer?[...bots,producer]:bots).filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n,bot:true})),...sweepBots.filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n,sweep:true})),{depth:seatVisual(player).depth??(player.x+player.y),n:player,isPlayer:true}].sort((a,b)=>shopLayer(a)-shopLayer(b)||a.depth-b.depth);
+ hits=[];speechLayer=[];let scene=[...liveScene(dt,t),...(companion?[companion]:[]),...objects.filter(o=>visible(o.x,o.y,o.w,o.d)).map(o=>({depth:o.x+o.y+(o.w+o.d)*.5,o})),...npcs.filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n})),...(producer?[...bots,producer]:bots).filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n,bot:true})),...sweepBots.filter(n=>visible(n.x,n.y)).map(n=>({depth:n.x+n.y,n,sweep:true})),{depth:seatVisual(player).depth??(player.x+player.y),n:player,isPlayer:true}].sort((a,b)=>shopLayer(a)-shopLayer(b)||a.depth-b.depth);
  for(let e of scene)e.paintPet?e.paintPet(ctx):e.o?furniture(ctx,e.o):e.sweep?drawSweepBot(ctx,e.n):drawPerson(ctx,e.n,e.isPlayer,e.bot);
  // Bubbles on a separate layer stay legible above people and scenery.
  for(let item of speechLayer){ctx.save();ctx.globalAlpha*=item.opacity;drawSpeechBubble(ctx,item.n,item.x,item.y,item.isPlayer);ctx.restore()}
@@ -808,7 +808,7 @@ function stand(after=null){if(seatMotion){if(after){if(seatMotion.kind==='stand'
 function beginSit(seat,best){let exit={x:best.xx+.5,y:best.yy+.5};let finalSeat={...seat,exit,front:best.front,exitPath:best.exitPath};seatMotion={kind:'sit',seat:finalSeat,from:{x:player.x,y:player.y,z:0},to:{x:seat.x,y:seat.y,z:seat.z-3},t:0,duration:.38};player.facing=seat.face;player.walk=false}
 function animateSeat(dt){if(!seatMotion)return false;let m=seatMotion;m.t=Math.min(1,m.t+Math.max(0,dt)/m.duration);let e=m.t*m.t*(3-2*m.t);player.x=m.from.x+(m.to.x-m.from.x)*e;player.y=m.from.y+(m.to.y-m.from.y)*e;player.walk=false;player.facing=m.seat.face;
  if(m.t>=1){seatMotion=null;if(m.kind==='sit'){player.sit=m.seat;notify('You are seated. Tap another spot to stand.');m.after?.()}else{player.sit=null;startRoute([...m.seat.exitPath],()=>{notify('You stood up.');m.after?.()})}}return true}
-function seatVisual(n){if(n!==player)return{z:0,sit:!!n.sit};if(seatMotion){let m=seatMotion,e=m.t*m.t*(3-2*m.t),sit=m.kind==='sit'?m.t>.48:m.t<.52,base=m.from.z+(m.to.z-m.from.z)*e;return{z:base+(sit?3:0),sit,seat:m.seat,depth:m.kind==='sit'&&m.t>.34||m.kind==='stand'&&m.t<.66?m.seat.depth:null}}return n.sit?{z:n.sit.z,sit:true,seat:n.sit,depth:n.sit.depth}:{z:0,sit:false}}
+function seatVisual(n){if(n.remote&&n.sit)return{z:n.sit.z,sit:true,seat:n.sit,depth:n.sit.depth};if(n!==player)return{z:0,sit:!!n.sit};if(seatMotion){let m=seatMotion,e=m.t*m.t*(3-2*m.t),sit=m.kind==='sit'?m.t>.48:m.t<.52,base=m.from.z+(m.to.z-m.from.z)*e;return{z:base+(sit?3:0),sit,seat:m.seat,depth:m.kind==='sit'&&m.t>.34||m.kind==='stand'&&m.t<.66?m.seat.depth:null}}return n.sit?{z:n.sit.z,sit:true,seat:n.sit,depth:n.sit.depth}:{z:0,sit:false}}
 function startRoute(path,cb){route=path;arrival=cb;marker=path.length?path[path.length-1]:null;if(path.length){if(fitScale*zoom<.58)centerPlayer(true);else follow=true}else{arrival=null;cb?.()}}
 function walkTo(x,y,cb=null,near=false){releaseStick();if(seatMotion||player.sit){stand(()=>walkTo(x,y,cb,near));return true}let path=near?nearestPath(x,y)?.path:findPath(x,y);if(path===null||path===undefined){notify('That spot is blocked. Try an open walkway.');return false}startRoute(path,cb);return true}
 function goNPC(n){$('#places').hidden=true;if(Math.hypot(player.x-n.x,player.y-n.y)<1.8&&!player.sit&&!seatMotion){route=[];marker=null;arrival=null;openNPC(n)}else walkTo(n.x,n.y,()=>openNPC(n),true)}
@@ -1038,7 +1038,7 @@ function driveStick(dt){
 function update(dt){if(identity.mode==="pending"||document.body.classList.contains("pu-entry-active"))return;if(document.querySelector("dialog[open]")){if(stick.id!==null)releaseStick();player.walk=false}else if(animateSeat(dt)||driveStick(dt)){}else if(route.length&&advance(player,route,dt,5.0)){marker=null;const cb=arrival;arrival=null;if(cb)player.facing='se';cb?.()}else if(!route.length)player.walk=false;
  if(follow){let [a,b]=project(player.x,player.y,18),s=fitScale*zoom,tx=vw/2-a*s,ty=vh/2-b*s;camX+=(tx-camX)*Math.min(1,dt*9);camY+=(ty-camY)*Math.min(1,dt*9)}
  checkTerminal(dt);updateCrowd(dt);updateSweepBots(dt);
- let t=tiles.get(key(Math.floor(player.x),Math.floor(player.y)))||'path',loc=zoneById[t]?.name||'Connecting avenue';if($('#where').textContent!==loc+' · Simulated visitors')$('#where').textContent=loc+' · Simulated visitors';
+ let t=tiles.get(key(Math.floor(player.x),Math.floor(player.y)))||'path',loc=zoneById[t]?.name||'Connecting avenue';const caption=loc+(livePlayers.size?' · '+livePlayers.size+(livePlayers.size===1?' other player online':' other players online'):' · Simulated visitors');if($('#where').textContent!==caption)$('#where').textContent=caption;
 }
 
 const map=$('#miniMap'),mc=map.getContext('2d');
@@ -1050,7 +1050,9 @@ function notify(t){const e=$('#toast');e.textContent=t;e.classList.add('show');c
 let gesture=null,pointers=new Map();
 canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1){gesture={x:e.offsetX,y:e.offsetY,cx:camX,cy:camY,moved:false};}else if(pointers.size===2){let p=[...pointers.values()];gesture={pinch:true,d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),moved:true}}});
 canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(gesture?.pinch&&pointers.size===2){let [p,q]=[...pointers.values()],dist=Math.hypot(p.x-q.x,p.y-q.y),r=canvas.getBoundingClientRect();if(gesture.d>0)changeZoom(dist/gesture.d,[(p.x+q.x)/2-r.left,(p.y+q.y)/2-r.top]);gesture.d=dist;return}if(!gesture||gesture.pinch)return;let dx=e.offsetX-gesture.x,dy=e.offsetY-gesture.y;if(Math.hypot(dx,dy)>5)gesture.moved=true;if(gesture.moved){follow=false;camX=gesture.cx+dx;camY=gesture.cy+dy}});
-canvas.addEventListener('pointerup',e=>{pointers.delete(e.pointerId);if(pointers.size)return;if(gesture&&!gesture.moved){let [x,y]=screenToWorld(e.offsetX,e.offsetY);let hit=[...hits].reverse().find(h=>h.polygon?pointInPolygon(x,y,h.polygon):x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h);if(hit){if(hit.npc)goNPC(hit.npc);else if(hit.seat)goSeat(hit.seat);else if(hit.bot)inspectBot(hit.bot);else if(hit.honor)goHonor(hit.honor);else if(hit.billboard)goBillboard(hit.billboard);else if(hit.shop)goShop();else if(hit.object?.type==='nine')goNine(hit.object);else if(hit.object?.type==='capsule')goCapsule(hit.object)}else{let [tx,ty]=unproject(x,y);if(walkTo(tx,ty)&&vw<720)follow=true}}gesture=null});
+canvas.addEventListener('pointerup',e=>{pointers.delete(e.pointerId);if(pointers.size)return;if(gesture&&!gesture.moved){let [x,y]=screenToWorld(e.offsetX,e.offsetY);const targets=[...hits].reverse().filter(h=>h.polygon?pointInPolygon(x,y,h.polygon):x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h);
+ // A passing local visitor must not intercept a tap on a live player.
+ const hit=targets.find(h=>h.npc?.remote)||targets[0];if(hit){if(hit.npc?.remote)window.PUPhone.profile({peer_id:hit.npc.id});else if(hit.npc)goNPC(hit.npc);else if(hit.seat)goSeat(hit.seat);else if(hit.bot)inspectBot(hit.bot);else if(hit.honor)goHonor(hit.honor);else if(hit.billboard)goBillboard(hit.billboard);else if(hit.shop)goShop();else if(hit.object?.type==='nine')goNine(hit.object);else if(hit.object?.type==='capsule')goCapsule(hit.object)}else{let [tx,ty]=unproject(x,y);if(walkTo(tx,ty)&&vw<720)follow=true}}gesture=null});
 canvas.addEventListener('pointercancel',()=>{pointers.clear();gesture=null});
 canvas.addEventListener('wheel',e=>{e.preventDefault();changeZoom(e.deltaY<0?1.12:1/1.12,[e.offsetX,e.offsetY])},{passive:false});
 function interact(){let choices=[...nineCabinets.map(o=>({d:Math.hypot(o.x+.9-player.x,o.y+.4-player.y),f:()=>goNine(o)})),...npcs.map(n=>({d:Math.hypot(n.x-player.x,n.y-player.y),f:()=>goNPC(n)})),...objects.filter(o=>o.type==='capsule').map(o=>({d:Math.hypot(o.x+o.w/2-player.x,o.y+o.d/2-player.y),f:()=>goCapsule(o)})),...seats.map(s=>({d:Math.hypot(s.x-player.x,s.y-player.y),f:()=>goSeat(s)})),...objects.filter(o=>o.type==='honor'||o.type==='billboard').map(o=>({d:Math.hypot(o.x+o.w/2-player.x,o.y+o.d/2-player.y),f:()=>o.type==='honor'?goHonor(o):goBillboard(o)}))].sort((a,b)=>a.d-b.d);if(choices[0].d<=2.2)choices[0].f();else notify('Walk near an attendant, seat, display or arcade machine first.')}
@@ -1136,7 +1138,7 @@ function openCapsule(tier='eyewear'){return storeUI.capsule(tier)}
 function inspectBot(b){
  openDialog(b.name,b.producer?'Grand Plaza':'Visitor outfit',b.art);playerDialogBot=b;
  const root=$('#dialogBody');
- if(b.producer){root.append(el('p','Welcome to my universe. 😊'));return}
+ if(b.producer){root.append(el('p','Welcome to my universe. 😊'));if(isPlayerAccount())action(root,'View profile',()=>{dlg.close();window.PUPhone.profile({username:'jdeamouse'})});return}
  for(const [slot,id] of Object.entries(b.art.look)){
  const item=itemByKey.get('shared/'+id);
  if(item?.price&&item.slot===slot)root.append(el('p',item.name+' · '+item.price+' PU · '+(item.source==='mira'?'Mira':'Teddy')))}
@@ -1188,32 +1190,79 @@ function updateProducer(dt){
  if(roll<.55&&planHost(b))return;
  planWander(b);
 }
+// Live accounts are distinct from the ten local visitors. Interpolate between
+// server samples over walkable tiles instead of snapping to each new position.
+let livePlayers=new Map(),lastPulse=0;
+function updateLivePlayers(rows){
+ const next=new Map();
+ for(const {id,username,x,y,facing,appearance} of rows){
+  if(!defaults[appearance?.build]||!Number.isFinite(x)||!Number.isFinite(y))continue;
+  const seat=seats.find(s=>Math.hypot(s.x-x,s.y-y)<.06);
+  if(!seat&&!valid(Math.floor(x),Math.floor(y)))continue;
+  const n=livePlayers.get(id)||{id,name:username,remote:true,x,y,facing,route:[],followPet:window.PURobots.follower({valid,findPath,facingToward,project,rows:spriteRows})};
+  n.art=publicArt(appearance);n.destinationFacing=facing;
+  if(n.tx!==x||n.ty!==y){
+   const path=seat||n.sit?null:findPath(x,y,n);
+   if(!path||path.length>18){n.x=x;n.y=y;n.route=[]}
+   else{
+    if(path.length)path.pop();
+    if(Math.hypot(n.x-x,n.y-y)>.025)path.push({x,y});
+    n.route=path;n.speed=Math.max(2.5,path.length/2.5);
+   }
+   n.tx=x;n.ty=y;n.sit=seat;
+  }
+  if(username.toLowerCase()==='jdeamouse')removeProducer();
+  next.set(id,n);
+ }
+ livePlayers=next;lastPulse=Date.now();
+}
+function liveScene(dt,t){
+ const scene=[];
+ if(livePlayers.size&&Date.now()-lastPulse>22000){livePlayers.clear();window.PUPhone.sync(undefined,[])}
+ for(const n of livePlayers.values()){
+  advance(n,n.route,dt,n.speed);
+  if(!n.walk)n.facing=n.destinationFacing;
+  const pet=n.followPet(n,n.art.look.pet,dt,t);
+  if(pet)scene.push(pet);
+  if(visible(n.x,n.y))scene.push({depth:n.sit?.depth??n.x+n.y,n});
+ }
+ return scene;
+}
+let presenceTimer;
 function syncProducer(){
- const epoch=++producerEpoch;clearTimeout(producerTimer);removeProducer();
+ const epoch=++producerEpoch;clearTimeout(producerTimer);clearTimeout(presenceTimer);removeProducer();livePlayers.clear();
+ async function presence(){
+  if(epoch!==producerEpoch||!isPlayerAccount())return;
+  if(!document.hidden){
+   try{
+    const data=await window.PUCosmetics.request('presence',{x:player.x,y:player.y,facing:player.facing,walking:!!player.walk});
+    if(epoch!==producerEpoch)return;
+    updateLivePlayers(data.players);window.PUPhone.sync(data.counts,data.players);
+   }catch{/* Keep the last sample for at most the server's presence window. */}
+  }
+  if(epoch===producerEpoch)presenceTimer=setTimeout(presence,3000);
+ }
+ presence();
+ if(identity.username.toLowerCase()==='jdeamouse')return;
  async function pulse(){
  if(epoch!==producerEpoch)return;
- const self=identity.username.toLowerCase()==='jdeamouse';
  try{
- if(self){
- await window.PUCosmetics.request('presence',{x:player.x,y:player.y,facing:player.facing,walking:!!player.walk})
- }else{
  const res=await fetch('https://fbkftuscwsghpxgeqgqk.supabase.co/functions/v1/poker-universe-cosmetics?view=producer',{cache:'no-store',signal:AbortSignal.timeout(8000)});
  if(!res.ok)throw Error();
  const {look,present}=await res.json();
  if(epoch!==producerEpoch)return;
- if(present||!look||!defaults[look.build])removeProducer();
+ if(present||!look||!defaults[look.build]||[...livePlayers.values()].some(n=>n.name.toLowerCase()==='jdeamouse'))removeProducer();
  else setProducerLook(look);
- }
  }catch{if(epoch===producerEpoch)removeProducer()}
- if(epoch===producerEpoch)producerTimer=setTimeout(pulse,self?7500:15000)
+ if(epoch===producerEpoch)producerTimer=setTimeout(pulse,15000)
  }
  pulse()
 }
-window.addEventListener('pagehide',()=>{producerEpoch++;clearTimeout(producerTimer);if(identity.username.toLowerCase()==='jdeamouse')window.PUCosmetics.leave()});
+window.addEventListener('pagehide',()=>{producerEpoch++;clearTimeout(producerTimer);clearTimeout(presenceTimer);window.PUPhone.reset();if(isPlayerAccount())window.PUCosmetics.leave()});
 window.addEventListener('pageshow',e=>{if(e.persisted)syncProducer()});
 function openCrowd(){openDialog('Plaza visitors','10 simulated visitors',null);$('#dialogBody').append(el('p','Tap a visitor to find out where to buy their outfit. Staff and jDeaMouse are counted separately.'))}
 
-function openHelp(){openDialog('Explore the plaza','Controls',playerArt());const body=$('#dialogBody');body.append(el('p','Click or tap an open floor tile to walk. Meet Elias at Arrival for guidance. Tap an attendant or game poster to approach it. Tap a seat to sit.'),el('p','Tap a visitor to see their outfit and shop prices. You might meet jDeaMouse wandering around.'),el('p','Drag to pan, scroll or pinch to zoom. Use WASD or arrow keys to move; E interacts. Your wardrobe and inventory are saved to your account. Find Robot Gacha by the central fountain. Equip one pet from your wardrobe to follow you.'));}
+function openHelp(){openDialog('Explore the plaza','Controls',playerArt());const body=$('#dialogBody');body.append(el('p','Click or tap an open floor tile to walk. Meet Elias at Arrival for guidance. Tap an attendant or game poster to approach it. Tap a seat to sit.'),el('p','Tap a player for their profile or open Phone → Players to find them by username. Tap a visitor to see their outfit and shop prices. You might meet jDeaMouse wandering around.'),el('p','Drag to pan, scroll or pinch to zoom. Use WASD or arrow keys to move; E interacts. Your wardrobe and inventory are saved to your account. Find Robot Gacha by the central fountain. Equip one pet from your wardrobe to follow you.'));}
 
 function openGameDirectory(){
  openDialog('Game directory','Choose your world',null);
@@ -1231,7 +1280,7 @@ function openGameDirectory(){
   }
   body.append(entries)
  }
- const actions=el('div','','actions');body.append(actions);action(actions,'Back to menu',openMainMenu);
+ const actions=el('div','','actions');body.append(actions);action(actions,'Back to Phone',openMainMenu);
 }
 function openAchievements(){
  openDialog('Achievements','Player progression',null);
@@ -1239,25 +1288,41 @@ function openAchievements(){
  body.append(el('p','Achievement unlocks and Deck Points will become available when game progression is connected.'));
  const actions=el('div','','actions');body.append(actions);
  link(actions,'View your actual card collection & game statistics','account/index.html#collection');
- action(actions,'Back to menu',openMainMenu);
+ action(actions,'Back to Phone',openMainMenu);
 }
-function openMainMenu(){
- openDialog('Poker Universe','Main menu',null);
- const body=$('#dialogBody'),actions=el('div','','actions plaza-menu');body.append(actions);
- link(actions,'Live Lounge · public chat','lounge/index.html');
- link(actions,'All live waiting rooms','rooms/index.html');
- link(actions,'Game directory','gateway.html#universes');
- actions.append(el('div','Player systems','menu-divider'));
- if(isPlayerAccount()){action(actions,'PU Credits',openWallet);link(actions,'Profile','account/index.html');action(actions,'Sign out',()=>{dlg.close();window.PUEntrance?.logout()})}else action(actions,'Sign in / Create account',()=>{dlg.close();window.PUEntrance?.openAuth()},'primary');
- link(actions,'Card collection & game statistics','account/index.html#collection');
- link(actions,'Achievements','gateway.html#achievements');
- link(actions,'AI connection','gateway.html?connection=1');
- actions.append(el('div','Plaza','menu-divider'));
- action(actions,'Community office',()=>{dlg.close();goNPC(npcs.find(n=>n.id==='community'))});
-  action(actions,'How to play',openHelp);
- action(actions,'Simulated crowd',openCrowd);
- body.append(el('small','The Mouse Has Ideas. · IMAGINATION IN CREATION · © 2026 jDeaMouse. All rights reserved.','menu-credit'));
+function openMainMenu(){dlg.close();window.PUPhone.home()}
+function publicArt(look){
+ return {build:look.build,look:{...defaults[look.build],...look,held:look.held||'held-deck'}};
 }
+function phoneApps(){
+ const panel=url=>()=>window.PUPlazaServices.open(new URL(url,gameBase),openMainMenu);
+ const auth=()=>window.PUEntrance.openAuth();
+ return [
+  ['lounge','Lounge',panel('lounge/index.html')],
+  ['rooms','Rooms',panel('rooms/index.html')],
+  ['games','Games',openGameDirectory],
+  ['wardrobe','Wardrobe',openWardrobe],
+  ['wallet','PU Credits',openWallet],
+  ['collection','Collection',panel('account/index.html#collection')],
+  ['awards','Achievements',openAchievements],
+  ['ai','AI connection',()=>window.PUPlazaServices.openAI(openMainMenu)],
+  ['office','Office',()=>goNPC(npcs.find(n=>n.id==='community'))],
+  ['visitors','Visitors',openCrowd],
+  ['places','Places',()=>{$('#places').hidden=false;$('#closePlaces').focus()}],
+  ['help','How to play',openHelp],
+  ['account',isPlayerAccount()?'Account':'Sign in',panel('account/index.html')],
+  ...(isPlayerAccount()?[['logout','Sign out',()=>window.PUEntrance.logout()]]:[])
+ ].map(([id,name,fn])=>[id,name,window.PUPhone.launch(!isPlayerAccount()&&['wardrobe','wallet','collection','account','ai'].includes(id)?auth:fn)]);
+}
+window.PUPhone.configure({
+ user:()=>isPlayerAccount()?identity:null,auth:()=>window.PUEntrance.openAuth(),
+ apps:phoneApps,mutate:cosmeticMutation,avatar:look=>drawLookPreview(publicArt(look),210),
+ join:invite=>{
+  const url=new URL('rooms/index.html',gameBase);
+  url.searchParams.set('game',invite.game_id);url.searchParams.set('room',invite.room_id);
+  window.PUPlazaServices.open(url,window.PUPhone.inbox);
+ }
+});
 $('#menuBtn').onclick=openMainMenu;
 $('#walletBtn').onclick=openWallet;
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='pu-classic-finished'&&isPlayerAccount())refreshWallet()});
@@ -1341,9 +1406,9 @@ function applyIdentity(profile){
  identity=profile?{mode:'player',username:profile.username,user_id:profile.user_id,appearance:profile.appearance}:{mode:'guest',username:'Guest',user_id:null};
  state=newState();honorState={};wallet={status:'idle',balance:null,activity:[],error:''};walletRequest=null;
  if(profile){const a=profile.appearance;state.build=a.build;state.looks[a.build]={...defaults[a.build],...a};loadHonor();refreshInventory(true)}
- syncProducer();
-
+ window.PUPhone.reset();
  route=[];arrival=null;seatMotion=null;player.x=12.5;player.y=12.5;player.sit=null;player.walk=false;player.speech='';player.facing='sw';if(profile)restorePlazaPosition();centerPlayer(true);
+ syncProducer();
  $('#chat').disabled=!profile;$('#chatForm').querySelector('button').disabled=!profile;$('#chat').placeholder=profile?'Say something… (local only)':'Sign in to chat';drawMiniMap();paintWallet();if(profile)refreshWallet();
 }
 // Private, non-interactive view. No account, chat, or hit targets in the film.

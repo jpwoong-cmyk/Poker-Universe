@@ -51,7 +51,8 @@ function render(snapshot,seq,signedIn){
   const atBottom=list.scrollHeight-list.scrollTop-list.clientHeight<50,first=list.childNodes.length===0,oldScroll=list.scrollTop;
   const nodes=snapshot.messages.map(m=>{
     const item=element("article",undefined,"pu-message"),meta=element("div",undefined,"pu-message-meta");
-    meta.append(element("strong",m.username),element("time",new Intl.DateTimeFormat("en-SG",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Singapore"}).format(new Date(m.created_at))));
+    const author=signedIn?button(m.username,()=>window.PUPhone.profile({username:m.username}),"ph-name"):element("strong",m.username);
+    meta.append(author,element("time",new Intl.DateTimeFormat("en-SG",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Singapore"}).format(new Date(m.created_at))));
     item.append(meta);const room=rooms.find(r=>r.id===m.room_id);
     if(room){
       item.append(element("div",room.name+" / "+room.game,"pu-message-content"));

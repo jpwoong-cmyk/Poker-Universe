@@ -195,12 +195,14 @@ function renderRoom(r){
   $("ready").textContent=me?.ready?"Not ready":"Ready";
   $("ready").disabled=!me;
   $("invite").hidden=!r.is_host;
+  $("invite-friends").hidden=!r.is_host||r.players.length>=r.capacity;
   $("leave").textContent=r.is_host?"Close room":"Leave room";
   const players=r.players.map((p,i)=>{
     const el=element("div",undefined,"room-player");
     const label=element("span",String(i+1).padStart(2,"0"),"room-seat-number");
     const info=element("div",undefined,"room-player-info");
-    const playerName=element("strong",p.username+(p.me?" (you)":""));
+    const playerName=p.me?element("strong",p.username+" (you)"):
+      button(p.username,()=>window.PUPhone.profile({username:p.username}),"ph-name");
     playerName.title=playerName.textContent;
     info.append(playerName,element("span",p.host?(r.game_id==="ban-luck"?"Host · first banker":"Host"):"Player","pu-muted"));
     const ready=element("span",p.ready?"Ready":"Waiting",p.ready?"room-ready ready":"room-ready");
@@ -266,6 +268,7 @@ $("ready").onclick=async()=>{
   try{renderRoom(await multiplayer.ready(active.id,!active.players.find(p=>p.me)?.ready));status("");}
   catch(e){fail(e);}finally{busy=false;}
 };
+$("invite-friends").onclick=()=>{if(active?.is_host)window.PUPhone.invite(active)};
 $("invite").onclick=async()=>{
   if(!active||busy)return;busy=true;
   try{renderRoom(await multiplayer.invite(active.id));status("Invitation shared to the Lounge for two minutes. The room stays listed while open.");}

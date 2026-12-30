@@ -1,0 +1,91 @@
+/* Plaza phone and the two direct-link entry points. */
+.ph-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#mailBtn{position:relative;display:inline-grid;place-items:center;color:#ebcf99;border-color:transparent;background:none;padding:6px;min-width:38px}
+#mailBtn:hover{border-color:#aa955f}
+.ph-count{position:absolute;right:-2px;top:-3px;background:#f2cd83;color:#122c28;font:700 11px/19px system-ui;min-width:19px;text-align:center;border-radius:12px;padding:0 4px}
+.ph-count[hidden],.pu-phone [hidden]{display:none!important}
+button.ph-name{display:inline-block;color:inherit;background:none;border:0;min-height:0;padding:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:inherit;font-weight:650;cursor:pointer;text-decoration:underline;text-decoration-color:#c2a369;text-underline-offset:3px;pointer-events:auto}
+button.ph-name:hover{color:#f1d398}
+dialog.pu-phone{--gold:#e7c783;--line:#40605a;--white:#f8f2df;position:fixed;inset:0;padding:7px;width:min(382px,96vw);height:min(710px,95dvh);max-width:none;max-height:none;margin:auto;overflow:hidden;box-sizing:border-box;border:1px solid #c3a976;border-radius:32px;box-shadow:inset 0 0 0 5px #051916,inset 0 0 0 6px #465d53,0 20px 56px #0008;background:#0a2826;color:var(--white);font:14px/1.45 system-ui,sans-serif;text-align:left;color-scheme:dark;letter-spacing:normal}
+.pu-phone[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.pu-phone::backdrop{background:#021312a6;backdrop-filter:blur(3px)}
+.pu-phone *{box-sizing:border-box;min-width:0}
+.pu-phone :is(h2,h3,p){margin:0;padding:0;color:inherit;letter-spacing:normal;text-transform:none}
+.pu-phone button,.pu-phone input{appearance:none;display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 11px;background:#153a35;color:var(--gold);font:inherit;line-height:1.28;letter-spacing:normal;text-transform:none;cursor:pointer;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+.pu-phone button:hover:enabled{background:#265048;border-color:#b8a273}
+.pu-phone button:disabled{cursor:default;opacity:.57}
+.pu-phone button.ph-primary{background:var(--gold);border-color:transparent;color:#102922;font-weight:600}
+.pu-phone button.ph-primary:enabled:hover{background:#ffe1a4}
+.pu-phone :is(input,button):focus-visible,button.ph-name:focus-visible{outline:2px solid #f6d99b;outline-offset:1px}
+.pu-phone input{flex:1;cursor:text;color:white;background:#061f1d;font-size:16px;width:100%}
+.pu-phone input::placeholder{color:#aec3be}
+.ph-bar{display:grid;grid-template-columns:42px 1fr 42px;padding:10px 10px 8px;align-items:center;border-bottom:1px solid var(--line)}
+.ph-bar h2{grid-column:2;outline:none;font:normal 26px/1.25 Georgia,serif;text-align:center;overflow-wrap:anywhere}
+.pu-phone button.ph-control{border:0;background:none}
+.ph-content{display:flex;flex-direction:column;gap:12px;overflow:auto;overscroll-behavior:contain;padding:16px;scrollbar-width:thin;scrollbar-color:#688378 transparent}
+.ph-content>*{flex-shrink:0}
+.ph-intro{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:var(--gold);padding:3px 4px 10px;border-bottom:1px solid var(--line)}
+.ph-intro span:first-child{font:24px Georgia,serif;overflow-wrap:anywhere;color:var(--white)}
+.ph-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.pu-phone .ph-app{position:relative;flex-direction:column;border:0;background:none;color:var(--white);padding:6px 0;font-size:12px}
+.ph-app .ph-icon{box-sizing:content-box;width:26px;height:26px;color:var(--gold);padding:11px;border:1px solid #937f53;border-radius:14px;background:#103531}
+.ph-app .ph-count{right:calc(50% - 34px);top:1px}
+.ph-credit{margin-top:auto;text-align:center;color:#9fbab1;font-size:10px}
+.ph-status:not(:empty){padding:8px 14px 14px;color:#ffccab;overflow-wrap:anywhere}
+.pu-phone h3{font:normal 21px/1.3 Georgia,serif;color:var(--gold);padding-top:4px;overflow-wrap:anywhere}
+.pu-phone .ph-note,.pu-phone small{color:#bfd1c9;font-size:13px}
+.pu-phone .ph-credit{font-size:10px}
+.ph-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.ph-row>*{flex:1 1 auto}
+.ph-row input{flex:1 1 0}
+.pu-phone .ph-person,.pu-phone .ph-chat{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;justify-content:space-between;color:var(--white);text-align:left;padding-inline:4px}
+.ph-online{display:grid}
+.ph-id{display:flex;align-items:center;gap:12px}
+.ph-id canvas.lookPreview{width:38%;height:auto;object-fit:contain;background:none;border:0;image-rendering:pixelated}
+.ph-id>div{display:grid;flex:1;gap:4px}
+.ph-id strong{font:normal 25px Georgia,serif;overflow-wrap:anywhere}
+.ph-id span{color:var(--gold)}
+.ph-id progress{width:100%;height:8px;accent-color:var(--gold)}
+.pu-phone table{width:100%;border-collapse:collapse;border:0;font:inherit}
+.pu-phone :is(td,th){text-align:right;padding:7px 3px;font-weight:400;border:0;border-bottom:1px solid var(--line)}
+.pu-phone th:first-child{text-align:left}
+.pu-phone thead,.pu-phone tbody tr:last-child{color:var(--gold)}
+.pu-phone button.ph-subtle{font-size:12px;color:#c0cec7;background:none;border:0;padding:4px;min-height:32px}
+.pu-phone button.ph-chat{display:grid;grid-template-columns:1fr auto;position:relative}
+.ph-chat span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph-chat .ph-count{position:static;justify-self:end}
+.ph-thread .ph-log{flex:1 0 100px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:10px}
+.ph-msg{align-self:flex-start;max-width:90%;background:#1b403c;border-radius:4px 14px 14px;padding:10px 11px 1px;overflow-wrap:anywhere}
+.ph-msg>div:first-child{white-space:pre-wrap}
+.ph-msg.mine{align-self:flex-end;background:#36534a;border-radius:14px 4px 14px 14px}
+.ph-msg small{font-size:11px}
+@media(max-width:530px){
+ .topbar .credit-label,#menuBtn .ph-icon{display:none}
+ .topbar .headtools{gap:3px}
+ .topbar .headtools #walletBtn:not([hidden]){display:flex;padding-inline:3px;max-width:75px;overflow:hidden}
+ .topbar .headtools .coin{display:inline-flex}
+ .topbar .brand-text{min-width:0}
+ .topbar .creator-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:365px){
+ .ph-content{padding:12px}
+ .pu-phone button{font-size:13px;padding-inline:8px}
+ .pu-phone .ph-app{padding-inline:0;font-size:11px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .pu-phone[open]{animation:ph-rise .32s cubic-bezier(.22,.74,.23,1)}
+ .pu-phone .ph-grid,.pu-phone .ph-id{animation:ph-app-in .19s ease-out}
+ @keyframes ph-rise{from{transform:translateY(55vh);opacity:0}to{transform:none;opacity:1}}
+ @keyframes ph-app-in{from{transform:translateY(6px);opacity:.35}}
+}
+/* Let the brand shrink before the three controls push the world off-screen. */
+.shell:has(#mailBtn){grid-template-columns:minmax(0,1fr)}
+.topbar .headtools .coin{align-items:center;justify-content:center;flex-shrink:0}
+.pu-phone .ph-row>button[type=submit]{flex:0 0 auto;min-width:64px}
+.pu-phone .ph-msg{flex-shrink:0}
+.pu-phone .ph-log>button{flex-shrink:0}
+.pu-phone .ph-log .ph-msg button{flex-grow:0}
+@media(max-width:380px){
+ .topbar .creator-line{font-size:7px;letter-spacing:.01em}
+ .topbar .headtools #walletBtn:not([hidden]){max-width:58px}
+}
