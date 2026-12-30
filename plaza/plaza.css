@@ -165,3 +165,16 @@
 .dialog .body .wardrobeFoot{display:block;margin-top:8px}
 .dialog .body:has(.robotResult)>button{margin:3px}
 @media(max-height:550px){.dialog:has(.robotGrid) header{padding-block:6px}.dialog:has(.robotGrid) #portrait{display:none}.dialog .body:has(.robotGrid){max-height:calc(100dvh - 106px)}}
+
+/* Keep the player's place while the separate apartment is open. */
+#retreat{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;margin:0;overflow:hidden;background:#0b0e14;color:#f4ebd6}
+#retreat::backdrop{background:transparent}
+#retreat[open]{animation:retreat-fade .48s ease both}
+#retreat[open].leaving{animation:retreat-fade .32s ease reverse both}
+#retreat>div{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;font:21px Georgia,serif}
+#retreat button{background:transparent;border:1px solid #bfaa76;padding:12px 20px;color:#e4d2ab;font:15px system-ui}
+#retreat iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;opacity:0;pointer-events:none}
+#retreat.ready iframe{opacity:1;pointer-events:auto}
+#retreat.ready>div{display:none}
+@keyframes retreat-fade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#retreat[open],#retreat[open].leaving{animation:none}}

@@ -165,6 +165,7 @@ function openHonor(o){if(!isPlayerAccount()){guestPrompt("Sign in to use this pl
 const DIST_W=64,DIST_H=48;
 const zones=[
  {id:'social',name:'Grand Plaza · Main hall',x:1,y:10,w:62,h:27,color:'#4d8b72',floor:['#46594e','#546659','#4b5e53','#5a6b5e']},
+ {id:'retreat',name:'Retreat · After Rain',x:1,y:14,w:4,h:4,color:'#b79462',floor:['#354d46','#43554f','#435a53','#394d47']},
  {id:'arrival',name:'Arrival · Welcome entrance',x:10,y:10,w:7,h:7,color:'#a89567',floor:['#647063','#738072','#6b7869','#7c8875']},
  {id:'dai',name:'Dai Di · Card club',x:17,y:1,w:14,h:9,color:'#177654',floor:['#593925', '#604330', '#74513d', '#634331']},
  {id:'garden',name:'Ban Luck · Garden table',x:31,y:1,w:14,h:9,color:'#bb3330',floor:['#922622', '#9d2b25', '#b1352d', '#a93227']},
@@ -211,6 +212,7 @@ function loungeGroup(x,y,color='#246353'){
 for(const [x,y,c] of [[15.5,18.5,'#315f52'],[28,15,'#32665a'],[43,15,'#315f52'],[28,27,'#2c544b'],[43,27,'#32665a'],[10,29,'#315f52']])loungeGroup(x,y,c);
 add('billboard',7.4,23.5,8.8,.55,{id:'billboard',title:'Poker Universe',block:false});
 add('companySign',1.7,10.2,8.5,.20,{block:false});
+const retreat=add('retreat',1.23,14.06,3.69,2.83,{doorX:3.5,doorY:17.5});
 const nineCabinets=['mint','violet'].map((machine,i)=>add('nine',i?48.1:21.1,i?26.1:18.1,1.8,.8,{
  machine,id:'nine-'+machine,name:i?'Nine Down · Violet':'Nine Down · Mint',light:i?'#da9bff':'#71ffe2'
 }));
@@ -423,7 +425,11 @@ const redFloor=blackRed(bg,project(30,45)[0],project(40,39)[0]);
  // Warm luminous brass strips, set into the stone rather than raised.
  function inlay(x1,y1,x2,y2){const a=project(x1,y1),b=project(x2,y2);bg.save();bg.shadowColor='#f3c76c';bg.shadowBlur=12;line(bg,a,b,'#cc9d48bb',5);bg.shadowBlur=4;line(bg,a,b,'#f7d98a',1.8);bg.restore()}
  inlay(17.2,11.52,61.7,11.52);inlay(7.4,36.38,61.7,36.38);
- inlay(3.5,12,3.5,30.4);inlay(61.2,12,61.2,35.8);
+ inlay(3.5,12,3.5,14);inlay(3.5,17,3.5,30.4);
+ rect(bg,2.17,16.9,2.3,1.06,0,'#213c37','#b3915b');
+ rect(bg,2.29,17.02,2.06,.82,0,'#25483f','#9d804c');
+ lightAt(3.25,17.2,80,31,.55);
+ inlay(61.2,12,61.2,35.8);
  // Entrances get a softly glowing threshold.
  inlay(11.15,10.15,14.85,10.15);
  drawFloorBase(bg);
@@ -502,7 +508,71 @@ function drawCompanySign(c,o){
  const a=project(x+.08,y+.21,z+h-3),b=project(x+w-.08,y+.21,z+h-3),d=project(x+.08,y+.21,z+3);
  c.save();c.transform((b[0]-a[0])/art.width,(b[1]-a[1])/art.width,(d[0]-a[0])/art.height,(d[1]-a[1])/art.height,a[0],a[1]);c.drawImage(art,0,0);c.restore();
 }
+// The cabin uses the same isometric projection and materials as the Plaza.
+// Paint the architecture once, then reuse it while the camera moves.
+let cabinArt;
+function drawRetreat(c,o){
+ const {x,y,w,d}=o,front=y+d,right=x+w,h=132;
+ const [u,v]=project(x,front);
+ if(!cabinArt){
+  cabinArt=document.createElement('canvas');
+  cabinArt.width=540;cabinArt.height=560;
+  const g=cabinArt.getContext('2d');
+  g.scale(2,2);g.translate(30-u,211-v);
+  shadow(g,x,y,w,d);
+  box(g,x,y,w,d,0,6,'#856a46','#41382a','#665437');
+  box(g,x,y,w,d,6,h-6,'#38433c','#231d19','#1b2626');
+  // From the left jamb, x points right along the front or towards the rear on the side.
+  function face(side){
+   const length=32*(side?d:w);
+   g.save();g.translate(...project(side?right:x,front,h));g.transform(1,side?-.5:.5,0,1,0,0);
+   const timber=['#8b5636','#a96d43','#7c492f','#99603a','#a46845'];
+   for(let a=0;a<length-2;a+=5){
+    f(g,a,0,3.7,h-6,timber[(a/5)%5]);
+    f(g,a,0,.8,h-6,'#d5a36b88');
+   }
+   const a=side?17:30,b=side?length-17:length-24,top=side?21:35,base=h-(side?23:7);
+   f(g,a-4,top-4,b-a+8,base-top+8,'#282624');
+   const glass=g.createLinearGradient(a,top,b,base);
+   for(const [at,color] of [[0,'#172525'],[.35,'#365054'],[.51,'#324445'],[.72,'#1b2b30'],[1,'#18201f']])glass.addColorStop(at,color);
+   f(g,a,top,b-a,base-top,glass);
+   g.save();g.beginPath();g.rect(a,top,b-a,base-top);g.clip();
+   for(let i=0;i<3;i++){
+    let j=a+8+i*12;
+    poly(g,[[j,top],[j+9,top],[j-23,base],[j-32,base]],i===1?'#c8e7e506':'#9ab8c018');
+   }
+   if(side){
+    for(let i=0;i<6;i++)f(g,a+6+i*8,top,2,base-top,'#e5c38924');
+    f(g,(a+b)/2,top,3,base-top,'#182422');
+   }else{
+    f(g,b-10,70,5,26,'#18211f');
+    f(g,b-10,69,2,25,'#e0bf7a');
+    f(g,b-8,69,1,25,'#8b683e');
+   }
+   g.restore();
+   g.strokeStyle='#ad8c57';g.lineWidth=1;g.strokeRect(a-1,top-1,b-a+2,base-top+2);
+   g.shadowColor='#ffbb5b';g.shadowBlur=10;
+   f(g,a-2,top,1,base-top,'#ffdb99');f(g,a,base+1,b-a,1,'#ffc679');
+   if(!side){
+    g.shadowBlur=0;f(g,4,5,length-8,23,'#132b27');
+    g.strokeStyle='#c3a069';g.strokeRect(4,5,length-8,23);
+    g.fillStyle='#ffe3a7';g.font='16px Georgia,serif';g.textAlign='center';g.textBaseline='middle';
+    g.shadowColor='#e6ae52';g.shadowBlur=5;g.fillText('R E T R E A T',length/2,17,length-16);
+    f(g,13,60,3,22,'#ffe1a9');f(g,length-12,60,3,22,'#ffe1a9');
+   }
+   g.restore();
+  }
+  face(true);face(false);
+  box(g,x-.045,y-.045,w+.09,d+.09,h,3,'#d9bd81','#937041','#caa765');
+  box(g,x-.065,y-.065,w+.13,d+.13,h+3,6,'#30413c','#162723','#21302c');
+  rect(g,x+.13,y+.13,w-.26,d-.26,h+9,'#223632','#997948');
+  for(let i=0;i<9;i++)line(g,project(x+.24,y+.27+i*.28,h+9),project(right-.24,y+.27+i*.28,h+9),'#344842',.85);
+ }
+ c.drawImage(cabinArt,u-30,v-211,270,280);
+ hits.push({object:o,polygon:[project(x,y,h+9),project(right,y,h+9),project(right,y),project(right,front),project(x,front),project(x,front,h+9)]});
+}
 function furniture(c,o){let {type,x,y,w,d}=o;let [sx,sy]=project(x+w/2,y+d/2);switch(type){
+case 'retreat':drawRetreat(c,o);break;
 case 'billboard':drawBillboard(c,o);break;
  case 'companySign':drawCompanySign(c,o);break;
 case 'honor':drawHonor(c,o);break;
@@ -747,7 +817,7 @@ function openWelcome(n){
   quick.onclick=()=>{dlg.close();goNine(o)};list.prepend(quick);
  }
  body.append(list,el('h3','Make the plaza your own'),el('p','Find Mira and Teddy at their shared General Shop, try on outfits, and showcase demo trophies along the hall. Visit the Community office to prepare feedback. Visitors and plaza speech are simulated locally. Your PU Credits wallet is linked to your account. Tap a visitor to see where to buy their outfit. To meet real players, open the live Lounge or a game room.'));
- let actions=el('div','','actions');body.append(actions);action(actions,'Explore the plaza',()=>dlg.close(),'primary');link(actions,'Enter live Lounge','lounge/index.html');link(actions,'Open game directory','gateway.html#universes');
+ let actions=el('div','','actions');body.append(actions);action(actions,'Walk to Retreat · After Rain',()=>{dlg.close();goRetreat()});action(actions,'Explore the plaza',()=>dlg.close(),'primary');link(actions,'Enter live Lounge','lounge/index.html');link(actions,'Open game directory','gateway.html#universes');
 }
 
 function worldToScreen(x,y){return [x*fitScale*zoom+camX,y*fitScale*zoom+camY]}
@@ -767,7 +837,7 @@ function currentPet(){
  return null;
 }
 function shopLayer(){return 0}
-function render(t){now=t;if(window.NineDown?.active||document.body.classList.contains("pu-entry-active")){last=t;requestAnimationFrame(render);return}const rawDt=(t-last)/1000,dt=Math.min(rawDt,.065);last=t;update(dt);if(rawDt>0&&rawDt<1)frameRate=.94*frameRate+.06/rawDt;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);let s=fitScale*zoom;ctx.save();ctx.translate(camX,camY);ctx.scale(s,s);ctx.imageSmoothingEnabled=true;
+function render(t){now=t;if($('#retreat')?.open||window.NineDown?.active||document.body.classList.contains("pu-entry-active")){last=t;requestAnimationFrame(render);return}const rawDt=(t-last)/1000,dt=Math.min(rawDt,.065);last=t;update(dt);if(rawDt>0&&rawDt<1)frameRate=.94*frameRate+.06/rawDt;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);let s=fitScale*zoom;ctx.save();ctx.translate(camX,camY);ctx.scale(s,s);ctx.imageSmoothingEnabled=true;
  // Copy only the viewed part of the pre-rendered floor bitmap.
  let left=clamp(Math.floor(-camX/s),0,WORLD_W),top=clamp(Math.floor(-camY/s),0,WORLD_H),right=clamp(Math.ceil((vw-camX)/s),0,WORLD_W),bottom=clamp(Math.ceil((vh-camY)/s),0,WORLD_H);
  if(right>left&&bottom>top)ctx.drawImage(backdrop,left,top,right-left,bottom-top,left,top,right-left,bottom-top);
@@ -812,6 +882,15 @@ function seatVisual(n){if(n.remote&&n.sit)return{z:n.sit.z,sit:true,seat:n.sit,d
 function startRoute(path,cb){route=path;arrival=cb;marker=path.length?path[path.length-1]:null;if(path.length){if(fitScale*zoom<.58)centerPlayer(true);else follow=true}else{arrival=null;cb?.()}}
 function walkTo(x,y,cb=null,near=false){releaseStick();if(seatMotion||player.sit){stand(()=>walkTo(x,y,cb,near));return true}let path=near?nearestPath(x,y)?.path:findPath(x,y);if(path===null||path===undefined){notify('That spot is blocked. Try an open walkway.');return false}startRoute(path,cb);return true}
 function goNPC(n){$('#places').hidden=true;if(Math.hypot(player.x-n.x,player.y-n.y)<1.8&&!player.sit&&!seatMotion){route=[];marker=null;arrival=null;openNPC(n)}else walkTo(n.x,n.y,()=>openNPC(n),true)}
+function goRetreat(){
+ $('#places').hidden=true;
+ canvas.focus({preventScroll:true});
+ walkTo(retreat.doorX,retreat.doorY,()=>{
+  releaseStick();player.facing='ne';player.walk=false;
+  if(window.PURetreat)window.PURetreat.open();
+  else location.assign(new URL('TheRetreats/after-rain/',gameBase));
+ });
+}
 let nineSpot=null,nineHold=0;
 function takeTerminal(o){
  nineSpot=o;nineHold=0;
@@ -1042,7 +1121,10 @@ function update(dt){if(identity.mode==="pending"||document.body.classList.contai
 }
 
 const map=$('#miniMap'),mc=map.getContext('2d');
-function drawMiniMap(){let ww=map.width,hh=map.height,s=Math.min((ww-12)/DIST_W,(hh-12)/DIST_H),ox=(ww-DIST_W*s)/2,oy=(hh-DIST_H*s)/2;mc.clearRect(0,0,ww,hh);mc.fillStyle='#131f19';mc.fillRect(0,0,ww,hh);for(const [k,v] of tiles){let [x,y]=k.split(',').map(Number);mc.fillStyle=zoneById[v]?.color||'#697266';mc.fillRect(ox+x*s,oy+y*s,s+.15,s+.15)}for(const bot of bots){mc.fillStyle='#e6ddc9a8';mc.fillRect(ox+bot.x*s-1,oy+bot.y*s-1,2,2)}for(const n of npcs){mc.fillStyle='#efcf83';mc.fillRect(ox+n.x*s-2,oy+n.y*s-2,4,4)}ellipse(mc,ox+player.x*s,oy+player.y*s,3.2,3.2,'#fef3c9','#152719');map._map={s,ox,oy}}
+function drawMiniMap(){let ww=map.width,hh=map.height,s=Math.min((ww-12)/DIST_W,(hh-12)/DIST_H),ox=(ww-DIST_W*s)/2,oy=(hh-DIST_H*s)/2;mc.clearRect(0,0,ww,hh);mc.fillStyle='#131f19';mc.fillRect(0,0,ww,hh);for(const [k,v] of tiles){let [x,y]=k.split(',').map(Number);mc.fillStyle=zoneById[v]?.color||'#697266';mc.fillRect(ox+x*s,oy+y*s,s+.15,s+.15)}const cabinPoint=[ox+3*s,oy+15.5*s];
+ ellipse(mc,...cabinPoint,3.2,3.2,'#fff0bb');
+ ellipse(mc,cabinPoint[0]+1.4,cabinPoint[1]-1,2.8,2.8,'#795e3a');
+ for(const bot of bots){mc.fillStyle='#e6ddc9a8';mc.fillRect(ox+bot.x*s-1,oy+bot.y*s-1,2,2)}for(const n of npcs){mc.fillStyle='#efcf83';mc.fillRect(ox+n.x*s-2,oy+n.y*s-2,4,4)}ellipse(mc,ox+player.x*s,oy+player.y*s,3.2,3.2,'#fef3c9','#152719');map._map={s,ox,oy}}
 map.onclick=e=>{let r=map.getBoundingClientRect(),p=map._map;if(!p)return;let x=((e.clientX-r.left)*map.width/r.width-p.ox)/p.s,y=((e.clientY-r.top)*map.height/r.height-p.oy)/p.s;walkTo(x,y,null,!valid(Math.floor(x),Math.floor(y)))};
 
 function pointInPolygon(x,y,p){let inside=false;for(let i=0,j=p.length-1;i<p.length;j=i++){let a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inside=!inside}return inside}
@@ -1052,10 +1134,10 @@ canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);
 canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(gesture?.pinch&&pointers.size===2){let [p,q]=[...pointers.values()],dist=Math.hypot(p.x-q.x,p.y-q.y),r=canvas.getBoundingClientRect();if(gesture.d>0)changeZoom(dist/gesture.d,[(p.x+q.x)/2-r.left,(p.y+q.y)/2-r.top]);gesture.d=dist;return}if(!gesture||gesture.pinch)return;let dx=e.offsetX-gesture.x,dy=e.offsetY-gesture.y;if(Math.hypot(dx,dy)>5)gesture.moved=true;if(gesture.moved){follow=false;camX=gesture.cx+dx;camY=gesture.cy+dy}});
 canvas.addEventListener('pointerup',e=>{pointers.delete(e.pointerId);if(pointers.size)return;if(gesture&&!gesture.moved){let [x,y]=screenToWorld(e.offsetX,e.offsetY);const targets=[...hits].reverse().filter(h=>h.polygon?pointInPolygon(x,y,h.polygon):x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h);
  // A passing local visitor must not intercept a tap on a live player.
- const hit=targets.find(h=>h.npc?.remote)||targets[0];if(hit){if(hit.npc?.remote)window.PUPhone.profile({peer_id:hit.npc.id});else if(hit.npc)goNPC(hit.npc);else if(hit.seat)goSeat(hit.seat);else if(hit.bot)inspectBot(hit.bot);else if(hit.honor)goHonor(hit.honor);else if(hit.billboard)goBillboard(hit.billboard);else if(hit.shop)goShop();else if(hit.object?.type==='nine')goNine(hit.object);else if(hit.object?.type==='capsule')goCapsule(hit.object)}else{let [tx,ty]=unproject(x,y);if(walkTo(tx,ty)&&vw<720)follow=true}}gesture=null});
+ const hit=targets.find(h=>h.npc?.remote)||targets[0];if(hit){if(hit.npc?.remote)window.PUPhone.profile({peer_id:hit.npc.id});else if(hit.npc)goNPC(hit.npc);else if(hit.seat)goSeat(hit.seat);else if(hit.bot)inspectBot(hit.bot);else if(hit.honor)goHonor(hit.honor);else if(hit.billboard)goBillboard(hit.billboard);else if(hit.shop)goShop();else if(hit.object===retreat)goRetreat();else if(hit.object?.type==='nine')goNine(hit.object);else if(hit.object?.type==='capsule')goCapsule(hit.object)}else{let [tx,ty]=unproject(x,y);if(walkTo(tx,ty)&&vw<720)follow=true}}gesture=null});
 canvas.addEventListener('pointercancel',()=>{pointers.clear();gesture=null});
 canvas.addEventListener('wheel',e=>{e.preventDefault();changeZoom(e.deltaY<0?1.12:1/1.12,[e.offsetX,e.offsetY])},{passive:false});
-function interact(){let choices=[...nineCabinets.map(o=>({d:Math.hypot(o.x+.9-player.x,o.y+.4-player.y),f:()=>goNine(o)})),...npcs.map(n=>({d:Math.hypot(n.x-player.x,n.y-player.y),f:()=>goNPC(n)})),...objects.filter(o=>o.type==='capsule').map(o=>({d:Math.hypot(o.x+o.w/2-player.x,o.y+o.d/2-player.y),f:()=>goCapsule(o)})),...seats.map(s=>({d:Math.hypot(s.x-player.x,s.y-player.y),f:()=>goSeat(s)})),...objects.filter(o=>o.type==='honor'||o.type==='billboard').map(o=>({d:Math.hypot(o.x+o.w/2-player.x,o.y+o.d/2-player.y),f:()=>o.type==='honor'?goHonor(o):goBillboard(o)}))].sort((a,b)=>a.d-b.d);if(choices[0].d<=2.2)choices[0].f();else notify('Walk near an attendant, seat, display or arcade machine first.')}
+function interact(){let choices=[{d:Math.hypot(retreat.doorX-player.x,retreat.doorY-player.y),f:goRetreat},...nineCabinets.map(o=>({d:Math.hypot(o.x+.9-player.x,o.y+.4-player.y),f:()=>goNine(o)})),...npcs.map(n=>({d:Math.hypot(n.x-player.x,n.y-player.y),f:()=>goNPC(n)})),...objects.filter(o=>o.type==='capsule').map(o=>({d:Math.hypot(o.x+o.w/2-player.x,o.y+o.d/2-player.y),f:()=>goCapsule(o)})),...seats.map(s=>({d:Math.hypot(s.x-player.x,s.y-player.y),f:()=>goSeat(s)})),...objects.filter(o=>o.type==='honor'||o.type==='billboard').map(o=>({d:Math.hypot(o.x+o.w/2-player.x,o.y+o.d/2-player.y),f:()=>o.type==='honor'?goHonor(o):goBillboard(o)}))].sort((a,b)=>a.d-b.d);if(choices[0].d<=2.2)choices[0].f();else notify('Walk near an attendant, seat, display or arcade machine first.')}
 document.addEventListener('keydown',e=>{if(document.body.classList.contains('pu-entry-active')||document.querySelector('dialog[open]')||['INPUT','TEXTAREA','BUTTON','A','IFRAME'].includes(document.activeElement?.tagName))return;let k=e.key.toLowerCase();let dirs={arrowup:[-1,0],w:[-1,0],arrowdown:[1,0],s:[1,0],arrowleft:[0,1],a:[0,1],arrowright:[0,-1],d:[0,-1]};if(dirs[k]){e.preventDefault();let [dx,dy]=dirs[k];if(!route.length&&!seatMotion){if(player.sit)stand(()=>walkTo(Math.floor(player.x)+dx,Math.floor(player.y)+dy));else walkTo(Math.floor(player.x)+dx,Math.floor(player.y)+dy);if(zoom>1)follow=true}}else if(k==='e'){e.preventDefault();interact()}});
 $('#minus').onclick=()=>changeZoom(1/1.22);$('#plus').onclick=()=>changeZoom(1.22);$('#fit').onclick=fitMap;$('#center').onclick=()=>centerPlayer(true);
 $('#sitBtn').onclick=()=>{if(seatMotion)return;if(player.sit){stand()}else{let best=seats.map(s=>({s,d:Math.hypot(s.x-player.x,s.y-player.y)})).sort((a,b)=>a.d-b.d)[0];goSeat(best.s)}};
@@ -1262,7 +1344,7 @@ window.addEventListener('pagehide',()=>{producerEpoch++;clearTimeout(producerTim
 window.addEventListener('pageshow',e=>{if(e.persisted)syncProducer()});
 function openCrowd(){openDialog('Plaza visitors','10 simulated visitors',null);$('#dialogBody').append(el('p','Tap a visitor to find out where to buy their outfit. Staff and jDeaMouse are counted separately.'))}
 
-function openHelp(){openDialog('Explore the plaza','Controls',playerArt());const body=$('#dialogBody');body.append(el('p','Click or tap an open floor tile to walk. Meet Elias at Arrival for guidance. Tap an attendant or game poster to approach it. Tap a seat to sit.'),el('p','Tap a player for their profile or open Phone → Players to find them by username. Tap a visitor to see their outfit and shop prices. You might meet jDeaMouse wandering around.'),el('p','Drag to pan, scroll or pinch to zoom. Use WASD or arrow keys to move; E interacts. Your wardrobe and inventory are saved to your account. Find Robot Gacha by the central fountain. Equip one pet from your wardrobe to follow you.'));}
+function openHelp(){openDialog('Explore the plaza','Controls',playerArt());const body=$('#dialogBody');body.append(el('p','Click or tap an open floor tile to walk. Meet Elias at Arrival for guidance. For a quiet break, tap the Retreat cabin by the Arrival wall or choose Retreat in Places. Tap an attendant or game poster to approach it. Tap a seat to sit.'),el('p','Tap a player for their profile or open Phone → Players to find them by username. Tap a visitor to see their outfit and shop prices. You might meet jDeaMouse wandering around.'),el('p','Drag to pan, scroll or pinch to zoom. Use WASD or arrow keys to move; E interacts. Your wardrobe and inventory are saved to your account. Find Robot Gacha by the central fountain. Equip one pet from your wardrobe to follow you.'));}
 
 function openGameDirectory(){
  openDialog('Game directory','Choose your world',null);
@@ -1329,7 +1411,12 @@ window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='p
 window.addEventListener('focus',()=>{if(isPlayerAccount())refreshWallet()});
 $('#dialogClose').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg){let r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});dlg.addEventListener('close',()=>{if(dlg.open)return;playerDialogNPC=null;playerDialogBot=null;if(!document.querySelector('dialog[open]'))canvas.focus({preventScroll:true})});
 $('#wardrobeBtn').onclick=openWardrobe;$('#crowdBtn').onclick=openCrowd;$('#helpBtn').onclick=openHelp;$('#placesBtn').onclick=()=>$('#places').hidden=!$('#places').hidden;$('#closePlaces').onclick=()=>$('#places').hidden=true;
-for(let n of npcs){let b=el('button','','destination'),sym=el('span',n.symbol,'sym'),info=el('span'),arrow=el('span','›');info.append(el('strong',n.title),el('small',n.subtitle));b.append(sym,info,arrow);b.onclick=()=>goNPC(n);$('#destinations').append(b)}
+const restStop=el('button','','destination'),restInfo=el('span');
+restStop.type='button';
+restInfo.append(el('strong','Retreat'),el('small','After Rain · Tokyo at 02:17 AM'));
+restStop.append(el('span','☾','sym'),restInfo,el('span','›'));
+restStop.onclick=goRetreat;
+for(let n of npcs){let b=el('button','','destination'),sym=el('span',n.symbol,'sym'),info=el('span'),arrow=el('span','›');info.append(el('strong',n.title),el('small',n.subtitle));b.append(sym,info,arrow);b.onclick=()=>goNPC(n);$('#destinations').append(b);if(n.id==='welcome')$('#destinations').append(restStop)}
 for(let [title,sub,symbol,fn] of [...nineCabinets.map(o=>[o.name,'One-minute arcade terminal','9',()=>goNine(o)]),...objects.filter(o=>o.type==='capsule').map(o=>[o.name,o.robot?'Four pets · 30 days · 1,000 PU':'Spectacles & Aura',o.robot?'⚙':'✦',()=>goCapsule(o)]),['Social seating','Relax in the central lounge','▤',()=>{$('#places').hidden=true;goSeat(seats[0])}],['Poker Universe floating banner','View the animated gateway flag','♦',()=>goBillboard()],['Honour gallery','Showcase your demo trophies','✦',()=>goHonor(objects.find(o=>o.type==='honor'))]]){let b=el('button','','destination'),info=el('span');info.append(el('strong',title),el('small',sub));b.append(el('span',symbol,'sym'),info,el('span','›'));b.onclick=fn;$('#destinations').append(b)}
 const plazaPositionKey='pu-plaza-position-v2';
 function restorePlazaPosition(){

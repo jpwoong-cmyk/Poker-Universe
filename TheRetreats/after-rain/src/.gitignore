@@ -1,0 +1,5 @@
+node_modules/
+*.npz
+*.npy
+*.so
+__pycache__/
