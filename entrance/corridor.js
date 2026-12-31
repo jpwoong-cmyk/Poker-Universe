@@ -164,7 +164,11 @@ export function makeCorridor(canvas,poster,getPlaza){
   c.restore();
   c.fillStyle='#f7e3b5';c.textAlign='center';c.textBaseline='middle';
   if(S>12){
-   c.save();c.scale(.01,.01);c.font='22px Georgia';c.fillText('P O K E R   U N I V E R S E',0,-394,262);
+   c.save();c.scale(.01,.01);c.font='22px Georgia';const sign='FIFTY2 UNIVERSE';
+   c.save();
+   if('letterSpacing' in c)c.letterSpacing='5px';
+   c.fillText('letterSpacing' in c?sign:sign.split('').join(' '),0,-394,262);
+   c.restore();
    c.globalAlpha=1-ease(0,.32,open);c.font='68px Georgia';c.fillText('♠',0,-236);c.restore();c.globalAlpha=1-ease(0,.32,open);
    c.beginPath();c.arc(0,-2.36,.52,0,Math.PI*2);c.strokeStyle='#e8ce8c';c.lineWidth=.012;c.stroke();c.globalAlpha=1;
   }

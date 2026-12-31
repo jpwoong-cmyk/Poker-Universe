@@ -1,6 +1,6 @@
 import {getSession,setSession,request} from '../core/pu-api.js?v=16';
 import {characterRequest} from '../core/pu-character.js';
-import {makeCorridor} from './corridor.js?v=arrival31';
+import {makeCorridor} from './corridor.js?v=f52-sign1';
 import {enterPlazaMusic,leavePlazaMusic,silencePlazaMusic} from '../plaza/music.js?v=stairs1';
 import {narrationURL,subtitleCues,silentDuration} from './timing.js?v=f52-take1';
 const $=id=>document.getElementById(id),entry=$('puEntrance'),view=$('entryView'),shell=document.querySelector('.shell'),plaza=window.PUPlazaIdentity;
