@@ -156,7 +156,8 @@ function drawHonor(c,o){let {x,y,w,d}=o,[sx,sy]=project(x+w/2,y+d/2),t=shownTrop
 }
 function goHonor(o){$('#places').hidden=true;walkTo(o.x+o.w/2,o.y+o.d/2,()=>openHonor(o),true)}
 function goBillboard(o=objects.find(o=>o.type==='billboard')){$('#places').hidden=true;walkTo(o.x+o.w/2,o.y+o.d/2,()=>openBillboard(o),true)}
-function openBillboard(){openDialog('Fifty 2','Not What You Think It Is.',null);let body=$('#dialogBody');let poster=document.createElement('canvas');poster.width=760;poster.height=342;poster.className='billboardPreview';updateBanner(now);poster.getContext('2d').drawImage(billboardArt,0,0);body.append(poster,el('p','One deck. Familiar tables. Unfamiliar worlds.'));link(body,'Open game directory','gateway.html#universes')}
+const plazaTagline=['One familiar deck.', 'A universe of possibilities.'];
+function openBillboard(){openDialog('Fifty 2',plazaTagline.join(' '),null);let body=$('#dialogBody');let poster=document.createElement('canvas');poster.width=760;poster.height=342;poster.className='billboardPreview';updateBanner(now);poster.getContext('2d').drawImage(billboardArt,0,0);body.append(poster);link(body,'Open game directory','gateway.html#universes')}
 function openHonor(o){if(!isPlayerAccount()){guestPrompt("Sign in to use this player feature.");return}openDialog('Honour display '+o.number,'Grand Plaza · Trophy collection',null);let body=$('#dialogBody'),t=shownTrophy(o);body.append(el('div',t?t.name+' · '+trophyOwner():'This display is available.','room-note'),el('p','Choose a trophy to showcase. These are demonstration collectibles, not match achievements.'));let list=el('div','','items shopItems');
  for(let tr of TROPHIES){let place=Object.entries(honorState).find(([id,v])=>v===tr.id)?.[0],card=el('div','','item stockItem');let icon=document.createElement('canvas');icon.width=106;icon.height=88;icon.className='lookPreview';trophyArt(icon.getContext('2d'),tr,53,70,1.45);card.append(icon,el('b',tr.name),el('small',tr.description));let b=action(card,place===o.id?'Displayed here':place?'Move to this display':'Display trophy',()=>{if(displayTrophy(o,tr)){notify('Trophy placed on display.');openHonor(o)}},place===o.id?'':'primary');b.disabled=place===o.id;list.append(card)}
  body.append(list);if(t)action(body,'Remove from display',()=>{clearTrophy(o);notify('Trophy returned to the demonstration collection.');openHonor(o)},'');body.append(el('small','Showcases are saved in this browser only. Actual account trophies and shared plaza occupancy will be connected later.'))}
@@ -276,8 +277,8 @@ function buildBannerStatic(){
  // Aim for the crown of the single digit before bouncing into the full stop.
  const landingSpeed=(b.edges[0].left+digitWidth*.52-a.right)/Math.sqrt(2*(lower-upper)/(850*titleFont/140));
  bannerGeom={radius:r,start:a.edges[0].left+r,upper,firstEdge:a.right,lower,landingSpeed,secondEdge:b.right,endX:dot,endY:titleY2-r};
- c.fillStyle='#c4a66c';c.font='italic 26px Georgia, serif';c.fillText('Not What You Think It Is.',titleX,255);
- c.fillStyle='#aaa79c';c.font='15px Arial,sans-serif';c.fillText('One deck. Familiar tables. Unfamiliar worlds.',titleX,282);c.fillText('Strategy, not gambling.',titleX,304);
+ c.fillStyle='#c4a66c';c.font='italic 26px Georgia, serif';plazaTagline.forEach((line,i)=>c.fillText(line,titleX,243+i*29,450));
+ c.fillStyle='#aaa79c';c.font='15px Arial,sans-serif';c.fillText('Strategy, not gambling.',titleX,304);
  c.strokeStyle='#c4a66c';c.beginPath();c.moveTo(titleX,317);c.lineTo(729,317);c.stroke();
 }
 function resetBall(t){let g=bannerGeom,scale=titleFont/140;ballClock={start:t,last:t,x:g.start,y:g.upper,vx:140*scale,vy:0,stage:0,elapsed:0,doneAt:0}}
@@ -341,7 +342,7 @@ function drawFloorBase(c){c.save();floorMarkPlane(c);let {rx,ry}=floorMark;ellip
  c.restore()}
 function drawFloorGlow(c,t,force=false){if(!force&&!visible(floorMark.x,floorMark.y,6,5))return;let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let pulse=reduced?.78:.70+.16*Math.sin(t/1700);c.save();floorMarkPlane(c);c.globalAlpha=pulse;c.shadowColor='#e4c578';c.shadowBlur=22;ellipse(c,0,0,floorMark.rx-6,floorMark.ry-6,null,'#e5ca8e');c.shadowBlur=0;c.globalAlpha=1;
  c.textAlign='center';c.textBaseline='middle';c.fillStyle='#e9d3a0';c.font='normal 28px Georgia,serif';c.shadowColor='#f4d688';c.shadowBlur=17*pulse;c.fillText('FIFTY',0,-18);c.font='normal 27px Georgia,serif';c.fillText('2',0,12);c.shadowBlur=0;c.fillStyle='#ae3d41';c.beginPath();c.arc(c.measureText('2').width/2+5,19,3.3,0,Math.PI*2);c.fill();
- c.font='9px monospace';c.fillStyle='#cfb88b';c.fillText('NOT WHAT YOU THINK IT IS.',0,38);c.restore()}
+ c.font='9px monospace';c.fillStyle='#cfb88b';plazaTagline.forEach((line,i)=>c.fillText(line.toUpperCase(),0,32+i*11,126));c.restore()}
 
 // Cached digital woodland inlay, projected onto the floor and counter planes.
 let woodlandTile;
