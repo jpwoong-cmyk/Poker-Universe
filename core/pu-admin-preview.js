@@ -14,7 +14,7 @@ function safePage(input){
   try{
     const u=new URL(input,root);
     if(u.origin!==root.origin||!u.pathname.startsWith(root.pathname)||u.pathname===previewPath.slice(0,-1)||u.pathname.startsWith(previewPath))return null;
-    // Only the same Poker Universe repository may be loaded by the toolbar.
+    // Only the same Fifty 2 repository may be loaded by the toolbar.
     return u;
   }catch{return null;}
 }
@@ -33,7 +33,7 @@ function showGate(kind,message){
 function navigate(path){
   if(!authorised)return;
   const u=safePage(path);
-  if(!u){status("Choose a Poker Universe page.");return;}
+  if(!u){status("Choose a Fifty 2 page.");return;}
   lastPage=relative(u);
   $("preview-location").textContent=lastPage;
   status("Loading…");
@@ -81,7 +81,7 @@ async function verify(){
   checking=true;
   try{
     const session=getSession();
-    if(!session){showGate("signin","Use your Poker Universe account to continue.");return;}
+    if(!session){showGate("signin","Use your Fifty 2 account to continue.");return;}
     if(authorised&&session===verifiedSession)return;
     if(!authorised)showGate("checking","Verifying the signed-in player.");
     const me=await request("me");

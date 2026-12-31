@@ -1,4 +1,4 @@
-# Poker Universe — v0.17 Live PU Credits
+# Fifty 2 — v0.17 Live PU Credits
 
 Baseline: GitHub commit `f476d4cb64a4e3763ae1cf65c53ce60693ea3c69` (v0.16).
 The four changed/new frontend files are based on the matching Git blobs.

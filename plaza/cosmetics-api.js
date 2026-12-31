@@ -1,4 +1,4 @@
-/* The custom Poker Universe session is verified at the existing Supabase project. */
+/* The custom Fifty 2 session is verified at the existing Supabase project. */
 window.PUCosmetics=(()=>{
  const endpoint='https://fbkftuscwsghpxgeqgqk.supabase.co/functions/v1/poker-universe-cosmetics';
  const writes=new Set(['buy','draw','equip','unequip','request','accept','remove','block','unblock','send','gift','buy_gift','delete_message']);

@@ -18,10 +18,16 @@ document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',
   const hero = heading.closest('.hero');
   const mobile = matchMedia('(max-width: 700px)');
   // Fit actual rendered glyph widths plus the full rotated card envelope.
+  // Set the digit under the right edge of FIFTY, leaving space for the dot.
+  function alignDigit() {
+    const width = top.getBoundingClientRect().width;
+    bottom.style.marginLeft = Math.max(0, width - bottom.getBoundingClientRect().width * .2) + 'px';
+  }
   function fitTitle() {
     if (!hero) return;
     if (!mobile.matches) {
       hero.style.removeProperty('--title-size');
+      alignDigit();
       return;
     }
     const width = hero.clientWidth;
@@ -30,9 +36,9 @@ document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',
     function fits(size) {
       hero.style.setProperty('--title-size', `${size}px`);
       const a = top.getBoundingClientRect();
-      const b = bottom.getBoundingClientRect();
+      alignDigit();
       const d = dot.getBoundingClientRect();
-      const textWidth = Math.max(a.width, d.right - b.left);
+      const textWidth = Math.max(a.width, d.right - a.left);
       return textWidth + size * 1.85 + gap + 3 <= width;
     }
     let low = 1, high = width;
@@ -41,6 +47,7 @@ document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',
       if (fits(mid)) low = mid; else high = mid;
     }
     hero.style.setProperty('--title-size', `${Math.floor(low * 10) / 10}px`);
+    alignDigit();
   }
   function glyph(el, i) {
     const range = document.createRange();
@@ -61,11 +68,15 @@ document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',
     const descent = metrics.fontBoundingBoxDescent || size * .2;
     const baseline = r => r.top - base.top + (r.height - ascent - descent) / 2 + ascent;
     const capTop = r => baseline(r) - (metrics.actualBoundingBoxAscent || size * .7);
-    const a = glyph(top,0), b = glyph(top,4), c = glyph(bottom,5), e = glyph(bottom,7), d = glyph(dot,0);
+    const a = glyph(top,0), b = glyph(top,top.firstChild.length-1);
+    const c = glyph(bottom,0), d = glyph(dot,0);
+    const lower = baseline(c) - (ctx.measureText('2').actualBoundingBoxAscent || size * .7);
+    const fallTime = Math.sqrt(2 * Math.max(1, lower - capTop(a)) / GRAVITY);
     ball.style.width = ball.style.height = `${radius * 2}px`;
     return { radius, start: a.left-base.left+radius, upper: capTop(a)-radius,
-      firstEdge: b.right-base.left, lower: capTop(c)-radius,
-      secondEdge: e.right-base.left, endX: (d.left+d.right)/2-base.left,
+      firstEdge: b.right-base.left, lower: lower-radius,
+      landingSpeed: Math.max(1, (c.left + c.width * .52 - b.right) / fallTime),
+      secondEdge: c.right-base.left, endX: Math.max(c.right+radius*1.6,(d.left+d.right)/2)-base.left,
       endY: baseline(d)-radius };
   }
   function draw(x,y) {
@@ -91,16 +102,16 @@ document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',
       elapsed += dt;
       if (stage===0) {
         x += vx*dt;
-        if (x>=g.firstEdge) { x=g.firstEdge; stage=1; }
+        if (x>=g.firstEdge) { x=g.firstEdge; vx=g.landingSpeed; stage=1; }
       } else if (stage===1 || stage===2) {
         // First fall, then bouncing and rolling along the lower line.
         x += vx*dt;
         if (vy!==0 || y<g.lower || stage===1) { vy+=GRAVITY*dt; y+=vy*dt; }
         if (y>=g.lower && vy>=0) {
-          y=g.lower; vy=-vy*RESTITUTION; vx=Math.max(SPEED*.45,vx*.85); stage=2;
+          y=g.lower; vy=-vy*RESTITUTION; vx=Math.max(g.landingSpeed*.55,vx*.85); stage=2;
           if (Math.abs(vy)<18) vy=0;
         }
-        if (x>=g.secondEdge) { stage=3; }
+        if (stage===2 && x>=g.secondEdge) { stage=3; }
       } else if (stage===3) {
         // Guide the horizontal motion into the punctuation's reserved space.
         x=Math.min(g.endX,x+vx*dt);

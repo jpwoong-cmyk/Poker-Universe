@@ -12,7 +12,7 @@ The deployment serves the committed bundle and the existing After Rain skyline. 
 
 ## Service
 
-Apply the pu_merry_go_round migration once after the Plaza Phone and cosmetics migrations. It uses existing pg_cron for transient data cleanup. Deploy poker-universe-wheel with gateway JWT verification disabled because it authenticates Poker Universe sessions itself. Never put a session in a URL. See the function tests directory for rollback-only database checks.
+Apply the pu_merry_go_round migration once after the Plaza Phone and cosmetics migrations. It uses existing pg_cron for transient data cleanup. Deploy poker-universe-wheel with gateway JWT verification disabled because it authenticates Fifty 2 sessions itself. Never put a session in a URL. See the function tests directory for rollback-only database checks.
 
 No audio is sent through Supabase. With consent, WebRTC uses Google STUN for direct connections. Participants can learn one another's network addresses. Handshakes expire after 25 seconds and the cleanup job runs once a minute. The ride has no recording function. No TURN credentials are bundled. On restrictive networks a rider may need another network. The wheel remains available without voice.
 

@@ -1,4 +1,4 @@
-# Poker Universe — Grand Plaza v0.16
+# Fifty 2 — Grand Plaza v0.16
 ## Update from verified GitHub commit
 Baseline: `72f6100d2ccf383a435c56d5e1264231c0e1c704` (Grand Plaza v0.11).
 

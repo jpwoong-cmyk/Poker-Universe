@@ -19,7 +19,7 @@ export async function request(action,data={},opts={}){
   const token=getSession();
   let res;
   try{res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",...(token?{"x-pu-session":token}:{})},body:JSON.stringify({...data,action}),keepalive:opts.keepalive===true});}
-  catch{throw new Error("Cannot reach Poker Universe. Check your connection and try again.");}
+  catch{throw new Error("Cannot reach Fifty 2. Check your connection and try again.");}
   let result;try{result=await res.json();}catch{throw new Error("The service is temporarily unavailable.");}
   if(!res.ok){if(res.status===401&&!["register","login","recover"].includes(action))setSession("");const e=new Error(result.error||"Request failed.");e.status=res.status;throw e;}
   if(result.token)setSession(result.token);

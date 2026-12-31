@@ -1,18 +1,6 @@
-# Entrance narrator
-Place your narration recording here as **plaza-arrival.mp3**.
+# Fifty 2 — The Arrival
 
-The entrance uses this file when the visitor clicks Begin the experience.
-If it is missing, the same scene and subtitles play silently for 31 seconds.
-If it exists, the camera and subtitles follow its actual playing time.
-The visitor may also choose Continue without sound.
-
-Suggested narration (spoken, not sung):
-Welcome to Poker Universe.
-Step into familiar tables, where the classics you know await.
-Discover original worlds by jDeaMouse, built from the same familiar deck.
-Every card is a choice. Every player brings a different way to play.
-Take your seat. Explore, meet, and challenge yourself. Strategy, not gambling.
-
-Suggested production: warm, cinematic narrator, clear and inviting, relaxed
-pacing, around 30 seconds. No music required. Adjust subtitle cue fractions in
-entrance/timing.js to match the final recording's exact phrasing and pauses.
+The Grand Plaza entrance plays `plaza-arrival.mp3` after the visitor chooses sound.
+[Take 1](https://suno.com/song/310efacc-4120-486c-b33b-12c6204369dd) runs for 34.4 seconds.
+The camera follows the playback clock. Silent mode uses the same duration and captions.
+`entrance/timing.js` holds the caption text and absolute cue times in seconds.

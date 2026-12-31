@@ -1,5 +1,5 @@
 'use strict';
-// Separate community UI. Uses the same tab-scoped account session as Poker Universe.
+// Separate community UI. Uses the same tab-scoped account session as Fifty 2.
 window.PUCommunity=(()=>{
  const endpoint='https://fbkftuscwsghpxgeqgqk.supabase.co/functions/v1/poker-universe-community';
  const sessionKey='poker-universe.session.v1';

@@ -89,7 +89,7 @@
  function menu(message='',score=null,paid=null,seconds=45){
   stopWatching();
   ++serial;cancelAnimationFrame(clock);phase='menu';
-  dialog.innerHTML='<section class="nd-menu"><small>POKER UNIVERSE &nbsp; / &nbsp; '+machine.toUpperCase()+'</small>'+title+
+  dialog.innerHTML='<section class="nd-menu"><small>FIFTY 2 &nbsp; / &nbsp; '+machine.toUpperCase()+'</small>'+title+
    (score==null?'<div class="nd-sample" aria-hidden="true"><span>A</span>'+face(1)+'<span>3</span></div><p>Tap the deck. Match the same rank or one higher or lower. Tap a panel to lock your card in place.</p><p>Draw again to discard. Your hand survives each 5-second refresh. Ace is low. Finish the minute to earn credits.</p>':
     '<div class="nd-award">'+score+' clears</div><p>+'+paid+' PU Credits</p>')+
    '<strong>60 seconds · 1 PU per 10 clears · 5 PU max</strong><div class="nd-keys">Draw <kbd>E</kbd> &nbsp;·&nbsp; <kbd>789</kbd> <kbd>456</kbd> <kbd>123</kbd> &nbsp;or&nbsp; <kbd>IOP</kbd> <kbd>KL;</kbd> <kbd>,./</kbd></div><div role="status"></div><button class="nd-start">'+(score==null?'Start Game':'Play Again')+'</button><button class="nd-leave">Leave</button><div id="nd-idle"></div></section>';

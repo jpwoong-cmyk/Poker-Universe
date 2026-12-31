@@ -1,4 +1,4 @@
--- Run only in an isolated test database with the Poker Universe migrations.
+-- Run only in an isolated test database with the Fifty 2 migrations.
 -- All sessions, users and seats are rolled back.
 begin;
 set local search_path = pokeruniverse,public;

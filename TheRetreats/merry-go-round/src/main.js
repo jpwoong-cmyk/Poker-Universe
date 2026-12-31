@@ -168,7 +168,7 @@ async function changeVoice(on){
  }finally{pending=false;renderCrew()}
 }
 $('voice').onclick=()=>voice.active?changeVoice(false):dialog('Join cabin voice?',
- 'A direct connection can reveal your network address to other voice participants. Poker Universe does not record audio. Some networks block direct calls. You’ll join with your mic off. Tap a rider to mute them.',[['Join and listen',()=>changeVoice(true)],['Stay quiet']])
+ 'A direct connection can reveal your network address to other voice participants. Fifty 2 does not record audio. Some networks block direct calls. You’ll join with your mic off. Tap a rider to mute them.',[['Join and listen',()=>changeVoice(true)],['Stay quiet']])
 $('mic').onclick=async()=>{voice.resume();const was=voice.mic;await voice.microphone();if(was)notify('Mic off. You can still listen.')}
 function confirmLeave(plaza=false){
  dialog('Leave early?',clock(finish-Date.now())+' left. Leaving releases your seat and disconnects voice.',[['Keep riding'],['Get off now',()=>end('',plaza)]])

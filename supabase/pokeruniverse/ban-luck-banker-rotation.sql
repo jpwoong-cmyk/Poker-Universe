@@ -1,4 +1,4 @@
--- Poker Universe only: host-selected Ban Luck rotation.
+-- Fifty 2 only: host-selected Ban Luck rotation.
 -- 0 = fixed banker for match; 1–10 = completed rounds per banker.
 ALTER TABLE pokeruniverse.game_rooms ADD COLUMN banker_rounds smallint;
 UPDATE pokeruniverse.game_rooms SET banker_rounds=1 WHERE game_id='ban-luck' AND banker_rounds IS NULL;

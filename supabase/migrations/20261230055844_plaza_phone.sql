@@ -1,4 +1,4 @@
--- Poker Universe only. Invoked through the existing session-checked cosmetics endpoint.
+-- Fifty 2 only. Invoked through the existing session-checked cosmetics endpoint.
 -- No new public RPC or access to base tables.
 alter table pokeruniverse.private_messages add column read_at timestamptz;
 create index pu_unread_by_recipient on pokeruniverse.private_messages(recipient_id,sender_id)
@@ -204,7 +204,7 @@ declare
  room_src text:=pg_get_functiondef('pokeruniverse.api(text,jsonb,text,text)'::regprocedure);
  host_read text:='SELECT host_session,capacity INTO host,seats FROM pokeruniverse.game_rooms WHERE id=rid;';
 begin
- if strpos(src,marker)=0 or strpos(src,pos)=0 or strpos(room_src,host_read)=0 then raise exception 'Review updated Poker Universe API before installation';end if;
+ if strpos(src,marker)=0 or strpos(src,pos)=0 or strpos(room_src,host_read)=0 then raise exception 'Review updated Fifty 2 API before installation';end if;
  src:=replace(src,marker,$insert$ if left(act,6)='phone_' then return pokeruniverse.phone_action(p_user,p_input); end if;
 $insert$||marker);
  src:=replace(src,pos,'return jsonb_build_object(''counts'',pokeruniverse.phone_counts(p_user),''players'',');

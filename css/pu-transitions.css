@@ -1,4 +1,4 @@
-/* Poker Universe — screen transitions. No navigation interception or layout changes. */
+/* Fifty 2 — screen transitions. No navigation interception or layout changes. */
 @media (prefers-reduced-motion: no-preference) and (max-width: 980px),
        (prefers-reduced-motion: no-preference) and (max-width: 1200px) and (orientation: landscape) and (max-height: 520px),
        (prefers-reduced-motion: no-preference) and (pointer: coarse) and (max-width: 1366px) {

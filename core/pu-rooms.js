@@ -12,7 +12,7 @@ const themes={
   "ban-luck":{name:"Ban Luck",kicker:"二十一点 / MULTIPLAYER",list:"Open tables",empty:"No Ban Luck tables are open.",description:"Gather your friends and challenge the banker.",placeholder:"Table name"},
   "in-between":{name:"In-Between",kicker:"射龙门 / MULTIPLAYER",list:"Open tables",empty:"No In-Between tables are open.",description:"Two boundaries. One draw. Find a table and test your luck.",placeholder:"Table name"}
 };
-const directory={name:"Game rooms.",kicker:"POKER UNIVERSE / MULTIPLAYER",list:"Waiting rooms",empty:"No waiting rooms for this selection.",description:"Find a room in any game, or create one to gather your players.",placeholder:"Your room name"};
+const directory={name:"Game rooms.",kicker:"FIFTY 2 / MULTIPLAYER",list:"Waiting rooms",empty:"No waiting rooms for this selection.",description:"Find a room in any game, or create one to gather your players.",placeholder:"Your room name"};
 // A game in the URL is an immutable browse scope. Only the Lounge's neutral
 // directory has a game selector and an independently controlled list filter.
 const requested=params.get("game"),scope=Object.hasOwn(themes,requested)?requested:null;
@@ -65,7 +65,7 @@ function displayName(id,fallback){return themes[id]?.name||fallback||id;}
 function applyTheme(id,waiting=false){
   const t=themeFor(id);
   document.body.dataset.roomTheme=themes[id]?id:"directory";
-  document.title=(themes[id]?t.name+" Multiplayer":"Game Rooms")+" | Poker Universe";
+  document.title=(themes[id]?t.name+" Multiplayer":"Game Rooms")+" | Fifty 2";
   $("page-title").textContent=t.name;
   $("room-kicker").textContent=t.kicker;
   $("room-description").textContent=waiting?"Gather your players and mark yourself ready.":t.description;

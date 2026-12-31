@@ -2,7 +2,7 @@ import {getSession,setSession,request} from '../core/pu-api.js?v=16';
 import {characterRequest} from '../core/pu-character.js';
 import {makeCorridor} from './corridor.js?v=arrival31';
 import {enterPlazaMusic,leavePlazaMusic,silencePlazaMusic} from '../plaza/music.js?v=stairs1';
-import {narrationURL,subtitleCues,silentDuration} from './timing.js?v=grand-arrival-1';
+import {narrationURL,subtitleCues,silentDuration} from './timing.js?v=f52-take1';
 const $=id=>document.getElementById(id),entry=$('puEntrance'),view=$('entryView'),shell=document.querySelector('.shell'),plaza=window.PUPlazaIdentity;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let profile=null,lookupError='',lookupPromise,phase='welcome',run=0,busy=false,codes=null,previewFrame=0,filmFrame=0,audio=null,film=null,previousFocus=null,entryAfter=null;
@@ -52,7 +52,7 @@ async function enter(p){stopFilm();if(p&&!p.appearance){profile=p;showAuth('crea
  // A return from a directly linked game resumes that game after authentication.
  if(p&&returnParam){try{const u=new URL(returnParam,location.href),root=new URL('../',import.meta.url);if(u.origin===root.origin&&u.pathname.startsWith(root.pathname)&&u.pathname!==location.pathname&&!u.pathname.startsWith(new URL('account/',root).pathname)){setTimeout(()=>location.assign(u.href),reduced.matches?0:650)}}catch{}}
 }
-function showLogin(){const p=panel('PLAYER ACCESS','Login','Enter your username and passcode. No email required.');const f=form(p),user=field(f,'Username','entry-user','text',{required:true,maxLength:24,pattern:'[A-Za-z0-9_]{3,24}',autocomplete:'username'}),pass=field(f,'Password / passcode','entry-pass','password',{required:true,maxLength:60,autocomplete:'current-password'});const [b,status]=submit(f,'Enter Poker Universe');f.onsubmit=lock(b,status,async()=>{await request('login',{username:user.value.trim(),passcode:pass.value});pass.value='';profile=await characterRequest();if(profile.appearance)await enter(profile);else showCreate(true)});
+function showLogin(){const p=panel('PLAYER ACCESS','Login','Enter your username and passcode. No email required.');const f=form(p),user=field(f,'Username','entry-user','text',{required:true,maxLength:24,pattern:'[A-Za-z0-9_]{3,24}',autocomplete:'username'}),pass=field(f,'Password / passcode','entry-pass','password',{required:true,maxLength:60,autocomplete:'current-password'});const [b,status]=submit(f,'Enter Fifty 2');f.onsubmit=lock(b,status,async()=>{await request('login',{username:user.value.trim(),passcode:pass.value});pass.value='';profile=await characterRequest();if(profile.appearance)await enter(profile);else showCreate(true)});
  p.append(btn('Forgot password?',()=>showRecovery(user.value),'entry-link'),btn('Back',choose,'entry-link'));
 }
 function showRecovery(username=''){const p=panel('ACCOUNT RECOVERY','Recover access','Use the recovery code issued when your account was created.');const f=form(p),user=field(f,'Username','recover-user','text',{required:true,maxLength:24,autocomplete:'username',value:username}),code=field(f,'Recovery code','recover-code','password',{required:true,maxLength:60,autocomplete:'off'}),pass=field(f,'Choose new 6-character passcode (optional)','recover-pass','password',{maxLength:6,autocomplete:'new-password'});f.append(el('p','Leave blank to receive a random code. Use letters and numbers.','entry-help'));const [b,status]=submit(f,'Reset passcode');

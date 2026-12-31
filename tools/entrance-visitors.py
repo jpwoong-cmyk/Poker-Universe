@@ -1,4 +1,4 @@
-"""Flatten existing Poker Universe Blender sprite layers into a compact film atlas.
+"""Flatten existing Fifty 2 Blender sprite layers into a compact film atlas.
 Run from repo root: python tools/entrance-visitors.py (Pillow required).
 The original character assets are unmodified; row order is S, SW, W, NW, N, NE, E, SE.
 """

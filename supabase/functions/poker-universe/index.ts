@@ -47,7 +47,7 @@ Deno.serve(async req=>{
   if(req.headers.get("origin") && req.headers.get("origin")!==origin) return reply({error:"Origin not permitted"},403);
   if(req.method==="OPTIONS") return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"content-type,x-pu-session","Access-Control-Allow-Methods":"POST,GET,OPTIONS","Vary":"Origin"}});
   if(req.method==="GET") {
-    try { await sql`select 1 from pokeruniverse.games limit 1`; return reply({ok:true,service:"Poker Universe"}); }
+    try { await sql`select 1 from pokeruniverse.games limit 1`; return reply({ok:true,service:"Fifty 2"}); }
     catch { return reply({error:"Service unavailable"},503); }
   }
   if(req.method!=="POST") return reply({error:"Method not allowed"},405);
@@ -171,7 +171,7 @@ SELECT jsonb_build_object(
     return reply(result);
   } catch(e) {
     // Avoid logging requests, tokens, database connection strings, or chat content.
-    console.error("Poker Universe request failed", e instanceof Error ? e.name : "UnknownError");
+    console.error("Fifty 2 request failed", e instanceof Error ? e.name : "UnknownError");
     return reply({error:"Service temporarily unavailable. Try again."},503);
   }
 });

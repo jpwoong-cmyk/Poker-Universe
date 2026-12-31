@@ -1,4 +1,4 @@
--- Isolated Poker Universe character identity; no shared project settings.
+-- Isolated Fifty 2 character identity; no shared project settings.
 create table if not exists pokeruniverse.player_characters (
  user_id uuid primary key references pokeruniverse.users(id) on delete cascade,
  appearance jsonb not null check (jsonb_typeof(appearance) = 'object'),

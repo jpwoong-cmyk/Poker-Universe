@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Poker Universe — The Grand Plaza</title>
+<title>Fifty 2 — The Grand Plaza</title>
 <link rel="stylesheet" href="AI/ai-selector.css">
 <link rel="stylesheet" href="css/creator-brand.css?v=plaza-brand-16">
 <link rel="stylesheet" href="plaza/plaza.css?v=fullscreen1">
@@ -41,10 +41,10 @@
 <link rel="stylesheet" href="plaza/phone.css?v=32">
 <script type="module" src="core/fullscreen.js?v=1"></script></head>
 <body class="pu-entry-active">
-<section id="puEntrance" class="pu-entrance" aria-label="Poker Universe arrival">
+<section id="puEntrance" class="pu-entrance" aria-label="Fifty 2 arrival">
  <canvas id="puCorridor" aria-hidden="true"></canvas>
  <div class="entry-film-shade"></div>
- <div class="entry-top"><img src="j.brand.png" alt="jDeaMouse" class="entry-mark"><span>POKER UNIVERSE</span><button type="button" id="arrivalOptions" aria-haspopup="dialog" aria-label="Entrance settings">Settings</button>
+ <div class="entry-top"><img src="j.brand.png" alt="jDeaMouse" class="entry-mark"><span>FIFTY 2</span><button type="button" id="arrivalOptions" aria-haspopup="dialog" aria-label="Entrance settings">Settings</button>
 <dialog id="arrivalDialog" aria-labelledby="arrivalTitle">
  <form id="arrivalPrefs" method="dialog">
   <h2 id="arrivalTitle">Entrance settings</h2>
@@ -60,7 +60,7 @@
 </dialog><button id="entrySkip" type="button" hidden>Skip entrance →</button></div>
  <div id="entryView" class="entry-view">
   <div class="entry-returning" role="status">Returning to the Grand Plaza…</div>
-  <div class="entry-welcome"><p class="entry-kicker">THE GRAND PLAZA</p><h1>Welcome to<br>Poker Universe.</h1><p>One familiar deck. A universe of possibilities.</p><button id="entryStart" class="entry-primary" type="button">Begin the experience →</button><button id="entrySilent" class="entry-link" type="button">Continue without sound</button><p id="entryBootStatus" role="status">Preparing the entrance…</p></div>
+  <div class="entry-welcome"><p class="entry-kicker">THE GRAND PLAZA</p><h1>Welcome to<br>Fifty 2.</h1><p>One familiar deck. A universe of possibilities.</p><button id="entryStart" class="entry-primary" type="button">Begin the experience →</button><button id="entrySilent" class="entry-link" type="button">Continue without sound</button><p id="entryBootStatus" role="status">Preparing the entrance…</p></div>
  </div>
  <div class="entry-subtitle" id="entrySubtitle" aria-live="polite" hidden></div>
  <div class="entry-film-controls" id="entryFilmControls" hidden><button id="entryMute" type="button">Mute narration</button><div class="entry-progress" aria-hidden="true"><i id="entryProgress"></i></div></div>
@@ -68,7 +68,7 @@
 </section>
 <div class="shell" inert>
 <header class="topbar">
-  <div class="brand"><img class="brand-logo" src="j.brand.png" alt="jDeaMouse"><div class="brand-text"><div class="brandname">Poker Universe<span>.</span></div><div class="creator-line">jDeaMouse · IMAGINATION IN CREATION</div></div></div>
+  <div class="brand"><img class="brand-logo" src="j.brand.png" alt="jDeaMouse"><div class="brand-text"><div class="brandname">Fifty 2<span>.</span></div><div class="creator-line">jDeaMouse · IMAGINATION IN CREATION</div></div></div>
   <div class="headtools">
     <button class="credits" id="walletBtn" type="button" aria-haspopup="dialog" aria-label="View PU Credits wallet" hidden><span class="coin" aria-hidden="true">U</span><b id="credits" aria-live="polite">—</b> <span class="credit-label">PU Credits</span></button>
     <button id="crowdBtn" aria-label="Plaza visitors">Crowd <b id="crowdCount">10</b></button>
@@ -79,7 +79,7 @@
 </header>
 <main class="world" id="world">
 <canvas id="scene" tabindex="0" aria-label="Explorable isometric plaza. Click a floor tile to walk, click an attendant for game information. Arrow keys or WASD move, E interacts with nearby objects. Use the Places menu for accessible navigation."></canvas>
-<div class="heading"><small>POKER UNIVERSE / SOCIAL WORLD</small><h1>The Grand Plaza.</h1><p id="where">Arrival · Welcome entrance · Simulated visitors</p></div>
+<div class="heading"><small>FIFTY 2 / SOCIAL WORLD</small><h1>The Grand Plaza.</h1><p id="where">Arrival · Welcome entrance · Simulated visitors</p></div>
 <div class="mapPanel"><div class="mapTitle">District map</div><canvas id="miniMap" width="208" height="158" aria-label="District map. Tap to walk to a destination."></canvas><div id="crowdStatus">Loading visitors…</div><div id="visibleStatus"></div></div><aside id="places" class="panel" hidden><button class="close" id="closePlaces" aria-label="Close places">×</button><h2>Places</h2><p>Choose a destination and walk there.</p><div class="directory" id="destinations"></div></aside>
 <div class="controls" aria-label="Camera controls"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="center" aria-label="Center on player" title="Center on player">◎</button><button class="fit" id="fit">Fit map</button><button type="button" data-fullscreen aria-label="Enter fullscreen" title="Enter fullscreen"></button><button id="plazaMusicBtn" type="button" aria-label="Mute plaza music" aria-pressed="true" title="Plaza music">♫</button></div>
 <div id="movePad" aria-hidden="true"><i></i></div>
@@ -94,14 +94,14 @@
 <dialog id="plazaService" class="plaza-service" aria-labelledby="serviceTitle">
  <header class="service-head">
   <button id="serviceBack" type="button" aria-label="Back to previous plaza menu">← <span>Back</span></button>
-  <div class="service-heading"><div class="eyebrow">POKER UNIVERSE / GRAND PLAZA</div><h2 id="serviceTitle">Player services</h2></div>
+  <div class="service-heading"><div class="eyebrow">FIFTY 2 / GRAND PLAZA</div><h2 id="serviceTitle">Player services</h2></div>
   <img class="pu-brand-mark service-brand" src="j.brand.png" alt="jDeaMouse" width="38" height="38">
   <button id="serviceClose" type="button" aria-label="Close and return to plaza">×</button>
  </header>
  <div id="serviceStatus" class="service-status" role="status" hidden></div>
  <div class="service-stage">
   <div id="serviceLoading" class="service-loading" role="status"><span class="service-spinner" aria-hidden="true"></span>Opening…</div>
-  <iframe id="plazaServiceFrame" title="Poker Universe service" allow="clipboard-write" hidden></iframe>
+  <iframe id="plazaServiceFrame" title="Fifty 2 service" allow="clipboard-write" hidden></iframe>
  </div>
 </dialog>
 <dialog id="retreatLanding" aria-labelledby="landingTitle">
@@ -133,9 +133,9 @@
 <script defer src="plaza/cosmetic-ui.js?v=pu36"></script>
 <link rel="stylesheet" href="Nine%20Down/terminal.css?v=36">
 <script defer src="Nine%20Down/round.js?v=25"></script>
-<script defer src="Nine%20Down/terminal.js?v=36"></script>
-<script defer src="plaza/plaza.js?v=fullscreen1"></script>
-<script type="module" src="entrance/entrance.js?v=stairs1"></script>
+<script defer src="Nine%20Down/terminal.js?v=f52-1"></script>
+<script defer src="plaza/plaza.js?v=f52-1"></script>
+<script type="module" src="entrance/entrance.js?v=f52-1"></script>
 </body>
 </html>
 

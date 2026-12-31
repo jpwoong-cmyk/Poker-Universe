@@ -1,4 +1,4 @@
--- Poker Universe only. Wallet balances derive from the private ledger.
+-- Fifty 2 only. Wallet balances derive from the private ledger.
 create table pokeruniverse.player_wallets (
   user_id uuid primary key references pokeruniverse.users(id) on delete cascade,
   created_at timestamptz not null default now()

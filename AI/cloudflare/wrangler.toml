@@ -1,4 +1,4 @@
-# Poker Universe Connection v1.0
+# Fifty 2 Connection v1.0
 name = "poker-universe-ai"
 main = "worker.js"
 compatibility_date = "2026-06-01"

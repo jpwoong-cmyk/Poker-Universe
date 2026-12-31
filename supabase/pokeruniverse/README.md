@@ -1,4 +1,4 @@
-# Poker Universe online foundation
+# Fifty 2 online foundation
 - Supabase project: existing project; isolated pokeruniverse schema. RLS enabled on all 14 app tables; no browser access to tables or SQL functions.
 - API: deployed Supabase Edge Function `poker-universe`, uses the built-in server-only database connection. No project keys in the client. Gateway JWT verification disabled only for this function because it checks its own random, hashed session token. The function has a fixed API action allowlist, validated parameters, and parameterized SQL.
 - Account: generated 20-character random passcode (100-bit entropy), one-time displayed 32-character recovery code, no email. Hashes are namespaced to the username; raw codes never stored. Login and registration have short-lived throttling. A new login revokes the previous session; token expires in 7 days, browser sessionStorage clears on tab close.
