@@ -9,7 +9,12 @@
 <link rel="stylesheet" href="entrance/entrance.css?v=arrival23">
 <script>
  // Choose the return screen before first paint; ordinary visits keep the aisle.
- (()=>{const q=new URLSearchParams(location.search);if(q.get('plaza')==='return'&&!q.has('entry')&&!q.has('return'))document.documentElement.classList.add('pu-plaza-return')})();
+ (() => {
+   const q = new URLSearchParams(location.search);
+   const classes = document.documentElement.classList;
+   if (q.get('plaza') === 'return' && !q.has('entry') && !q.has('return')) classes.add('pu-plaza-return');
+   if (q.has('return') || location.hash === '#universes') classes.add('pu-no-boot');
+ })();
 </script>
 <style>
  .entry-returning{display:none}
@@ -41,6 +46,7 @@
 <link rel="stylesheet" href="plaza/phone.css?v=32">
 <script type="module" src="core/fullscreen.js?v=1"></script></head>
 <body class="pu-entry-active">
+<script src="jDeaMouse-boot/boot.js?v=1" data-game="fifty2" data-skip-when=".pu-plaza-return,.pu-no-boot" data-focus="#entryStart"></script>
 <section id="puEntrance" class="pu-entrance" aria-label="Fifty 2 arrival">
  <canvas id="puCorridor" aria-hidden="true"></canvas>
  <div class="entry-film-shade"></div>
