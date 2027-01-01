@@ -33,3 +33,9 @@ Skyline texture adapted from [Tokyo Tower, Minato City](https://commons.wikimedi
 Run `blender -b -t 2 --python-exit-code 1 -P styles.py` here to regenerate `../styles.bin`. Update the byte count in `scene.js` if the mesh size changes, then rebuild. The original character meshes in `cast.bin` still provide the Classic head and existing cuts. Both 3D and portrait rendering use the same style definitions. The creator uses the original build IDs for compatibility.
 
 Run `node tests/character-starters.mjs` from the repository root with Node 24 to check the creator options against the character function using an in-memory test session. When adding options, deploy the compatible character validator before publishing the client.
+
+## PETS companions
+
+Run `blender -b -t 2 --python-exit-code 1 -P companions.py` here to regenerate `../companions.bin`. If the file size changes, update its expected byte count in `scene.js`. Run `node verify.mjs`, `node pets.test.mjs`, then `sh build.sh`. The shop, holograms and Plaza use the same seven models. Greetings and idle affection are simulated locally.
+
+From the repository root, run `CHROME=/path/to/chromium node tests/pet-load.cjs` with Playwright installed for a 20-player desktop and mobile viewport comparison. The default exercises the CPU fallback. Set `GL=1` for a SwiftShader check. Neither mode measures physical phone GPU performance. Set `PET_BASE` to a directory containing the previous view.js, robot-pets.js and cosmetic-catalog.js for the baseline.

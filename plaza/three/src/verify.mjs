@@ -7,7 +7,7 @@ import { build } from 'esbuild'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 // Regenerated binary assets must match the byte counts checked during download.
-for(const [src,file] of [['scene.js','cast.bin'],['scene.js','styles.bin'],['software.js','soft.wasm']]){
+for(const [src,file] of [['scene.js','cast.bin'],['scene.js','styles.bin'],['scene.js','companions.bin'],['software.js','soft.wasm']]){
  const size=readFileSync('../'+file).byteLength
  assert.ok(readFileSync(src,'utf8').includes(`readAsset('${file}',${size})`),`Update ${file} byte count in ${src} to ${size}`)
 }
@@ -24,13 +24,14 @@ const test=`
 const {assert}=globalThis
 parse(globalThis.models)
 parse(globalThis.heads)
+parse(globalThis.pets)
 const {npcs,styles,seats,defaults}=api
 assert.equal(tiles.size,2639)
 assert.equal(objects.length,102)
 assert.equal(npcs.length,10)
 assert.equal(styles.length,10)
 assert.equal(seats.length,54)
-assert.equal(CATALOG.length,82)
+assert.equal(CATALOG.length,85)
 for(const c of styles)for(const [slot,id] of Object.entries(c.look)){
  if(id)assert(CATALOG.some(i=>i.id===id&&i.slot===slot&&(i.build==='all'||i.build===c.build)),id)
 }
@@ -120,10 +121,10 @@ bake(architecture);stone()
 const petStation=objects.find(o=>o.robot)
 assert.equal(petStation.name,'PETS')
 assert.equal(objects.filter(o=>o.type==='capsule'&&!o.robot).length,2)
-const petIds=['robot-cat','robot-dog','robot-rabbit','robot-hamster']
-for(let i=0;i<5;i++){
+const petIds=['robot-cat','robot-dog','robot-rabbit','robot-hamster','robot-bear','robot-parrot','robot-tiger']
+for(let i=0;i<8;i++){
  const pet=showPet(2.5+i*5,false)
- assert.equal(pet.name,petIds[i%4])
+ assert.equal(pet.name,petIds[i%7])
  assert.ok(pet.visible && pet.geometry.attributes.position.count>100)
  assert.equal(pet.parent.children.filter(m=>m.userData.dynamic&&m.visible).length,1)
  assert.equal(pet.material.uniforms.level.value,1)
@@ -143,12 +144,13 @@ for(const [w,h] of [[1440,900],[390,844],[320,740],[844,390]]){
   }
  }
 }
-console.log('PASS · 82 items, '+count+' build combinations, 10 visitors, 10 hosts, 54 seats, 20 quality and viewport pairs')
+console.log('PASS · 85 items, '+count+' build combinations, 10 visitors, 10 hosts, 54 seats, 20 quality and viewport pairs')
 }
 window.mountPlaza(globalThis.defs)
 `
 const starterSource=live.slice(live.findIndex(l=>l.startsWith('const newCuts=')),live.findIndex(l=>l.startsWith('window.PUPlazaIdentity='))).join('\n')
 globalThis.starters=vm.runInNewContext(cut(30,30)+starterSource+'\nstarterOptions')
+globalThis.pets=Uint8Array.from(readFileSync('../companions.bin')).buffer
 globalThis.heads=Uint8Array.from(readFileSync('../styles.bin')).buffer
 globalThis.assert=assert; globalThis.models=Uint8Array.from(readFileSync('../cast.bin')).buffer
 const {outputFiles}=await build({stdin:{contents:source+test,resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'})

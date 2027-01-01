@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+
 
 // Keep the shell in the static architecture batch. Only the preview moves.
 export function printer(q,{soft,box,cyl,ring,label,halo,flat,shade,kitten,ids,gpu}){
@@ -59,21 +59,15 @@ export function printer(q,{soft,box,cyl,ring,label,halo,flat,shade,kitten,ids,gp
     #include <colorspace_fragment>
    }`
  }):new T.MeshBasicMaterial({vertexColors:true})
- // Reuse the four companion meshes and encode their shell, visor and eyes
- // as vertex colours. Each pet needs just one draw, even during the scan.
+ // One combined, independently tinted hologram. Keep the wearable model intact.
  const models=ids.map(id=>{
-  const parts=kitten(id,true).children.map(m=>{
-   const g=m.geometry,attrs=g.attributes
-   const rgb=m.material.isMeshBasicMaterial?0xe5ffff:
-    m.material.color.getHex()===0x08272e?0x032052:
-    m.material.color.r>.5?0x38bfff:0x146dd1
-   const color=new T.Color(rgb),buffer=new T.BufferAttribute(new Float32Array(attrs.position.count*3),3)
-   for(let i=0;i<buffer.count;i++)color.toArray(buffer.array,i*3)
-   g.setAttribute('color',buffer)
-   return g
-  })
-  const model=new T.Mesh(mergeGeometries(parts),material)
-  parts.forEach(p=>p.dispose())
+  const geo=kitten(id,true),rgb=geo.attributes.color
+  for(let i=0;i<rgb.count;i++){
+   const c=rgb.getX(i),g=rgb.getY(i),b=rgb.getZ(i)
+   const glow=g>.8&&b>.65
+   rgb.setXYZ(i,glow?.8:.018+c*.13,glow?1:.09+g*.54,glow?1:.23+Math.max(c,g,b)*.74)
+  }
+  const model=new T.Mesh(geo,material)
   model.name=id;model.userData.dynamic=true;model.visible=false
   model.scale.setScalar(id==='robot-rabbit'?1:1.35)
   q.add(model)

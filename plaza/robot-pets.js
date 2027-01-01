@@ -1,16 +1,17 @@
-// Blender strips, each species has one resting pose and two gait poses.
+// Portraits and the PETS hologram share the Plaza's Blender models.
 window.PURobots=(()=>{
- const image=new Image(),species=['robot-cat','robot-dog','robot-rabbit','robot-hamster'];
- image.src=new URL('robot-pets.webp?v=30',document.currentScript.src);
+ const species=window.PUCosmeticCatalog.filter(i=>i.pool==='robot').map(i=>i.id);
  const still=matchMedia('(prefers-reduced-motion: reduce)');
- const ready=image.decode().then(()=>true,()=>false);
- const hue=['#79f0dc','#ffbd68','#dcb2ff','#ff9075'];
+ let icon,resolve;
+ const ready=new Promise(r=>resolve=r);
+ function register(fn){icon=fn;resolve(true)}
+ const hue=['#79f0dc','#ffbd68','#dcb2ff','#ff9075','#ffd386','#6de7ef','#ffa451'];
  function draw(c,id,x,y,size,dir=0,step=0){
   const k=species.indexOf(id);
-  if(!image.naturalWidth||k<0)return;
+  if(!icon||k<0)return;
   c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   c.fillStyle='#041b21a1';c.beginPath();c.ellipse(x,y,size*.211,size*.068,0,0,2*Math.PI);c.fill();
-  c.drawImage(image,160*dir,160*(k*3+step),160,160,x-size/2,y-size*.89,size,size);
+  c.drawImage(icon(id,dir),x-size*.58,y-size*.98-(step?1:0),size*1.16,size*1.16);
   c.restore();
  }
  function preview(item,size){
@@ -37,7 +38,7 @@ window.PURobots=(()=>{
   return canvas;
  }
  function machine(c,x,y,time){
-  const k=still.matches?0:Math.floor(time/3200)%4;
+  const k=still.matches?0:Math.floor(time/3200)%species.length;
   const tone=hue[k];
   c.save();c.translate(x,y);
   function oval(w,h,dy,fill,line){
@@ -57,7 +58,7 @@ window.PURobots=(()=>{
   shell(66,15,-94,body,'#efce87');oval(32,8,-93,'#15353c','#ceb574');
   for(let i=-1;i<=1;i++)oval(5-i*i,2,-94+i*3,tone,tone);
   shell(59,15,-21,'#0b1618','#be9655');
-  c.font='bold 10px monospace';c.textAlign='center';c.fillStyle='#ffdf9b';c.fillText('ROBOT',0,-10);
+  c.font='bold 10px monospace';c.textAlign='center';c.fillStyle='#ffdf9b';c.fillText('PETS',0,-10);
   for(const side of [-1,1]){
    c.fillStyle='#dbba78';c.fillRect(side*29-1,-79,3,50);
    c.fillStyle=tone;c.fillRect(side*23-1,-16,3,6);
@@ -70,6 +71,7 @@ window.PURobots=(()=>{
   function tick(owner,id,dt,t){
    const k=species.indexOf(id);
    if(k<0){pet=null;return null}
+   if(id==='robot-parrot')return {id,x:owner.x,y:owner.y,step:0,facing:owner.facing};
    const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
    if(!pet||pet.id!==id||dist(owner,pet)>8){
     pet={x:owner.x,y:owner.y,id,facing:'s',path:[],next:0,step:0};
@@ -105,12 +107,12 @@ window.PURobots=(()=>{
     if(d<.02||mix===1)pet.path.shift();
     if(!still.matches)pet.step=[1,0,2,0][Math.floor(t/90)%4];
    }else pet.facing=owner.sit?facingToward(pet,owner):owner.facing;
-   return {id,x:pet.x,y:pet.y,facing:pet.facing,step:pet.step,depth:pet.x+pet.y,paintPet(c){
+   return {id,x:pet.x,y:pet.y,facing:pet.facing,step:pet.step,moving:!!point,depth:pet.x+pet.y,paintPet(c){
     const [x,y]=project(pet.x,pet.y);
-    draw(c,id,x,y,[54,55,51,51][k],rows[pet.facing]??0,pet.step);
+    draw(c,id,x,y,[54,55,51,51,55,45,55][k],rows[pet.facing]??0,pet.step);
    }};
   }
   return tick;
  }
- return {draw,preview,machine,follower,ready};
+ return {register,draw,preview,machine,follower,ready};
 })();

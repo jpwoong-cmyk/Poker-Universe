@@ -75,28 +75,45 @@ export async function renderer(canvas,scene,cam,flip,floor,vein){
  matrixAt(m.multiplyMatrices(c.matrixWorldInverse,matrixWorld))
  lib.draw(matrix,...pack(o),...uv,mat.blending===T.AdditiveBlending?2:mat.transparent?1:0,mat.opacity)
  }
+ // Only cache opaque, untextured, baked architecture. A moving camera,
+ // hiding the roof or changing projection invalidates both colour and depth.
+ let background,backgroundKey='',lastView=''
  let frustum=new T.Frustum(),image,old=''
  function render(){
  let scale=Math.min(1.25,Math.sqrt(590000/(canvas.clientWidth*canvas.clientHeight))),w=Math.floor(canvas.clientWidth*scale),h=Math.floor(canvas.clientHeight*scale),mw=w>>2,mh=h>>2
  if(!image||image.width!==w||image.height!==h){canvas.width=w;canvas.height=h;image=ctx.createImageData(w,h);frame=0}
  cam.updateMatrixWorld();scene.updateMatrixWorld()
- let solid=[],blend=[]
+ let solid=[],blend=[],shell=[]
  frustum.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
- scene.traverseVisible(o=>{if(o.isSprite||o.isMesh&&frustum.intersectsObject(o))(o.material.transparent?blend:solid).push(o)})
- let key=cam.matrixWorld.elements.join()
+ scene.traverseVisible(o=>{if(o.isSprite||o.isMesh&&frustum.intersectsObject(o))(o.material.transparent?blend:o.userData.fixedShell?shell:solid).push(o)})
+ let key=[w,h,...cam.matrixWorld.elements,...cam.projectionMatrix.elements,...shell.map(o=>o.id)].join()
  if(key!==old||frame++%6===0){
  flip.copy(cam);flip.position.y*=-1;flip.rotation.x*=-1;flip.updateMatrixWorld()
  lib.start(mw,mh,depth,mirror,mh*cam.projectionMatrix.elements[5]/2)
- solid.forEach(o=>draw(o,flip));old=key
+ shell.forEach(o=>draw(o,flip));solid.forEach(o=>draw(o,flip));old=key
  }
  lib.start(w,h,depth,pixels,h*cam.projectionMatrix.elements[5]/2)
+ const bytes=w*h*4
+ if(key===backgroundKey){
+  const buffer=new Uint8Array(memory.buffer)
+  buffer.set(background.subarray(0,bytes),pixels);buffer.set(background.subarray(bytes),depth)
+ }else{
+  shell.forEach(o=>draw(o,cam))
+  if(key===lastView){
+   if(background?.length!==bytes*2)background=new Uint8Array(bytes*2)
+   background.set(new Uint8Array(memory.buffer,pixels,bytes))
+   background.set(new Uint8Array(memory.buffer,depth,bytes),bytes)
+   backgroundKey=key
+  }
+ }
+ lastView=key
  solid.forEach(o=>draw(o,cam));matrixAt(cam.matrixWorld);lib.stone(matrix,groundPtr,mirror,mw,mh)
  blend.forEach(o=>draw(o,cam))
  image.data.set(new Uint8Array(memory.buffer,pixels,w*h*4));ctx.putImageData(image,0,0)
  }
 
  render.drop=root=>root.traverse(o=>{
-  if(!o.isMesh)return
+  if(!o.isMesh||o.userData.petShared)return
   const key=o.material.vertexColors?o.geometry:o,span=geoCache.get(key)
   if(!span)return
   const size=span[1]-span[0]

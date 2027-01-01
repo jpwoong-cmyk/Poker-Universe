@@ -503,8 +503,11 @@ function frame3(dt,t){
  liveScene(dt,t)
  const people=[actor3(player,true,false,pet)]
  for(const n of npcs)people.push(actor3(n))
- for(const n of bots)people.push(actor3(n))
- if(producer)people.push(actor3(producer))
+ for(const n of bots){
+  const id=n.art?.look.pet
+  people.push(actor3(n,false,false,id?visitorPet(n,id,dt,t):null))
+ }
+ if(producer)people.push(actor3(producer,false,false,visitorPet(producer,producer.art.look.pet,dt,t)))
  for(const n of livePlayers.values())people.push(actor3(n,false,false,n.pet3))
  for(const n of sweepBots)people.push(actor3(n,false,true))
  return {people,marker,stairs:!!stairWalk}
@@ -538,7 +541,13 @@ function points3(){
  return points
 }
 let lastHUD=0,frameRate=0;
-const updatePet=window.PURobots.follower({valid,findPath,facingToward,project,rows:spriteRows});
+const petPaths={valid,findPath,facingToward,project,rows:spriteRows};
+const updatePet=window.PURobots.follower(petPaths);
+function visitorPet(n,id,dt,t){
+ if(!id){n.petFollow=null;return null}
+ n.petFollow??=window.PURobots.follower(petPaths);
+ return n.petFollow(n,id,dt,t)
+}
 function currentPet(){
  const pet=state.looks[state.build].pet;
  if(!pet||!isPlayerAccount())return null;
@@ -701,6 +710,8 @@ function randomArt(i){
  for(const slot of ['body','hair']){
  const choices=SPRITE_ITEMS.filter(it=>it.build===build&&it.slot===slot);
  look[slot]=choices[Math.floor(i/2)%choices.length].id}
+ if(i%10===1)look.pet='robot-bear';
+ if(i%10===6)look.pet='robot-parrot';
  for(const id of outfits[i%10].split(' ')){const item=itemByKey.get('shared/'+id);look[item.slot]=id}
  return {build,look}
 }
@@ -1172,7 +1183,7 @@ restInfo.append(el('strong','The Retreat'),el('small','After Rain · Forest Walk
 restStop.append(el('span','☾','sym'),restInfo,el('span','›'));
 restStop.onclick=goRetreat;
 for(let n of npcs){let b=el('button','','destination'),sym=el('span',n.symbol,'sym'),info=el('span'),arrow=el('span','›');info.append(el('strong',n.title),el('small',n.subtitle));b.append(sym,info,arrow);b.onclick=()=>goNPC(n);$('#destinations').append(b);if(n.id==='welcome')$('#destinations').append(restStop)}
-for(let [title,sub,symbol,fn] of [...nineCabinets.map(o=>[o.name,'One-minute arcade terminal','9',()=>goNine(o)]),...objects.filter(o=>o.type==='capsule').map(o=>[o.name,o.robot?'Four pets · 30 days · 1,000 PU':'Spectacles & Aura',o.robot?'⚙':'✦',()=>goCapsule(o)]),['Social seating','Relax in the central lounge','▤',()=>{$('#places').hidden=true;goSeat(seats[0])}],['Fifty 2 floating banner','View the animated gateway flag','♦',()=>goBillboard()],['Honour gallery','Showcase your demo trophies','✦',()=>goHonor(objects.find(o=>o.type==='honor'))]]){let b=el('button','','destination'),info=el('span');info.append(el('strong',title),el('small',sub));b.append(el('span',symbol,'sym'),info,el('span','›'));b.onclick=fn;$('#destinations').append(b)}
+for(let [title,sub,symbol,fn] of [...nineCabinets.map(o=>[o.name,'One-minute arcade terminal','9',()=>goNine(o)]),...objects.filter(o=>o.type==='capsule').map(o=>[o.name,o.robot?'Seven pets · 30 days · 1,000 PU':'Spectacles & Aura',o.robot?'⚙':'✦',()=>goCapsule(o)]),['Social seating','Relax in the central lounge','▤',()=>{$('#places').hidden=true;goSeat(seats[0])}],['Fifty 2 floating banner','View the animated gateway flag','♦',()=>goBillboard()],['Honour gallery','Showcase your demo trophies','✦',()=>goHonor(objects.find(o=>o.type==='honor'))]]){let b=el('button','','destination'),info=el('span');info.append(el('strong',title),el('small',sub));b.append(el('span',symbol,'sym'),info,el('span','›'));b.onclick=fn;$('#destinations').append(b)}
 const plazaPositionKey='pu-plaza-position-v2';
 function restorePlazaPosition(){
  try{

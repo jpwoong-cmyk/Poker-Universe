@@ -1,4 +1,5 @@
 import {portraitCache} from './portraits.js'
+import {companions,social,posePet} from './companions.js'
 import {printer} from './printer.js'
 import {skyline} from './skyline.js'
 import {atrium,shower,patter} from './atrium.js'
@@ -52,7 +53,7 @@ function bake(p){
   bags.get(id).gs.push(g);remove.push(o)
  })
  remove.forEach(o=>o.removeFromParent())
- for(let {m,gs} of bags.values()){let g=mergeGeometries(gs);let mesh=obj(p,g,m,0,0,0);mesh.userData.outfitPiece=p!==architecture&&p!==ceiling;mesh.castShadow=p===architecture&&!m.isMeshBasicMaterial;mesh.receiveShadow=mesh.castShadow;gs.forEach(g=>g.dispose())}
+ for(let {m,gs} of bags.values()){let g=mergeGeometries(gs);let mesh=obj(p,g,m,0,0,0);mesh.userData.outfitPiece=p!==architecture&&p!==ceiling;mesh.userData.fixedShell=!mesh.userData.outfitPiece;mesh.castShadow=p===architecture&&!m.isMeshBasicMaterial;mesh.receiveShadow=mesh.castShadow;gs.forEach(g=>g.dispose())}
 }
 const parts={}
 function parse(raw){
@@ -283,24 +284,27 @@ function animate(o,t,dt){
  body.rotation.x=o.bend*.26;body.rotation.z=step*.04
  o.shadow.visible=!sit
 }
-function kitten(id,preview=false){
- let cat=id==='robot-cat',dog=id==='robot-dog',rabbit=id==='robot-rabbit'
- let p=preview?new T.Group():group(scene),q=group(p),pearl=cat?'#f8e2b4':dog?'#d19b65':rabbit?'#f5e8ed':'#d6b593',visor='#08272e'
- ball(q,pearl,0,.425,0,.226,.196,.207)
- soft(q,visor,0,.421,.139,.376,.239,.166,.08)
- ball(q,dark,0,.202,-.032,.169,.151,.208)
- ball(q,pearl,0,.241,-.056,.171,.128,.19)
- for(let i of [-1,1]){
- if(cat){let ear=obj(q,new T.ConeGeometry(.094,.19,5),brass,i*.14,.598,-.03);ear.rotation.z=-i*.28}
- else if(dog)ball(q,wood,i*.218,.398,-.041,.079,.167,.093)
- else{let ear=ball(q,pearl,i*.119,rabbit?.744:.584,0,.071,rabbit?.236:.08,.051);ear.rotation.z=-i*.22;ball(q,'#ee9588',i*.122,rabbit?.75:.586,.04,.042,rabbit?.15:.048,.02)}
- ball(q,aqua,i*.077,.435,.223,.021,.048,.012)
- ball(q,brass,i*.213,.426,0,.034,.072,.069)
- for(let j of [-1,1])ball(q,pearl,i*.114,.098,j*.117,.056,.081,.065)
+const {spawn:kitten,icon:petIcon}=companions(scene,parts,shade)
+const meet=social(),visiblePets=[],petFrustum=new T.Frustum(),vp=new T.Matrix4(),bound=new T.Sphere()
+function updatePets(t,dt){
+ visiblePets.length=0
+ petFrustum.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
+ for(const p of cast.values()){
+  if(!p.pet||!p.pet.visible)continue
+  const {pet}=p.info
+  bound.center.set(pet.x,.8,pet.y);bound.radius=2.65
+  if(!petFrustum.intersectsSphere(bound)){p.pet.visible=false;continue}
+  const d=player.root.position.distanceToSquared(p.root.position)
+  if(!mapMode&&d<(mobile?81:144))visiblePets.push(p)
+  else posePet(p,t,dt,faceAngle[pet.facing]||0,false,true)
  }
- for(let i=0;i<(cat?7:dog?4:1);i++)ball(q,i===6?aqua:brass,.025*i,.2+.041*i,-.19-.048*i,.034,.039,.04)
- bake(q);if(preview)return q
- shade(p,0,0,.95,.8);p.scale.setScalar(1.2);return p
+ meet(visiblePets,t,mobile,reduced.matches,(kind,at)=>{
+  if(at.distanceToSquared(player.root.position)<36){
+   const v=at.clone().applyMatrix4(cam.matrixWorldInverse)
+   ambience.chirp(kind,v.x,v.z)
+  }
+ })
+ for(const p of visiblePets)posePet(p,t,dt,faceAngle[p.info.pet.facing]||0,true,reduced.matches)
 }
 const ceiling=group(scene),reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let medallion,mapMode=false,refreshArt=()=>{}
@@ -749,7 +753,10 @@ function drop(p){
  p.label.remove()
  for(const root of [p.root,p.pet,p.glow]){
   if(!root)continue
-  software?.drop(root);root.removeFromParent()
+  root.removeFromParent()
+  // Pet meshes are immutable and shared by species.
+  if(root===p.pet){software?.drop(root);continue}
+  software?.drop(root)
   root.traverse(o=>{if(o.userData.outfitPiece||o.geometry?.attributes.color)o.geometry.dispose()})
  }
 }
@@ -828,10 +835,6 @@ function syncActor(info,t,dt,origin){
  p.walking=n.walk;p.sit=!!sit;p.bow=pose>.1
  p.wave=info.smile
  if(!bot)animate(p,t,dt)
- if(p.pet){
-  p.pet.position.set(pet.x,pet.step?.055:0,pet.y)
-  p.pet.rotation.y=rot(p.pet.rotation.y,faceAngle[pet.facing]||0,Math.min(1,dt*10))
- }
  if(p.glow?.visible){
   p.glow.position.copy(p.root.position);p.glow.position.y+=.034
   const id=art.look.aura,tex=glows.get(id),tick=reduced.matches?0:Math.floor(t*16)
@@ -942,7 +945,7 @@ function draw(model,dt,time,delta){
   if(hypot(dx,dz)>1.25)yaw=rot(yaw,Math.atan2(dx,dz),1-Math.exp(-dt*3))
  }
  activeRoute=model.marker
- camera();for(const light of lamps){const p=player.root.position,x=light.position.x-p.x,z=light.position.z-p.z,along=x*sin(yaw)+z*cos(yaw);light.visible=mapMode||along<-.12||along>cam.position.distanceTo(p)||abs(x*cos(yaw)-z*sin(yaw))>.86}syncHits(model.marker);refreshArt(t)
+ camera();updatePets(t,dt);for(const light of lamps){const p=player.root.position,x=light.position.x-p.x,z=light.position.z-p.z,along=x*sin(yaw)+z*cos(yaw);light.visible=mapMode||along<-.12||along>cam.position.distanceTo(p)||abs(x*cos(yaw)-z*sin(yaw))>.86}syncHits(model.marker);refreshArt(t)
  if(software){software();return}
  if(quality.shadow){
   const p=player.root.position
@@ -1041,7 +1044,8 @@ function hardware3D(){
  finally{gl.getExtension('WEBGL_lose_context')?.loseContext()}
 }
 async function init(){
- (await Promise.all([readAsset('cast.bin',851353),readAsset('styles.bin',414820)])).forEach(parse)
+ (await Promise.all([readAsset('cast.bin',851353),readAsset('styles.bin',414820),readAsset('companions.bin',302568)])).forEach(parse)
+ window.PURobots.register(petIcon)
  await Promise.all([markImage.decode(),document.querySelector('.brand-logo').decode()])
  // Fetch assets during the studio clip, but leave the main thread free for playback.
  await window.jDeaMouseBoot

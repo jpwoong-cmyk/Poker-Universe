@@ -209,7 +209,7 @@ export function patter(button){
   const panel=document.getElementById(id)
   if(panel)new MutationObserver(silence).observe(panel,{attributes:true,attributeFilter:['open']})
  }
- return amount=>{
+ const rainSound=amount=>{
   if(!context||context.state!=='running')return
   if(amount&&(button.getAttribute('aria-pressed')!=='true'||document.hidden||document.body.classList.contains('pu-entry-active')||document.querySelector('dialog[open]')))amount=0
   if(amount===last)return
@@ -221,4 +221,29 @@ export function patter(button){
   }
   last=amount;gain.gain.setTargetAtTime(amount*.32,context.currentTime,.16)
  }
+
+ // Small directional servo chirps reuse the rain context and mute control.
+ let lastCall=-10
+ rainSound.chirp=(kind,x,z)=>{
+  if(context?.state!=='running'||button.getAttribute('aria-pressed')!=='true'||document.hidden||
+   document.body.classList.contains('pu-entry-active')||document.querySelector('dialog[open]'))return
+  const now=context.currentTime
+  if(now-lastCall<2)return
+  lastCall=now
+  const pan=context.createStereoPanner()
+  pan.pan.value=Math.max(-1,Math.min(1,x/5));pan.connect(context.destination)
+  for(const delay of [0,.135]){
+   const osc=context.createOscillator(),vol=context.createGain(),at=now+delay
+   const bark=kind==='mimic'
+   osc.type=bark?'triangle':'sine'
+   osc.frequency.setValueAtTime(bark?430:1270+delay*950,at)
+   osc.frequency.exponentialRampToValueAtTime(bark?140:2210,at+.081)
+   vol.gain.setValueAtTime(.0001,at)
+   vol.gain.linearRampToValueAtTime((kind==='whisper'?.009:.022)/(1+Math.hypot(x,z)*.12),at+.013)
+   vol.gain.exponentialRampToValueAtTime(.0001,at+.108)
+   osc.connect(vol).connect(pan);osc.start(at);osc.stop(at+.115)
+   if(delay)osc.onended=()=>pan.disconnect()
+  }
+ }
+ return rainSound
 }

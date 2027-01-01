@@ -112,14 +112,14 @@ window.PUCosmeticUI={create(d){
   const grid=el('div','','items robotGrid');
   for(const i of catalog.filter(i=>i.pool==='robot')){
    const card=el('div','','item'),pet=owns(i)[0];
-   card.append(itemPreview(i,116),el('b',i.name),el('small','25%'));
+   card.append(itemPreview(i,116),el('b',i.name),el('small','1 in 7'));
    if(pet)card.append(el('small',expiry(pet.expires_at)));
    grid.append(card);
   }
   root.append(el('p','Equip one Plaza pet. Its 30 days start at draw time. A repeat adds 30 days to that pet.'),grid);
   const draw=action(root,'Draw one pet · 1,000 PU',()=>{
-   if(!confirm('Spend 1,000 PU on a random robot pet? Each has a 25% chance. A repeat adds 30 days to that species.'))return;
-   commit(root,draw,'draw',{pool:'robot',expected_price:1000},res=>{
+   if(!confirm('Spend 1,000 PU on a random robot pet? Each has a 1 in 7 chance. A repeat adds 30 days to that species.'))return;
+   commit(root,draw,'draw',{pool:'robot',pool_version:'7',expected_price:1000},res=>{
     const i=byKey.get(res.key),tile=el('div','','capsule-result robotResult');
     root.replaceChildren();balanceLine(root);
     tile.append(el('small',res.extended?'30 days added':'Companion unlocked'),itemPreview(i,180),el('h3',res.name),el('p',expiry(res.expires_at)));root.append(tile);
