@@ -219,7 +219,7 @@ const nineCabinets=['mint','violet'].map((machine,i)=>add('nine',i?48.1:21.1,i?2
 }));
 add('capsule',18.5,27.5,.8,.8,{id:'capsule',name:'Capsule machine · Arrival side'});
 add('capsule',51.5,19.5,.8,.8,{id:'capsule-east',name:'Capsule machine · Classics side'});
-add('capsule',38.2,26.2,1.55,1.55,{id:'robot-gacha',robot:true,name:'Robot Gacha'});
+add('capsule',38.2,26.2,1.55,1.55,{id:'robot-gacha',robot:true,name:'PETS'});
 add('fountain',39.7,22.3,1.5,1.5);
 add('display',56,32.4,1.5,.65);
 // Ban Luck's garden-inspired waiting nook: lantern-coloured seating and greenery.
@@ -873,7 +873,7 @@ $('#minus').onclick=()=>changeZoom(1/1.22);$('#plus').onclick=()=>changeZoom(1.2
 $('#sitBtn').onclick=()=>{if(seatMotion)return;if(player.sit){stand()}else{let best=seats.map(s=>({s,d:Math.hypot(s.x-player.x,s.y-player.y)})).sort((a,b)=>a.d-b.d)[0];goSeat(best.s)}};
 $('#interactBtn').onclick=interact;
 $('#chatForm').onsubmit=e=>{e.preventDefault();if(!isPlayerAccount())return;let m=$('#chat').value.trim();if(!m)return;player.speech=m;player.speechUntil=now+6500;$('#chat').value='';canvas.focus({preventScroll:true})};
-function openDialog(title,tag,art){delete $('#dialogBody').dataset.cosmeticView;playerDialogNPC=null;playerDialogBot=null;$('#dialogTitle').textContent=title;$('#dialogTag').textContent=tag;let p=$('#portrait').getContext('2d');p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,136,172);p.setTransform(2,0,0,2,0,0);if(title==='Robot Gacha'){p.fillStyle='#102221';p.fillRect(0,0,68,86);window.PURobots.draw(p,'robot-cat',34,72,73,7)}else if(art)avatar(p,34,107,art.build?art:artFor(art),false,false,'s',2.5);else{p.fillStyle='#263e34';p.fillRect(0,0,68,78);text(p,'✦',34,39,35,'#dbbc7e')};$('#dialogBody').classList.remove('wardrobeBody');$('#dialogBody').replaceChildren();let switching=dlg.open;if(!switching)dlg.showModal();else window.PUPlazaServices?.animateContent($('#dialogBody'))}
+function openDialog(title,tag,art){delete $('#dialogBody').dataset.cosmeticView;playerDialogNPC=null;playerDialogBot=null;$('#dialogTitle').textContent=title;$('#dialogTag').textContent=tag;let p=$('#portrait').getContext('2d');p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,136,172);p.setTransform(2,0,0,2,0,0);if(title==='PETS'){p.fillStyle='#102221';p.fillRect(0,0,68,86);window.PURobots.draw(p,'robot-cat',34,72,73,7)}else if(art)avatar(p,34,107,art.build?art:artFor(art),false,false,'s',2.5);else{p.fillStyle='#263e34';p.fillRect(0,0,68,78);text(p,'✦',34,39,35,'#dbbc7e')};$('#dialogBody').classList.remove('wardrobeBody');$('#dialogBody').replaceChildren();let switching=dlg.open;if(!switching)dlg.showModal();else window.PUPlazaServices?.animateContent($('#dialogBody'))}
 function el(tag,textContent,className){let e=document.createElement(tag);if(textContent)e.textContent=textContent;if(className)e.className=className;return e}
 function action(parent,t,fn,cls){let b=el('button',t,cls);b.type='button';b.onclick=fn;parent.append(b);return b}
 function link(parent,t,url){
@@ -1092,7 +1092,7 @@ window.addEventListener('pagehide',()=>{producerEpoch++;clearTimeout(producerTim
 window.addEventListener('pageshow',e=>{if(e.persisted)syncProducer()});
 function openCrowd(){openDialog('Plaza visitors','10 simulated visitors',null);$('#dialogBody').append(el('p','Tap a visitor to find out where to buy their outfit. Staff and jDeaMouse are counted separately.'))}
 
-function openHelp(){openDialog('Explore the plaza','Controls',playerArt());const body=$('#dialogBody');body.append(el('p','Click or tap an open floor tile to walk. Meet Elias at Arrival for guidance. For a quiet break, tap the stairs by Arrival or choose The Retreat in Places. Tap an attendant or game poster to approach it. Tap a seat to sit.'),el('p','Tap a player for their profile or open Phone → Players to find them by username. Tap a visitor to see their outfit and shop prices. You might meet jDeaMouse wandering around.'),el('p','Drag to look around, scroll or pinch to zoom. Use WASD or arrow keys to move; E interacts. Your wardrobe and inventory are saved to your account. Find Robot Gacha by the central fountain. Equip one pet from your wardrobe to follow you.'));}
+function openHelp(){openDialog('Explore the plaza','Controls',playerArt());const body=$('#dialogBody');body.append(el('p','Click or tap an open floor tile to walk. Meet Elias at Arrival for guidance. For a quiet break, tap the stairs by Arrival or choose The Retreat in Places. Tap an attendant or game poster to approach it. Tap a seat to sit.'),el('p','Tap a player for their profile or open Phone → Players to find them by username. Tap a visitor to see their outfit and shop prices. You might meet jDeaMouse wandering around.'),el('p','Drag to look around, scroll or pinch to zoom. Use WASD or arrow keys to move; E interacts. Your wardrobe and inventory are saved to your account. Find PETS by the central fountain. Equip one pet from your wardrobe to follow you.'));}
 
 function openGameDirectory(){
  openDialog('Game directory','Choose your world',null);

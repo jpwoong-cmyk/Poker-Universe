@@ -82,6 +82,19 @@ for(const o of terminals){
  assert(api.valid(Math.floor(x-.5),Math.floor(z+2*o.frontY)),o.machine+' approach blocked')
 }
 bake(architecture);stone()
+const petStation=objects.find(o=>o.robot)
+assert.equal(petStation.name,'PETS')
+assert.equal(objects.filter(o=>o.type==='capsule'&&!o.robot).length,2)
+const petIds=['robot-cat','robot-dog','robot-rabbit','robot-hamster']
+for(let i=0;i<5;i++){
+ const pet=showPet(2.5+i*5,false)
+ assert.equal(pet.name,petIds[i%4])
+ assert.ok(pet.visible && pet.geometry.attributes.position.count>100)
+ assert.equal(pet.parent.children.filter(m=>m.userData.dynamic&&m.visible).length,1)
+ assert.equal(pet.material.uniforms.level.value,1)
+}
+assert.equal(showPet(5,false).material.uniforms.level.value,0)
+assert.equal(showPet(5,true).material.uniforms.level.value,1)
 for(const [w,h] of [[1440,900],[390,844],[320,740],[844,390]]){
  Object.assign(world,{clientWidth:w,clientHeight:h,width:w*2,height:h*2})
  resize()

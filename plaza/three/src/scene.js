@@ -1,3 +1,4 @@
+import {printer} from './printer.js'
 import {skyline} from './skyline.js'
 import {atrium,shower,patter} from './atrium.js'
 import {readAsset} from './assets.js'
@@ -41,7 +42,7 @@ function bake(p){
  p.updateWorldMatrix(true,true)
  let inv=p.matrixWorld.clone().invert(),bags=new Map(),remove=[]
  p.traverse(o=>{
-  if(!o.isMesh||o.material.transparent||o.material.map)return
+  if(!o.isMesh||o.userData.dynamic||o.material.transparent||o.material.map)return
   let m=o.material,id=m.isMeshBasicMaterial?'basic':m.color.getHexString()
   let g=o.geometry.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(inv,o.matrixWorld))
   if(g.index)g=g.toNonIndexed()
@@ -250,9 +251,9 @@ function animate(o,t,dt){
  body.rotation.x=o.bend*.26;body.rotation.z=step*.04
  o.shadow.visible=!sit
 }
-function kitten(id){
+function kitten(id,preview=false){
  let cat=id==='robot-cat',dog=id==='robot-dog',rabbit=id==='robot-rabbit'
- let p=group(scene),q=group(p),pearl=cat?'#f8e2b4':dog?'#d19b65':rabbit?'#f5e8ed':'#d6b593',visor='#08272e'
+ let p=preview?new T.Group():group(scene),q=group(p),pearl=cat?'#f8e2b4':dog?'#d19b65':rabbit?'#f5e8ed':'#d6b593',visor='#08272e'
  ball(q,pearl,0,.425,0,.226,.196,.207)
  soft(q,visor,0,.421,.139,.376,.239,.166,.08)
  ball(q,dark,0,.202,-.032,.169,.151,.208)
@@ -266,7 +267,8 @@ function kitten(id){
  for(let j of [-1,1])ball(q,pearl,i*.114,.098,j*.117,.056,.081,.065)
  }
  for(let i=0;i<(cat?7:dog?4:1);i++)ball(q,i===6?aqua:brass,.025*i,.2+.041*i,-.19-.048*i,.034,.039,.04)
- shade(p,0,0,.95,.8);bake(q);p.scale.setScalar(1.2);return p
+ bake(q);if(preview)return q
+ shade(p,0,0,.95,.8);p.scale.setScalar(1.2);return p
 }
 const ceiling=group(scene),reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let medallion,mapMode=false,refreshArt=()=>{}
@@ -505,10 +507,14 @@ function seatModel(o,q){
  soft(q,c,u,.51,.134,(w-.19)/count-.008,.202,.688)
  }
 }
-function machine(o,q,x,z){
- let robot=!!o.robot
+let showPet
+function machine(o,q){
  q.rotation.y=o.y<22?0:pi
- q.scale.setScalar(robot?1.25:.91)
+ if(o.robot){
+  showPet=printer(q,{soft,box,cyl,ring,label,halo,flat,shade,kitten,ids:CATALOG.filter(i=>i.pool==='robot').map(i=>i.id),gpu:!!R})
+  return
+ }
+ q.scale.setScalar(.91)
  cyl(q,brass,0,.095,0,.535,.19);cyl(q,velvet,0,.55,0,.478,.87)
  for(let y of [.19,.84,1.02,1.98])ring(q,y===.84?aqua:brass,0,y,0,.49,.037)
  ball(q,brass,0,1.966,0,.52,.15,.52)
@@ -517,8 +523,8 @@ function machine(o,q,x,z){
  ball(q,['#ce5453','#23a590',brass,'#995082'][j%4],r*cos(a),1.109+j*.023,r*sin(a),.121,.127,.121)}
  let glass=new T.MeshPhongMaterial({color:0xaef6ee,opacity:.22,transparent:true,depthWrite:false,shininess:36})
  ball(q,glass,0,1.51,0,.573,.598,.573)
- label(q,robot?'ROBOT':'GACHA',0,.55,.494,.723,.26)
- let name=robot?'Robot Gacha':x<30?'Gacha West':'Gacha East'
+ label(q,'GACHA',0,.55,.494,.723,.26)
+
 }
 function conv(i){return i%4?1:.27}
 function furnishings(){
@@ -541,7 +547,7 @@ function furnishings(){
  case 'gardenTable':
  cyl(q,wood,0,.39,0,.235,.78);cyl(q,brass,0,.78,0,.63,.082);cyl(q,jade,0,.824,0,.563,.014)
  for(let i=-1;i<=1;i++)box(q,'#ffedcc',i*.14,.84,0,.107,.013,.16);break
- case 'capsule':machine(o,q,x,z);break
+ case 'capsule':machine(o,q);break
  case 'nine':{
  let a=o.machine==='mint'?0:pi
  q.rotation.y=a
@@ -885,6 +891,7 @@ function draw(model,dt,time,delta){
  elapsedPlaza+=Math.max(0,Math.min(delta||0,.5))
  const rain=shower(elapsedPlaza)
  weather(reduced.matches?0:elapsedPlaza,rain,quality.detail>=4?1:0)
+ showPet?.(elapsedPlaza,reduced.matches)
  ambience?.(rain)
  const keep=new Set()
  for(const info of model.people){keep.add(info.n);syncActor(info,t,dt,model.people[0].n)}

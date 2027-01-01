@@ -29,31 +29,38 @@ export function atrium({ceiling,box,obj,tex,wood,light,gpu}){
  roof(left,64.5,-.5,48.5)
  let seed=395
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- const night=tex(1024,1024,g=>{
-  g.fillStyle='#0a142c';g.fillRect(0,0,1024,1024)
-  function glow(x,y,r,colour){
-   const grad=g.createRadialGradient(x,y,0,x,y,r)
-   grad.addColorStop(0,colour);grad.addColorStop(1,'rgba(34,69,119,0)')
-   g.fillStyle=grad;g.fillRect(x-r,y-r,2*r,2*r)
-  }
-  glow(560,390,385,'#355783')
-  for(let i=0;i<2300;i++){
-   const x=random()*1024,y=random()*1024,s=.4+random()**5*1.4
-   if(s>1.6)glow(x,y,4,'#c7deff')
-   g.fillStyle='#deefff';g.fillRect(x,y,s,s)
-  }
-  glow(554,393,100,'#8aaee0');glow(554,393,26,'#d8ebff')
-  g.beginPath();g.arc(554,393,9,0,Math.PI*2);g.fillStyle='#f2faff';g.fill()
- })
- const sky=new T.Mesh(new T.PlaneGeometry(338,338),new T.MeshBasicMaterial({map:night,fog:false}))
- sky.rotation.x=Math.PI/2;sky.position.set(32,77,24);sky.renderOrder=2;ceiling.add(sky)
+ if(!gpu){
+  // The software renderer uses one static sky texture instead of the GPU pass.
+  const night=tex(1024,1024,g=>{
+   g.fillStyle='#060e26';g.fillRect(0,0,1024,1024)
+   function glow(x,y,r,colour){
+    const grad=g.createRadialGradient(x,y,0,x,y,r)
+    grad.addColorStop(0,colour);grad.addColorStop(1,'rgba(34,69,119,0)')
+    g.fillStyle=grad;g.fillRect(x-r,y-r,2*r,2*r)
+   }
+   g.globalCompositeOperation='lighter'
+   for(let i=0;i<580;i++){
+    const x=random()*1024,y=528+.63*(x-512)+(random()+random()-1)*130
+    glow(x,y,12+random()*55,'#4266a613')
+   }
+   for(let i=0;i<4800;i++){
+    const x=random()*1024,y=random()*1024,s=.36+random()**7*1.2
+    if(s>1.28)glow(x,y,5,'#91cfff91')
+    g.fillStyle=random()<.12?'#ffe4bb':'#c1deff';g.fillRect(x,y,s,s)
+   }
+   glow(606,652,145,'#507eb1');glow(606,652,28,'#b4d9ff')
+   g.beginPath();g.arc(606,652,6,0,Math.PI*2);g.fillStyle='#f2faff';g.fill()
+  })
+  const sky=new T.Mesh(new T.PlaneGeometry(338,338),new T.MeshBasicMaterial({map:night,fog:false}))
+  sky.rotation.x=Math.PI/2;sky.position.set(32,77,24);sky.renderOrder=2;ceiling.add(sky)
+ }
  const mat=new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.22,color:'#527491',fog:false})
  const glass=new T.Mesh(mergeGeometries(panes),mat)
  ceiling.add(glass);panes.forEach(p=>p.dispose())
  if(!gpu)return ()=>{}
  // A tiny seamless noise map provides clouds at several scales. No per-frame uploads.
- const bytes=Uint8Array.from({length:128*128},()=>random()*256)
- const noise=new T.DataTexture(bytes,128,128,T.RedFormat)
+ const bytes=Uint8Array.from({length:128*128*4},()=>random()*256)
+ const noise=new T.DataTexture(bytes,128,128,T.RGBAFormat)
  noise.wrapS=noise.wrapT=T.RepeatWrapping
  noise.magFilter=noise.minFilter=T.LinearFilter;noise.needsUpdate=true
  const uniforms={mist:{value:noise},seconds:{value:0},wet:{value:0},detail:{value:0}}
@@ -63,28 +70,64 @@ export function atrium({ceiling,box,obj,tex,wood,light,gpu}){
  fragmentShader:`varying vec3 pane;
  uniform sampler2D mist;
  uniform float seconds,wet,detail;
+ // Each star has a sub-cell position, luminosity and colour temperature.
+ // Screen-space widths keep the smallest cores sharp at mobile resolution.
+ vec3 starField(vec2 p,float density){
+  vec4 hash=texture2D(mist,(floor(p)+.5)/128.);
+  vec2 d=fract(p)-.12-.76*hash.xy;
+  float px=clamp(length(fwidth(p))*.51,.012,.19);
+  float bright=pow(hash.z,9.);
+  float width=px*(.64+.85*bright);
+  float r2=dot(d,d)/(width*width);
+  float core=exp2(-1.8*r2)+bright*.095*exp2(-.095*r2);
+  vec3 color=mix(vec3(.48,.72,1.),vec3(1.,.84,.65),hash.y);
+  float visible=smoothstep(1.-density,1.-density+.045,hash.w);
+  return color*visible*core*(.17+2.2*bright)*(.91+.09*sin(seconds*1.8+hash.x*97.));
+ }
+ float field(vec2 p){
+  mat2 turn=mat2(1.68,1.25,-1.25,1.68);
+  float n=.52*texture2D(mist,p).r;
+  p=turn*p;n+=.27*texture2D(mist,p).r;
+  p=turn*p;n+=.14*texture2D(mist,p).r;
+  return n+.07*texture2D(mist,turn*p).r;
+ }
  void main(){
   vec3 ray=normalize(pane-cameraPosition);
-  vec2 uv=(pane.xz+ray.xz*5.+seconds*vec2(.088,.026))*vec2(.0018,.0034);
-  float cloud=.62*texture2D(mist,uv).r+.28*texture2D(mist,uv*2.31).r+.1*texture2D(mist,uv*5.6).r;
-  cloud=smoothstep(.36,.82,cloud+.12*wet);
+  vec2 dome=ray.xz/(1.+abs(ray.y));
+  vec2 gal=mat2(.81,.586,-.586,.81)*dome;
+  float dust=field(gal*vec2(.35,1.1));
+  float lane=gal.y+.08+.067*(dust-.5);
+  float band=exp2(-95.*lane*lane);
+  float rift=exp2(-1800.*lane*lane);
+  vec3 tint=mix(vec3(.002,.005,.022),vec3(.024,.063,.122),pow(1.-abs(ray.y),1.6));
+  tint+=vec3(.056,.081,.14)*band*dust*dust*(1.-.72*rift);
+  vec3 stars=starField(dome*63.,.215+.23*band);
+  if(detail>.5)stars+=starField(gal*164.+13.,.11+.44*band)*(.14+.4*dust);
+  vec2 drift=seconds*vec2(.00033,.00008);
+  vec2 uv=dome*vec2(.078,.21)+drift;
+  float cloud=field(uv+vec2(.019*dust,.012*dust));
+  cloud=smoothstep(.43,.88,cloud+.17*wet);
+  float moon=length(ray-normalize(vec3(.33,.81,-.49)));
+  float light=exp2(-moon*7.);
+  tint+=stars+vec3(.17,.25,.38)*(light+.84*exp2(-moon*32.));
+  tint+=vec3(.92,.99,1.)*(1.-smoothstep(.018,.021,moon));
+  vec3 vapour=mix(vec3(.033,.066,.123),vec3(.27,.39,.54),light);
+  tint=mix(tint,vapour,cloud*.84)*(1.-wet*.26);
   float edge=pow(1.-abs(ray.y),3.);
-  vec3 tint=mix(vec3(.014,.034,.069),vec3(.119,.176,.253),cloud)*(1.-wet*.42);
   vec2 reflection=abs(fract((pane.xz+ray.xz*3.-vec2(1.,0.))/12.)-.5);
-  float gold=1.-smoothstep(.0,.026,reflection.x);
-  tint+=edge*(vec3(.12,.17,.21)+vec3(.74,.42,.13)*gold);
-  float beads=0.;
+  tint+=edge*(vec3(.016,.029,.041)+vec3(.34,.18,.065)*(1.-smoothstep(.0,.026,reflection.x)));
   if(wet>.001){
-   vec2 q=pane.xz*(5.+detail*3.);
-   float h=texture2D(mist,(floor(q)+.5)/128.).r;
-   float age=fract(seconds*.71+h*17.);
-   vec2 d=fract(q)-.25-.5*fract(h*vec2(71.,37.));
+   vec2 q=pane.xz*(4.+detail*1.8);
+   vec4 seed=texture2D(mist,(floor(q)+.5)/128.);
+   float age=fract(seconds*.86+seed.b*13.);
+   vec2 d=fract(q)-.2-.6*seed.rg;
    float r=length(d);
-   beads=(1.-smoothstep(.012,.06,abs(r-.31*age)))*(1.-age)*(1.-age);
-   beads+=smoothstep(.62,.92,h)*(1.-smoothstep(.025,.103,length(d+vec2(.016,-.02))));
-   beads*=wet*smoothstep(.06,.56,abs(ray.y));
+   float ring=(1.-smoothstep(.003,.028,abs(r-.21*age)))*pow(1.-age,3.);
+   float drop=(1.-smoothstep(.016,.053,r))*smoothstep(.53,.85,seed.a);
+   float glint=drop*smoothstep(-.012,.026,d.x+d.y);
+   tint+=vec3(.21,.34,.46)*(ring+glint)*wet*smoothstep(.1,.5,abs(ray.y));
   }
-  gl_FragColor=vec4(tint+vec3(.64,.8,1.)*beads,clamp(.2+.51*cloud+.23*edge+.33*beads,0.,.94));
+  gl_FragColor=vec4(tint,smoothstep(.07,.32,abs(ray.y)));
   #include <colorspace_fragment>
  }`})
  return (time,rain,quality)=>{

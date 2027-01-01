@@ -85,7 +85,7 @@ window.PUCosmeticUI={create(d){
   }
   action(root,'My wardrobe',wardrobe);root.append(el('small','No real-money purchases.'));
  }
- function capsule(pool='eyewear'){if(!guard())return;openDialog(pool==='robot'?'Robot Gacha':'Capsule machine',pool==='robot'?'Plaza companions':'Exclusive cosmetics',null);const root=body();ensure(root,()=>renderCapsule(root,pool))}
+ function capsule(pool='eyewear'){if(!guard())return;openDialog(pool==='robot'?'PETS':'Capsule machine',pool==='robot'?'Plaza companions':'Exclusive cosmetics',null);const root=body();ensure(root,()=>renderCapsule(root,pool))}
  function renderCapsule(root,pool){
   if(pool==='robot')return robotGacha(root);
   root.scrollTop=0;
@@ -127,7 +127,7 @@ window.PUCosmeticUI={create(d){
     else{
      const equip=action(root,'Equip '+i.name,()=>commit(root,equip,'equip',{instance_id:res.instance_id},()=>{tab='pet';wardrobe()}),'primary');
     }
-    action(root,'Back to Robot Gacha',()=>robotGacha(root));
+    action(root,'Back to PETS',()=>robotGacha(root));
     root.scrollTop=0;
    });
   },'primary');
