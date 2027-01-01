@@ -44,7 +44,7 @@
  }
 </style>
 <link rel="stylesheet" href="plaza/phone.css?v=32">
-<script type="module" src="core/fullscreen.js?v=1"></script></head>
+<script type="module" src="core/fullscreen.js?v=1"></script><link rel="stylesheet" href="plaza/three/view.css?v=1"></head>
 <body class="pu-entry-active">
 <script src="jDeaMouse-boot/boot.js?v=1" data-game="fifty2" data-skip-when=".pu-plaza-return,.pu-no-boot" data-focus="#entryStart"></script>
 <section id="puEntrance" class="pu-entrance" aria-label="Fifty 2 arrival">
@@ -84,13 +84,13 @@
   </div>
 </header>
 <main class="world" id="world">
-<canvas id="scene" tabindex="0" aria-label="Explorable isometric plaza. Click a floor tile to walk, click an attendant for game information. Arrow keys or WASD move, E interacts with nearby objects. Use the Places menu for accessible navigation."></canvas>
+<canvas id="scene" tabindex="0" aria-label="Explorable 3D plaza. Click a floor tile to walk, click an attendant for game information. Arrow keys or WASD move, E interacts with nearby objects. Use the Places menu for accessible navigation."></canvas><div id="playerLabels"></div><i id="walkTarget" hidden></i>
 <div class="heading"><small>FIFTY 2 / SOCIAL WORLD</small><h1>The Grand Plaza.</h1><p id="where">Arrival · Welcome entrance · Simulated visitors</p></div>
 <div class="mapPanel"><div class="mapTitle">District map</div><canvas id="miniMap" width="208" height="158" aria-label="District map. Tap to walk to a destination."></canvas><div id="crowdStatus">Loading visitors…</div><div id="visibleStatus"></div></div><aside id="places" class="panel" hidden><button class="close" id="closePlaces" aria-label="Close places">×</button><h2>Places</h2><p>Choose a destination and walk there.</p><div class="directory" id="destinations"></div></aside>
-<div class="controls" aria-label="Camera controls"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="center" aria-label="Center on player" title="Center on player">◎</button><button class="fit" id="fit">Fit map</button><button type="button" data-fullscreen aria-label="Enter fullscreen" title="Enter fullscreen"></button><button id="plazaMusicBtn" type="button" aria-label="Mute plaza music" aria-pressed="true" title="Plaza music">♫</button></div>
+<div class="controls" aria-label="Camera controls"><button type="button" id="graphics" aria-label="Graphics quality">⚙</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="center" aria-label="Center on player" title="Center on player">◎</button><button class="fit" id="fit">Fit map</button><button type="button" data-fullscreen aria-label="Enter fullscreen" title="Enter fullscreen"></button><button id="plazaMusicBtn" type="button" aria-label="Mute plaza music" aria-pressed="true" title="Plaza music">♫</button></div>
 <div id="movePad" aria-hidden="true"><i></i></div>
 <button type="button" id="touchInteract" aria-label="Interact with the nearest object or attendant">E</button>
-<div class="hint">Click / tap to walk · drag to pan · WASD / arrows · E to interact</div>
+<div class="hint">Click / tap to walk · drag to look around · WASD / arrows · E to interact</div>
 <div id="toast" role="status" class="toast"></div>
 </main>
 <footer class="dock"><button id="placesBtn"><span>⌖</span> Places</button><button id="wardrobeBtn"><span>♧</span> Wardrobe</button><button class="sit" id="sitBtn"><span>▤</span> Sit / stand</button><button id="interactBtn"><span>✦</span> Interact</button><form id="chatForm"><input id="chat" maxlength="90" placeholder="Say something… (local only)" aria-label="Local speech bubble"><button type="submit">Say</button></form><span class="note">Strategy, not gambling.</span></footer>
@@ -129,7 +129,7 @@
 <script defer src="plaza/cosmetic-catalog.js?v=pu30"></script>
 <script defer src="plaza/cosmetics-api.js?v=pu20"></script>
 <script defer src="plaza/phone.js?v=32"></script>
-<script defer src="plaza/robot-pets.js?v=30"></script>
+<script defer src="plaza/robot-pets.js?v=three1"></script>
 <script defer src="plaza/game-auras.js?v=30"></script>
 <script defer src="plaza/avatar-cosmetics.js?v=pu30"></script>
 <link rel="stylesheet" href="cards/shared/card-base.css?v=decks1">
@@ -140,7 +140,12 @@
 <link rel="stylesheet" href="Nine%20Down/terminal.css?v=36">
 <script defer src="Nine%20Down/round.js?v=25"></script>
 <script defer src="Nine%20Down/terminal.js?v=f52-1"></script>
-<script defer src="plaza/plaza.js?v=f52-motion-3"></script>
+<dialog id="graphicsDialog" class="dialog" aria-labelledby="graphicsTitle">
+<button type="button" id="graphicsClose" class="close" aria-label="Close graphics">×</button>
+<h2 id="graphicsTitle">Graphics</h2><p id="graphicsInfo"></p><div id="graphicsOptions"></div><p id="graphicsCurrent"></p>
+<small>Skyline · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Tokyo_Tower,_Minato_City.jpg">Tokyo Tower, Minato City</a> by David Kernan · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small></dialog>
+<script defer src="plaza/three/view.js?v=1"></script>
+<script defer src="plaza/plaza.js?v=three1"></script>
 <script type="module" src="entrance/entrance.js?v=f52-sign1"></script>
 </body>
 </html>

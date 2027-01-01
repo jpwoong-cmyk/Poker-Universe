@@ -1,0 +1,77 @@
+import vm from 'node:vm'
+import {fileURLToPath} from 'node:url'
+import path from 'node:path'
+process.chdir(path.dirname(fileURLToPath(import.meta.url)))
+// Geometry and data regression checks. No browser, GL driver, account or network required.
+import { build } from 'esbuild'
+import { readFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
+const ctx=new Proxy({}, {get:(t,k)=>t[k]||(()=>ctx)})
+ctx.canvas=ctx;ctx.measureText=()=>({width:180})
+Object.assign(globalThis,{window:{},matchMedia:()=>({matches:false}),document:{baseURI:'https://example.org/',getElementById:()=>ctx,createElement:()=>ctx,createElementNS:()=>ctx,querySelector:()=>ctx}, Image:class {},devicePixelRatio:2})
+const live=readFileSync('../../plaza.js','utf8').split('\n')
+const cut=(a,b)=>live.slice(a-1,b).join('\n')+'\n'
+const defs=vm.runInNewContext(readFileSync('../../cosmetic-catalog.js','utf8')+'\n'+cut(6,6)+cut(8,8)+cut(10,21)+cut(30,30)+cut(32,34)+cut(41,41)+cut(110,121)+cut(132,132)+cut(166,241)+cut(673,691)+
+'({tiles,objects,npcs,stations,zoneById,staff:npcStyle,styles:Array.from({length:10},(_,i)=>randomArt(i)),CATALOG,seats,defaults,valid})',{window:{}})
+globalThis.defs=defs
+const source=readFileSync('scene.js','utf8').split('return {ready:init()')[0]
+const test=`
+const {assert}=globalThis
+parse(globalThis.models)
+const {npcs,styles,seats,defaults}=api
+assert.equal(tiles.size,2639)
+assert.equal(objects.length,102)
+assert.equal(npcs.length,10)
+assert.equal(styles.length,10)
+assert.equal(seats.length,54)
+assert.equal(CATALOG.length,82)
+for(const c of styles)for(const [slot,id] of Object.entries(c.look)){
+ if(id)assert(CATALOG.some(i=>i.id===id&&i.slot===slot&&(i.build==='all'||i.build===c.build)),id)
+}
+for(const art of [...styles,...Object.values(api.staff)])human(1,2,art)
+const startLook=build=>({build,look:{...defaults[build],held:'held-deck'}})
+let count=0
+for(const build of ['broad','slim']){
+ const a=startLook(build)
+
+ assert.equal(visibleHeld(a.look),'held-deck')
+ for(const bag of ['bag-harvest','bag-satchel']){
+  assert.equal(visibleHeld({...a.look,bag}),'')
+  assert.equal(visibleHeld({...a.look,bag,held:'held-teddy'}),'held-teddy')
+ }
+ for(const entry of CATALOG.filter(i=>i.build==='all'||i.build===build)){
+  count++
+  let set=startLook(build);set.look[entry.slot]=entry.id
+  const n=human(0,0,set)
+  if(entry.slot==='pet')kitten(entry.id)
+  if(entry.slot==='aura')aura(entry.id)
+  n.sit=true;animate(n,1,1);n.root.updateMatrixWorld()
+  let foot=n.bones.knee1.children[0]
+  assert(foot.getWorldPosition(V()).z>.18)
+  assert(foot.getWorldPosition(V()).y<.75)
+  n.root.removeFromParent();
+ }
+}
+R={shadowMap:{},setSize(){},setPixelRatio(){},capabilities:{getMaxAnisotropy:()=>16}}
+api.plazaTagline=['Fifty 2','Test']
+art();booths();furnishings();bake(architecture);stone()
+for(const [w,h] of [[1440,900],[390,844],[320,740],[844,390]]){
+ Object.assign(world,{clientWidth:w,clientHeight:h,width:w*2,height:h*2})
+ resize()
+ for(let mode of ['performance','max','balanced','high','auto']){
+  apply(mode)
+  assert.equal(R.shadowMap.enabled,!!quality.shadow)
+  if(mode==='max'){
+   assert.equal(sun.shadow.mapSize.width,2048)
+   assert.equal(rt.width,Math.round(w*2*.78))
+   assert.equal(quality.interval,1)
+  }
+ }
+}
+console.log('PASS · 82 items, '+count+' build combinations, 10 visitors, 10 hosts, 54 seats, 20 quality and viewport pairs')
+}
+window.mountPlaza(globalThis.defs)
+`
+globalThis.assert=assert; globalThis.models=Uint8Array.from(readFileSync('../cast.bin')).buffer
+const {outputFiles}=await build({stdin:{contents:source+test,resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'})
+try{await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'))}catch(e){console.error(e.message,e.stack.split('\n').slice(1,4).map(a=>a.slice(-24)));process.exitCode=1}

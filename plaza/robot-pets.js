@@ -105,7 +105,7 @@ window.PURobots=(()=>{
     if(d<.02||mix===1)pet.path.shift();
     if(!still.matches)pet.step=[1,0,2,0][Math.floor(t/90)%4];
    }else pet.facing=owner.sit?facingToward(pet,owner):owner.facing;
-   return {depth:pet.x+pet.y,paintPet(c){
+   return {id,x:pet.x,y:pet.y,facing:pet.facing,step:pet.step,depth:pet.x+pet.y,paintPet(c){
     const [x,y]=project(pet.x,pet.y);
     draw(c,id,x,y,[54,55,51,51][k],rows[pet.facing]??0,pet.step);
    }};

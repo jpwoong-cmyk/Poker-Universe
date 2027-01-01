@@ -1,0 +1,29 @@
+#scene{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#scene:active{cursor:grabbing}
+#playerLabels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.plaza-label{position:absolute;transform:translate(-50%,-100%);text-align:center;color:#fff9e9;line-height:1.3;font-size:clamp(11px,.8vw,14px);text-shadow:none}
+.plaza-label b,.plaza-label button{display:inline-block;white-space:nowrap;background:#162720dc;padding:3px 7px;border:1px solid #bdad806b}
+.plaza-label.self b{background:#19433a;color:#f9dea1;border-color:#c3a15c}
+.plaza-label i:not(:empty){display:block;width:max-content;max-width:min(210px,45vw);overflow-wrap:anywhere;background:#f6edd7;color:#19342f;border:1px solid #a08957;padding:6px 10px;margin:0 auto 3px;border-radius:8px;font:normal 13px/1.33 system-ui}
+#walkTarget{position:absolute;transform:translate(-50%,-50%);width:20px;height:10px;border-radius:50%;border:2px solid #ffdf8b;pointer-events:none}
+#graphicsDialog{padding:24px;max-width:min(440px,94vw);overflow:auto}
+#graphicsDialog h2{font:32px Georgia;margin:0}
+#graphicsOptions{display:flex;flex-wrap:wrap;gap:8px}
+#graphicsOptions button{padding:10px}
+#graphicsOptions button[aria-pressed=true]{background:#eed39b;color:#152722}
+#graphicsOptions button:disabled{opacity:.5}
+#graphicsDialog a{color:inherit}
+@media(max-width:720px),(max-height:500px){
+ .world .controls{gap:2px;max-width:calc(100% - 16px)}
+ .world .controls button{min-width:32px;padding-inline:5px}
+ .world .heading h1,.world .heading small{display:none}
+ .world .heading{max-width:55%;top:5px;left:8px}
+ .world .heading p{font-size:11px;line-height:1.3}
+}
+.world .heading {text-shadow:0 1px 5px #000,0 0 10px #0008;pointer-events:none}
+.world .heading h1{font-size:clamp(22px,2.3vw,36px)}
+.world .hint{background:#102a23af;padding:5px 8px}
+
+.plaza-label button{pointer-events:auto;min-width:0;min-height:0;font:inherit;font-weight:600;color:inherit;border-radius:2px;touch-action:manipulation}
+.plaza-label button:hover,.plaza-label button:focus-visible{background:#19433a;border-color:#f9dea1}
+@media (pointer:coarse){.plaza-label button{padding:6px 8px}}
