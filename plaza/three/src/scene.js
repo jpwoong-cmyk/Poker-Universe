@@ -1,3 +1,4 @@
+import {skyline} from './skyline.js'
 import {atrium,shower,patter} from './atrium.js'
 import {readAsset} from './assets.js'
 import {renderer} from "./software.js";let software
@@ -286,12 +287,7 @@ function art(){
  }
  put(scene,new T.DirectionalLight(0xcfe7fa,1.38),3,6,-9)
  for(let x of [14,34,54])put(scene,new T.PointLight(0xffdfa5,39,18,1.7),x,6.5,23)
- const photo=new T.TextureLoader().load('plaza/three/minato.webp');photo.colorSpace=T.SRGBColorSpace
- const vista=new T.MeshBasicMaterial({map:photo,color:0xb6dbff,fog:false})
- for(let i of [-1,1]){
- for(let x of [12,52])obj(ceiling,plane,vista,x,4,24+i*29,40,23,1,i<0?0:pi)
- obj(ceiling,plane,vista,32+i*35,5,24,60,28,1,-i*pi/2)
- }
+ skyline(ceiling)
  // Perimeter follows the original notch at Arrival and the stepped southwest corner.
  let outline=[[1,10],[11,10],[11,7],[15,7],[15,10],[17,10],[17,1],[63,1],[63,47],[7,47],[7,36],[6,36],[6,35],[5,35],[5,34],[4,34],[4,33],[3,33],[3,32],[2,32],[2,31],[1,31]]
  outline.forEach(([x,z],i)=>{
@@ -1008,6 +1004,8 @@ function hardware3D(){
 async function init(){
  parse(await readAsset('cast.bin',851353))
  await Promise.all([markImage.decode(),document.querySelector('.brand-logo').decode()])
+ // Fetch assets during the studio clip, but leave the main thread free for playback.
+ await window.jDeaMouseBoot
  // Decline software GL drivers before binding the main canvas. Use the local 3D rasterizer there.
  if(!window.plazaRecovery?.software&&hardware3D()&&canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:true}))
   R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})

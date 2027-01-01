@@ -3,6 +3,49 @@
   'use strict';
   const script = document.currentScript;
   const { game, skipWhen, focus } = script.dataset;
+  const direct = script.hasAttribute('data-direct');
+  // The studio clip and the aisle use separate gesture state. A gesture
+  // only reveals the control, so an accidental double tap cannot skip.
+  if (direct) window.bindIntroSkip = (surface, button, enabled) => {
+    let escapeAt = -Infinity, down = null, tap = null;
+    const controller = new AbortController();
+    const options = {signal:controller.signal, capture:true};
+    surface.style.touchAction = 'manipulation';
+    function reveal() {
+      button.hidden = false;
+      button.focus({preventScroll:true});
+    }
+    window.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || !enabled()) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (e.repeat) return;
+      const now = e.timeStamp;
+      if (now - escapeAt < 650) { reveal(); escapeAt = -Infinity; }
+      else escapeAt = now;
+    }, options);
+    surface.addEventListener('pointerdown', e => {
+      if (!enabled() || !e.isPrimary || e.pointerType === 'mouse' ||
+          e.target.closest('button,input,a,select,textarea,dialog[open] form')) {
+        down = tap = null;
+        return;
+      }
+      down = e;
+    }, options);
+    surface.addEventListener('pointercancel', () => { down = tap = null; }, options);
+    surface.addEventListener('pointerup', e => {
+      const start = down;
+      down = null;
+      const distance = p => Math.hypot(p.clientX-e.clientX,p.clientY-e.clientY);
+      if (!enabled() || !start || start.pointerId !== e.pointerId ||
+          e.timeStamp-start.timeStamp > 350 || distance(start) > 18) { tap = null; return; }
+      if (tap && e.timeStamp-tap.timeStamp < 450 && distance(tap) < 45) {
+        tap = null;
+        reveal();
+      } else tap = e;
+    }, options);
+    return () => controller.abort();
+  };
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const key = 'jDeaMouse.boot.v1:' + (game || new URL('.', script.src).pathname);
   const replay = new URLSearchParams(location.search).get('boot') === 'replay';
@@ -51,12 +94,15 @@
   const options = root.getElementById('options');
   const start = root.getElementById('start');
   const skip = root.getElementById('skip');
+  skip.hidden = direct;
+  const unbind = direct && window.bindIntroSkip(dialog, skip, () => dialog.open);
   let done = false, started = false, timer, resolveBoot;
   window.jDeaMouseBoot = new Promise(resolve => { resolveBoot = resolve; });
 
   function finish(reason) {
     if (done) return;
     done = true;
+    if (unbind) unbind();
     clearTimeout(timer);
     window.removeEventListener('pagehide', leave);
     motion.removeEventListener('change', reduce);
@@ -86,6 +132,7 @@
     } catch (error) {
       if (done) return;
       if (automatic && error.name === 'NotAllowedError') {
+        if (direct) return play(true);
         // Don't start the clock until the visitor can hear the eye glint.
         clearTimeout(timer);
         options.hidden = false;
@@ -98,7 +145,7 @@
   start.onclick = () => play(false);
   root.getElementById('quiet').onclick = () => play(true);
   skip.onclick = () => finish('skipped');
-  dialog.oncancel = event => { event.preventDefault(); finish('skipped'); };
+  dialog.oncancel = event => { event.preventDefault(); if (!direct) finish('skipped'); };
   video.onended = () => finish('ended');
   video.onerror = () => finish('unavailable');
   video.onplaying = () => {

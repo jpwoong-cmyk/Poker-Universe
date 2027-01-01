@@ -19,6 +19,7 @@ the intro. Playback errors and stalls release the game automatically.
 
 ## Integration options
 
+- `data-direct` tries sound first, then automatically plays muted if blocked. Press Escape twice or double-tap to reveal the skip button. The next screen can reuse `window.bindIntroSkip(surface, button, enabled)` and call the returned cleanup function when leaving.
 - `data-game` separates the once-per-tab flag for games sharing the same origin.
   The folder path is the default. If session storage is disabled, playback can repeat.
 - `data-skip-when=".returning"` skips playback if the document's HTML element matches

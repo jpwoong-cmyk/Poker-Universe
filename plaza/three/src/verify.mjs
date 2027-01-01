@@ -60,6 +60,11 @@ for(const build of ['broad','slim']){
 R={shadowMap:{},setSize(){},setPixelRatio(){},capabilities:{getMaxAnisotropy:()=>16}}
 api.plazaTagline=['Fifty 2','Test']
 art();booths();furnishings()
+const surrounds=ceiling.children.filter(o=>o.geometry?.type==="CylinderGeometry" && o.material.map)
+assert.equal(surrounds.length,1)
+const cityRing=surrounds[0].geometry.parameters
+assert.equal(cityRing.thetaLength,Math.PI*2)
+assert.ok(cityRing.radiusTop>Math.hypot(32,24))
 assert.deepEqual([0,38,47,83,96,271].map(shower),[0,0,1,1,0,1])
 const panes=ceiling.children.filter(o=>o.material?.uniforms?.wet)
 assert.equal(panes.length,1)
