@@ -16,7 +16,7 @@ ctx.canvas=ctx;ctx.measureText=()=>({width:180})
 Object.assign(globalThis,{window:{},matchMedia:()=>({matches:false}),document:{baseURI:'https://example.org/',getElementById:()=>ctx,createElement:()=>ctx,createElementNS:()=>ctx,querySelector:()=>ctx}, Image:class {},devicePixelRatio:2})
 const live=readFileSync('../../plaza.js','utf8').split('\n')
 const cut=(a,b)=>live.slice(a-1,b).join('\n')+'\n'
-const defs=vm.runInNewContext(readFileSync('../../cosmetic-catalog.js','utf8')+'\n'+cut(6,6)+cut(8,8)+cut(10,21)+cut(30,30)+cut(32,34)+cut(41,41)+cut(110,121)+cut(132,132)+cut(166,241)+cut(673,691)+
+const defs=vm.runInNewContext(readFileSync('../../cosmetic-catalog.js','utf8')+'\n'+cut(6,6)+cut(8,8)+cut(10,21)+cut(30,30)+cut(32,34)+cut(41,41)+cut(110,121)+cut(132,132)+cut(166,241)+cut(live.findIndex(l=>l.startsWith('function randomArt('))+1,live.findIndex(l=>l.startsWith('function makeVisitor(')))+
 '({tiles,objects,npcs,stations,zoneById,staff:npcStyle,styles:Array.from({length:10},(_,i)=>randomArt(i)),CATALOG,seats,defaults,valid})',{window:{}})
 globalThis.defs=defs
 const source=readFileSync('scene.js','utf8').split('return {ready:init()')[0]
@@ -59,7 +59,17 @@ for(const build of ['broad','slim']){
 }
 R={shadowMap:{},setSize(){},setPixelRatio(){},capabilities:{getMaxAnisotropy:()=>16}}
 api.plazaTagline=['Fifty 2','Test']
-art();booths();furnishings();bake(architecture);stone()
+art();booths();furnishings()
+// The two arcade screens face opposite ways. Check their live approach tiles before batching meshes.
+const terminals=objects.filter(o=>o.type==='nine')
+assert.equal(terminals.length,2)
+for(const o of terminals){
+ const x=o.x+o.w/2,z=o.y+o.d/2
+ const cabinet=architecture.children.find(c=>c.position.x===x&&c.position.z===z)
+ assert.equal(Math.sign(Math.cos(cabinet.rotation.y)),o.frontY,o.machine+' screen faces away from player')
+ assert(api.valid(Math.floor(x-.5),Math.floor(z+2*o.frontY)),o.machine+' approach blocked')
+}
+bake(architecture);stone()
 for(const [w,h] of [[1440,900],[390,844],[320,740],[844,390]]){
  Object.assign(world,{clientWidth:w,clientHeight:h,width:w*2,height:h*2})
  resize()

@@ -1,7 +1,7 @@
 // Same-origin game and retreat frames share their outer page's fullscreen session.
 const css=document.createElement('link');
 css.rel='stylesheet';
-css.href=new URL('../css/fullscreen.css?v=1',import.meta.url);
+css.href=new URL('../css/fullscreen.css?v=2',import.meta.url);
 document.head.append(css);
 let host=window;
 try {
@@ -81,13 +81,7 @@ function dialogButtons(dialog){
   const bar=dialog.querySelector('.pu-connection-top,.pu-screen-dialog-head,.ph-bar');
   if(bar)mount(bar,bar.lastElementChild);
 }
-// Only observe direct children: the terminal replaces its section at each phase.
 function watchDialogs(){
-  const nd=document.getElementById('nd');
-  if(nd){
-    const render=()=>{mount(nd.querySelector('.nd-menu, .nd-game header'));paint()};
-    new MutationObserver(render).observe(nd,{childList:true});render();
-  }
   document.querySelectorAll('dialog').forEach(dialogButtons);
   new MutationObserver(records=>{
     for(const record of records)for(const node of record.addedNodes){

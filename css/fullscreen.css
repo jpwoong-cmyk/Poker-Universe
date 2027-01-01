@@ -1,5 +1,5 @@
 /* Scoped to the shared four-corner control, including dialogs rendered above the page. */
-html body button.pu-screen-button,#nd button.pu-screen-button{
+html body button.pu-screen-button{
  display:inline-grid;place-items:center;flex:0 0 auto;box-sizing:border-box;
  width:38px;height:38px;min-width:0;min-height:0;padding:0;margin:0;vertical-align:middle;
  background:#10241fbf;border:1px solid #d1bb8266;border-radius:5px;
@@ -17,10 +17,6 @@ html body .ph-bar .pu-screen-button{grid-column:3}
  border-radius:50%;background:#10131785;border-color:#fff3df47;color:inherit
 }
 #cover .signature .pu-screen-button{margin-left:6px}
-#nd .nd-menu{position:relative;padding-top:max(54px,env(safe-area-inset-top))}
-#nd .nd-menu .pu-screen-button{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}
-#nd .nd-game header{grid-template-columns:1fr auto 1fr auto;gap:6px}
-#nd .nd-game header .pu-screen-button{width:34px;height:34px}
 #panel .eyebrow .pu-screen-button,main h1 .pu-screen-button{margin-left:10px}
 .pu-screen-note{position:fixed;z-index:2147483647;bottom:12%;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;padding:10px 14px;background:#10261f;color:#fff5dc;font:14px/1.4 system-ui;text-align:center;pointer-events:none}
 html:is(:fullscreen,.pu-expanded) #plazaService[open]{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0}

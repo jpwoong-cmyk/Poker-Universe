@@ -215,7 +215,7 @@ add('billboard',10.8,24.5,8.8,.55,{id:'billboard',title:'Fifty 2',block:false});
 add('companySign',3.4,10.2,8.5,.20,{block:false});
 const retreat=add('retreat',1.15,13.1,4.7,5.9,{doorX:3.5,doorY:19.5});
 const nineCabinets=['mint','violet'].map((machine,i)=>add('nine',i?48.1:21.1,i?26.1:18.1,1.8,.8,{
- machine,id:'nine-'+machine,name:i?'Nine Down · Violet':'Nine Down · Mint',light:i?'#da9bff':'#71ffe2'
+ machine,frontY:machine==='violet'?-1:1,id:'nine-'+machine,name:i?'Nine Down · Violet':'Nine Down · Mint',light:i?'#da9bff':'#71ffe2'
 }));
 add('capsule',18.5,27.5,.8,.8,{id:'capsule',name:'Capsule machine · Arrival side'});
 add('capsule',51.5,19.5,.8,.8,{id:'capsule-east',name:'Capsule machine · Classics side'});
@@ -644,14 +644,22 @@ let nineSpot=null,nineHold=0;
 function takeTerminal(o){
  nineSpot=o;nineHold=0;
  if(!isPlayerAccount())return guestPrompt('Sign in to play Nine Down at the arcade terminal.');
- releaseStick();player.facing='ne';player.walk=false;window.NineDown.open(refreshWallet,o.machine);
+ releaseStick();player.facing=o.frontY>0?'ne':'sw';player.walk=false;window.NineDown.open(refreshWallet,o.machine);
+}
+function atNineFront(o){
+ const distance=(player.y-o.y-o.d/2)*o.frontY;
+ return Math.abs(player.x-o.x-o.w/2)<o.w/2 && distance>=.75 && distance<2.46;
 }
 function goNine(o){
  $('#places').hidden=true;
- walkTo(o.x+.4,o.y+2.4,()=>takeTerminal(o));
+ if(!player.sit&&!seatMotion&&!stairWalk&&atNineFront(o)){
+  clearMotion();route=[];marker=null;arrival=null;takeTerminal(o);return;
+ }
+ // Route to a tile in front of the display, two tiles from the cabinet centre.
+ walkTo(o.x+o.w/2-.5,o.y+o.d/2+2*o.frontY,()=>takeTerminal(o));
 }
 function checkTerminal(dt){
- const spot=nineCabinets.find(o=>Math.abs(player.x-o.x-.4)<.46&&Math.abs(player.y-o.y-2.4)<.46);
+ const spot=nineCabinets.find(atNineFront);
  if(!spot){nineSpot=null;nineHold=0;return}
  if(nineSpot===spot||player.walk||route.length||player.sit||seatMotion||!isPlayerAccount()||document.querySelector('dialog[open]')){nineHold=0;return}
  nineHold+=dt;if(nineHold>.45)takeTerminal(spot);
