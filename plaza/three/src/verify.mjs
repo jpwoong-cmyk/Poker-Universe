@@ -60,6 +60,13 @@ for(const build of ['broad','slim']){
 R={shadowMap:{},setSize(){},setPixelRatio(){},capabilities:{getMaxAnisotropy:()=>16}}
 api.plazaTagline=['Fifty 2','Test']
 art();booths();furnishings()
+assert.deepEqual([0,38,47,83,96,271].map(shower),[0,0,1,1,0,1])
+const panes=ceiling.children.filter(o=>o.material?.uniforms?.wet)
+assert.equal(panes.length,1)
+assert.equal(panes[0].geometry.attributes.position.count,15*4)
+assert.ok(panes[0].material.transparent)
+weather(55,shower(55),1)
+assert.equal(panes[0].material.uniforms.wet.value,1)
 // The two arcade screens face opposite ways. Check their live approach tiles before batching meshes.
 const terminals=objects.filter(o=>o.type==='nine')
 assert.equal(terminals.length,2)

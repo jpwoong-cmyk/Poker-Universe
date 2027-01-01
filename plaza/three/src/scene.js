@@ -1,3 +1,4 @@
+import {atrium,shower,patter} from './atrium.js'
 import {readAsset} from './assets.js'
 import {renderer} from "./software.js";let software
 import * as T from 'three'
@@ -268,10 +269,11 @@ function kitten(id){
 }
 const ceiling=group(scene),reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let medallion,mapMode=false,refreshArt=()=>{}
+let weather,ambience,elapsedPlaza=0
 function art(){
  scene.background=color('#93a99e');scene.fog=new T.FogExp2('#89a49b',.010)
- scene.add(new T.HemisphereLight(0xfff8ee,0xc5d6da,1.89))
- sun=put(scene,new T.DirectionalLight(0xffefd4,2.06),-6,12,5)
+ scene.add(new T.HemisphereLight(0xe0ebff,0xc5d6da,1.83))
+ sun=put(scene,new T.DirectionalLight(0xdceaff,1.94),-6,12,5)
  scene.add(sun.target)
  Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:.2,far:39})
  sun.shadow.camera.updateProjectionMatrix()
@@ -283,7 +285,7 @@ function art(){
   shadowPlane.rotation.x=-pi/2;shadowPlane.receiveShadow=true
  }
  put(scene,new T.DirectionalLight(0xcfe7fa,1.38),3,6,-9)
- for(let x of [14,34,54])put(scene,new T.PointLight(0xffe6bb,32,18,1.7),x,6.5,23)
+ for(let x of [14,34,54])put(scene,new T.PointLight(0xffdfa5,39,18,1.7),x,6.5,23)
  const photo=new T.TextureLoader().load('plaza/three/minato.webp');photo.colorSpace=T.SRGBColorSpace
  const vista=new T.MeshBasicMaterial({map:photo,color:0xb6dbff,fog:false})
  for(let i of [-1,1]){
@@ -305,13 +307,9 @@ function art(){
  for(let y of [3.9,8.2,9.84])box(wall,dark,0,y,0,w,.078,.12)
  if(w>=10&&z!==10)for(let j=1;j<w;j+=8.3)pillar(group(wall,j-w/2,0,-.17))
  })
- // Diffused clerestory glazing framed in timber, over the original open central aisle.
- box(ceiling,'#bfb69e',32,11.46,24,65,.44,49)
- for(let z=1;z<=47;z+=2)box(ceiling,wood,32,11.14,z,64,.26,.135)
- const skylight=flat('#e3f2ed')
+ weather=atrium({ceiling,box,obj,tex,wood,light,gpu:!!R})
  for(let x of [13,25,37,49,61]){
   for(let z of [12,24,36]){
-   box(ceiling,skylight,x,11.04,z,6.8,.07,10.4)
    for(let side of [-1,1]){
     box(ceiling,wood,x+side*3.5,10.93,z,.24,.49,10.91)
     box(ceiling,wood,x,10.93,z+side*5.33,7.04,.46,.25)
@@ -638,7 +636,7 @@ function stone(){
  vec2 uv=gl_FragCoord.xy/size;uv.y=1.-uv.y;uv+=(t.rg-.5)*.007;
  vec3 ref=texture2D(reflection,uv,3.2+t.y*.8).rgb;
  float fres=pow(1.-abs(normalize(cameraPosition-p).y),2.);
- col+=ref*(.014+.069*fres)*(1.-overview)*gloss;
+ col+=ref*(.021+.084*fres)*(1.-overview)*gloss;
  gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>
  }`})
@@ -878,9 +876,9 @@ function camera(){
    }
   }
   const climb=radius-d
-  const up=1.08+(.31-pitch)*radius+climb*.095
+  const up=1.08+(.31-min(pitch,.16))*radius+climb*.095
   cam.position.set(p.x+sin(yaw)*d,p.y+up,p.z+cos(yaw)*d)
-  cam.rotation.set(-Math.atan2(up-1.02,d)+.11,yaw,0,'YXZ')
+  cam.rotation.set(-Math.atan2(up-1.02,d)+.11+max(0,pitch-.16),yaw,0,'YXZ')
  }
  cam.updateMatrixWorld()
 }
@@ -888,6 +886,10 @@ function draw(model,dt,time,delta){
  if(!world.clientWidth||!world.clientHeight)return
  frames++;adapt(delta)
  const t=time/1000
+ elapsedPlaza+=Math.max(0,Math.min(delta||0,.5))
+ const rain=shower(elapsedPlaza)
+ weather(reduced.matches?0:elapsedPlaza,rain,quality.detail>=4?1:0)
+ ambience?.(rain)
  const keep=new Set()
  for(const info of model.people){keep.add(info.n);syncActor(info,t,dt,model.people[0].n)}
  for(const [n,p] of cast)if(!keep.has(n)){drop(p);cast.delete(n)}
@@ -955,7 +957,7 @@ function controls(){
    if(pinch&&r>0)scale(r/pinch)
    pinch=r
   }else if(!mapMode){
-   manualRoute=activeRoute;yaw-=dx*.005;pitch=max(-.94,min(.16,pitch-dy*.004))
+   manualRoute=activeRoute;yaw-=dx*.005;pitch=max(-.94,min(1.07,pitch-dy*.004))
   }
  })
  canvas.onpointerup=e=>{
@@ -1012,6 +1014,7 @@ async function init(){
  art();landmarks();booths();furnishings();bake(architecture);stone()
  scene.traverse(o=>{if(o.material?.isMeshBasicMaterial||o.isSprite)o.material.toneMapped=false})
  if(!R)software=await renderer(canvas,scene,cam,flip,floor,floor.material.uniforms.vein.value)
+ ambience=patter($('plazaMusicBtn'))
  controls();resize();preferences();loaded=true
 }
 return {ready:init(),draw,capture,get loaded(){return loaded},resize:()=>{if(floor)resize()},focus,overview,scale,get yaw(){return yaw},get map(){return mapMode}}
