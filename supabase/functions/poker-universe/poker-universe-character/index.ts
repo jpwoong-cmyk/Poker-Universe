@@ -6,9 +6,18 @@ const origin="https://jpwoong-cmyk.github.io";
 const headers={"Content-Type":"application/json","Cache-Control":"no-store","Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"content-type,x-pu-session","Access-Control-Allow-Methods":"POST,OPTIONS","Vary":"Origin","X-Content-Type-Options":"nosniff"};
 const reply=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers});
 const sets:Record<string,Record<string,string[]>>={
- broad:{body:["body-light","body-deep"],hair:["hair-short","hair-spiky","hair-auburn","hair-ash"],top:["top-blue","top-teal","top-wine","top-gold","top-violet","top-olive","top-white"],bottom:["bottom-denim","bottom-shorts","bottom-pants"],shoes:["shoes-red","shoes-teal","shoes-normal","shoes-slippers"]},
- slim:{body:["body-light","body-brown"],hair:["hair-short","hair-pony","hair-copper","hair-brunette"],top:["top-white","top-teal","top-wine","top-indigo","top-rose","top-singlet"],bottom:["bottom-black","bottom-denim"],shoes:["shoes-brown","shoes-normal","shoes-slippers"]}
+ broad:{body:["body-light","body-deep"],hair:["hair-short","hair-spiky","hair-auburn","hair-ash","hair-curtain","hair-texture","hair-curls"],top:["top-blue","top-teal","top-wine","top-gold","top-violet","top-olive","top-white"],bottom:["bottom-denim","bottom-shorts","bottom-pants"],shoes:["shoes-red","shoes-teal","shoes-normal","shoes-slippers"]},
+ slim:{body:["body-light","body-brown"],hair:["hair-short","hair-pony","hair-copper","hair-brunette","hair-wolf","hair-buns","hair-braid"],top:["top-white","top-teal","top-wine","top-indigo","top-rose","top-singlet"],bottom:["bottom-black","bottom-denim"],shoes:["shoes-brown","shoes-normal","shoes-slippers"]}
 };
+const eyes=["classic","sleepy","fierce","watery","droopy","cheerful","curious","unimpressed"];
+function starter(a:Record<string,string>){
+ const b=a?.build;
+ if(typeof b!=="string"||!Object.hasOwn(sets,b))return null;
+ const opts=sets[b],hasEyes=Object.hasOwn(a,"eyes");
+ if(Object.keys(a).length!==(hasEyes?7:6)||!Object.entries(opts).every(([k,v])=>Object.hasOwn(a,k)&&v.includes(a[k])))return null;
+ if(hasEyes&&!eyes.includes(a.eyes))return null;
+ return {build:b,body:a.body,hair:a.hair,top:a.top,bottom:a.bottom,shoes:a.shoes,...(hasEyes?{eyes:a.eyes}:{})};
+}
 Deno.serve(async req=>{
  if(req.headers.get("origin")&&req.headers.get("origin")!==origin)return reply({error:"Origin not permitted"},403);
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
@@ -24,9 +33,8 @@ Deno.serve(async req=>{
    const [user]=await tx`select u.id,u.username from pokeruniverse.user_sessions s join pokeruniverse.users u on u.id=s.user_id where s.token_hash=${hash} and s.expires_at>now() limit 1 for share of s`;
    if(!user)return {error:"Please sign in again.",status:401};
    if(input.action==="create"){
-    const a=input.appearance,b=a?.build,opts=typeof b==="string"&&Object.hasOwn(sets,b)?sets[b]:null;
-    if(!opts||Object.keys(a).length!==6||!Object.entries(opts).every(([k,v])=>v.includes(a[k])))return {error:"Choose a valid starter character.",status:400};
-    const clean={build:b,body:a.body,hair:a.hair,top:a.top,bottom:a.bottom,shoes:a.shoes};
+    const clean=starter(input.appearance);
+    if(!clean)return {error:"Choose a valid starter character.",status:400};
     await tx`insert into pokeruniverse.player_characters (user_id,appearance) values (${user.id},${tx.json(clean)}::jsonb) on conflict (user_id) do nothing`;
    }
    const [row]=await tx`select appearance from pokeruniverse.player_characters where user_id=${user.id}`;

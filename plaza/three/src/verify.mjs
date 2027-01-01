@@ -7,7 +7,7 @@ import { build } from 'esbuild'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 // Regenerated binary assets must match the byte counts checked during download.
-for(const [src,file] of [['scene.js','cast.bin'],['software.js','soft.wasm']]){
+for(const [src,file] of [['scene.js','cast.bin'],['scene.js','styles.bin'],['software.js','soft.wasm']]){
  const size=readFileSync('../'+file).byteLength
  assert.ok(readFileSync(src,'utf8').includes(`readAsset('${file}',${size})`),`Update ${file} byte count in ${src} to ${size}`)
 }
@@ -23,6 +23,7 @@ const source=readFileSync('scene.js','utf8').split('return {ready:init()')[0]
 const test=`
 const {assert}=globalThis
 parse(globalThis.models)
+parse(globalThis.heads)
 const {npcs,styles,seats,defaults}=api
 assert.equal(tiles.size,2639)
 assert.equal(objects.length,102)
@@ -35,6 +36,30 @@ for(const c of styles)for(const [slot,id] of Object.entries(c.look)){
 }
 for(const art of [...styles,...Object.values(api.staff)])human(1,2,art)
 const startLook=build=>({build,look:{...defaults[build],held:'held-deck'}})
+let combinations=0
+for(const build of ['broad','slim']){
+ const opts=globalThis.starters(build)
+ assert.equal(opts.hair.length,7)
+ assert.equal(opts.eyes.length,8)
+ for(const hair of opts.hair)for(const eye of opts.eyes){
+  const L={...api.defaults[build],hair:hair.id,eyes:eye.id}
+  const layers=headLayers(build==='slim',L)
+  if(opts.hair.indexOf(hair)>=4)assert(layers.some(l=>l.name===hair.id))
+  if(eye.id!=='classic')assert(layers.some(l=>l.name==='eyes-'+eye.id))
+  for(const {name} of layers){
+   const part=parts[name]
+   assert(part&&part.ids.length&&part.g.attributes.position.array.every(Number.isFinite))
+  }
+  const model=human(0,0,{build,look:L})
+  assert(model.bones.head.geometry.attributes.position===parts[layers[0].name].g.attributes.position)
+  model.root.removeFromParent()
+  combinations++
+ }
+}
+assert.equal(combinations,112)
+assert(!headLayers(true,{hair:'hair-buns',headwear:'cap-white'}).some(l=>l.name==='topknots'))
+assert.equal(headLayers(false,{hair:'hair-short'})[0].name,'head')
+console.log('PASS · 112 hair and eye combinations, legacy head and hat fit')
 let count=0
 for(const build of ['broad','slim']){
  const a=startLook(build)
@@ -122,6 +147,9 @@ console.log('PASS · 82 items, '+count+' build combinations, 10 visitors, 10 hos
 }
 window.mountPlaza(globalThis.defs)
 `
+const starterSource=live.slice(live.findIndex(l=>l.startsWith('const newCuts=')),live.findIndex(l=>l.startsWith('window.PUPlazaIdentity='))).join('\n')
+globalThis.starters=vm.runInNewContext(cut(30,30)+starterSource+'\nstarterOptions')
+globalThis.heads=Uint8Array.from(readFileSync('../styles.bin')).buffer
 globalThis.assert=assert; globalThis.models=Uint8Array.from(readFileSync('../cast.bin')).buffer
 const {outputFiles}=await build({stdin:{contents:source+test,resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'})
 try{await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'))}catch(e){console.error(e.message,e.stack.split('\n').slice(1,4).map(a=>a.slice(-24)));process.exitCode=1}

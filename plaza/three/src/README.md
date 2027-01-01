@@ -27,3 +27,9 @@ Drag to turn. Use the wheel or pinch to zoom. Click or tap a name, a character, 
 ## Asset credits
 
 Skyline texture adapted from [Tokyo Tower, Minato City](https://commons.wikimedia.org/wiki/File:Tokyo_Tower,_Minato_City.jpg) by David Kernan. Resized and encoded as WebP. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The game also displays attribution in Graphics. See the adjacent Three.js licence.
+
+## Character styles
+
+Run `blender -b -t 2 --python-exit-code 1 -P styles.py` here to regenerate `../styles.bin`. Update the byte count in `scene.js` if the mesh size changes, then rebuild. The original character meshes in `cast.bin` still provide the Classic head and existing cuts. Both 3D and portrait rendering use the same style definitions. The creator uses the original build IDs for compatibility.
+
+Run `node tests/character-starters.mjs` from the repository root with Node 24 to check the creator options against the character function using an in-memory test session. When adding options, deploy the compatible character validator before publishing the client.

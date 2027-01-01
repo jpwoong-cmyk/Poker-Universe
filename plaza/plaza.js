@@ -422,10 +422,17 @@ function avatar(c,sx,sy,art,walking=false,sitting=false,facing='se',scale=1.9,ph
  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';let x=sx-32*scale,y=sy-46*scale;
  c.translate(x,y);c.scale(scale,scale);
  const sw=CELL.w*CELL.res,sh=CELL.h*CELL.res;
+ const [hx,hy]=OVERLAY_ANCHORS[build][row][fr];
+ const face=view3?.portrait(build,look,row,art.creator);
  for(let slot of ['body','shoes','bottom','top','accessory','bag','hair','headwear','face','wrist','held']){let id=slot==='held'?visibleHeld(look):look[slot];if(!id)continue;if(look.body && look.body!=='body-light' && spriteImages.has(build+'/'+id+'-tone'))id+='-tone';const tile=sitting&&seatSprites.get(build+'/'+id);
+  if(face&&slot==='hair'){c.drawImage(face,hx-16,hy-19,32,32);continue}
+  if(face&&slot==='body'){
+   const cut=hy+4,offset=(cut-CELL.y)*CELL.res;
+   c.drawImage(tile?tile.img:spriteImages.get(build+'/'+id),tile?tile.x+frame*sw:fr*sw,(tile?tile.y:0)+row*sh+offset,sw,sh-offset,CELL.x,cut,CELL.w,CELL.h-offset/CELL.res);
+   continue
+  }
   if(tile){c.drawImage(tile.img,tile.x+frame*sw,tile.y+row*sh,sw,sh,CELL.x,CELL.y,CELL.w,CELL.h);continue}
   let im=spriteImages.get(build+'/'+id);if(im)c.drawImage(im,fr*sw,row*sh,sw,sh,CELL.x,CELL.y,CELL.w,CELL.h)}
- const [hx,hy]=OVERLAY_ANCHORS[build][row][fr];
  const layer=i=>c.drawImage(spriteImages.get('jewelry'),72*row,72*i,72,72,hx-18,hy-(build==='slim'?23:22),36,36);
  if(look.necklace==='chain-necklace')layer(6);
  const style=glasses.indexOf(look.face);
@@ -1260,6 +1267,16 @@ function arrivalPreview(){
  return view3.capture(npcs.map(n=>actor3(n)))
 }
 
+const newCuts={
+ broad:[['curtain','Curtain Fringe'],['texture','Textured Crop'],['curls','Curls']],
+ slim:[['wolf','Wolf Cut'],['buns','Twin Buns'],['braid','Side Braid']]
+};
+function starterOptions(build){
+ const options=Object.fromEntries(['body','hair','top','bottom','shoes'].map(slot=>[slot,SPRITE_ITEMS.filter(i=>i.build===build&&i.slot===slot).map(i=>({id:i.id,name:i.name}))]));
+ options.hair.push(...newCuts[build].map(([id,name])=>({id:'hair-'+id,name})));
+ options.eyes=['Classic','Sleepy','Fierce','Watery','Droopy','Cheerful','Curious','Unimpressed'].map(name=>({id:name.toLowerCase(),name}));
+ return options
+}
 window.PUPlazaIdentity={
  arrivalPreview,
  ready:spriteReadyPromise,
@@ -1269,9 +1286,9 @@ window.PUPlazaIdentity={
   c.clearRect(0,0,canvas.width,canvas.height);
   avatar(c,canvas.width/2,canvas.height*.92,publicArt(a),false,true,facing,canvas.height/50);
  },
- options:build=>Object.fromEntries(['body','hair','top','bottom','shoes'].map(slot=>[slot,SPRITE_ITEMS.filter(i=>i.build===build&&i.slot===slot).map(i=>({id:i.id,name:i.name}))])),
- defaults:build=>({build,...Object.fromEntries(['body','hair','top','bottom','shoes'].map(k=>[k,defaults[build][k]]))}),
- preview:(canvas,a,facing='se',walking=false)=>{const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);const scale=Math.min(canvas.width/46,canvas.height/60);avatar(c,canvas.width/2,canvas.height*.78,{build:a.build,look:{...a,held:'held-deck'}},walking,false,facing,scale)},
+ options:starterOptions,
+ defaults:build=>({build,eyes:'classic',...Object.fromEntries(['body','hair','top','bottom','shoes'].map(k=>[k,defaults[build][k]]))}),
+ preview:(canvas,a,facing='se',walking=false,closeUp=false)=>{const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);const scale=closeUp?Math.min(canvas.width/30,canvas.height/34):Math.min(canvas.width/46,canvas.height/60);avatar(c,canvas.width/2,closeUp?canvas.height/2+scale*27:canvas.height*.78,{creator:true,build:a.build,look:{...a,held:'held-deck'}},walking,false,facing,scale)},
  poster:posterArt,
   prepareGameReturn,
   farewellGameHost,

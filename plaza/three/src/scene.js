@@ -1,3 +1,4 @@
+import {portraitCache} from './portraits.js'
 import {printer} from './printer.js'
 import {skyline} from './skyline.js'
 import {atrium,shower,patter} from './atrium.js'
@@ -57,14 +58,25 @@ const parts={}
 function parse(raw){
  const b=new DataView(raw);let pos=0
  while(pos<raw.byteLength){
- let len=b.getUint32(pos,true);pos+=4;let [name,origin,n]=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,pos,len)));pos+=len
+ let len=b.getUint32(pos,true);pos+=4;let [name,origin,n,unique]=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,pos,len)));pos+=len
  let g=new T.BufferGeometry(),v=new Float32Array(n*3),norm=v.slice(),ids=[]
- for(let i=0;i<n;i++,pos+=10){for(let j=0;j<3;j++){v[i*3+j]=b.getInt16(pos+2*j,true)/10000;norm[i*3+j]=b.getInt8(pos+6+j)/127}ids.push(b.getUint8(pos+9))}
+ const end=pos+(unique||n)*10
+ for(let i=0;i<n;i++){
+  const offset=pos+10*(unique?b.getUint16(end+2*i,true):i)
+  for(let j=0;j<3;j++){
+   v[i*3+j]=b.getInt16(offset+2*j,true)/10000
+   norm[i*3+j]=b.getInt8(offset+6+j)/127
+  }
+  ids.push(b.getUint8(offset+9))
+ }
+ pos=end+(unique?2*n:0)
  g.setAttribute('position',new T.BufferAttribute(v,3));g.setAttribute('normal',new T.BufferAttribute(norm,3));parts[name]={g,origin,ids}
  }
 }
 const fabric=new T.MeshStandardMaterial({vertexColors:true,roughness:.84,side:T.DoubleSide})
 const tint={
+ 'hair-curtain':'#452b2b','hair-texture':'#65505a','hair-curls':'#864329',
+ 'hair-wolf':'#502838','hair-buns':'#33283c','hair-braid':'#ab582e',
  'hair-short':'#673829','hair-copper':'#ae4726','hair-pony':'#dda448','hair-spiky':'#211924','hair-ash':'#837063','hair-brunette':'#62342a','hair-auburn':'#883d2d',
  'top-blue':'#325fae','top-gold':'#e3a537','top-teal':'#117469','top-wine':'#9f2a48','top-olive':'#697444','top-rose':'#e47887','top-violet':'#7853ab','top-indigo':'#40498b','top-singlet':'#f8f3e5','top-white':'#fcf7e9','npc-suit':'#222936','hale-uniform':'#767b49','hale-camo':'#68754c','head-gold':'#cf9737',
  'bottom-denim':'#355a84','bottom-black':'#202330','bottom-pants':'#35313f','bottom-shorts':'#282836',
@@ -184,11 +196,31 @@ function dress(p,L){
  if(L.accessory==='accessory-emerald')ball(q,'#1eba88',0,.74,.158,.128,.162,.036)
  bake(q)
 }
+function facePalette(slim,L){
+ const hairColor=slim&&L.hair==='hair-short'?'#251e27':dye(L.hair)
+ const palette=[dye(L.body),'#ed8d78',hairColor,color(hairColor).multiplyScalar(1.29),'#222333','#fff5dc',dye(L.top),'#ffc359','#150f1b','#348892','#ffffff',dye(L.shoes),'#733833',dye(L.bottom),'#eae5d6'].map(color)
+ return palette
+}
+const renderPortrait=portraitCache(parts)
+function headLayers(slim,L){
+ const eyes='eyes-'+L.eyes
+ const layers=parts[eyes]?[{name:'plain'},{name:eyes}]:[{name:'head'}]
+ const cut=L.hair?.startsWith('hair-')&&parts[L.hair]?L.hair:L.hair==='hair-spiky'?'spiky':slim?L.hair==='hair-short'?'short':'bob':'crop'
+ layers.push({name:cut,scale:L.headwear?(cut==='spiky'?.815:.896):1,dy:L.headwear?.012:0})
+ if(cut==='hair-buns'&&!L.headwear)layers.push({name:'topknots'})
+ if(cut==='hair-braid')layers.push({name:'plait'})
+ return layers
+}
+function portraitHead(build,L,row,creator=false){
+ if(!creator&&!parts['eyes-'+L.eyes]&&!parts[L.hair])return null
+ const slim=build==='slim'
+ const key=[build,L.body,L.hair,L.eyes,!!L.headwear,row].join('/')
+ return renderPortrait(key,headLayers(slim,L),facePalette(slim,L),row)
+}
 function human(x,z,art,rot=0){
  const {build,look:L}=art,slim=build==='slim',suit=L.top==='npc-suit',tank=['top-gold','top-singlet','top-olive'].includes(L.top),short=L.bottom==='bottom-shorts'
  const root=group(scene,x,0,z,rot),body=group(root),bones={}
- const hairColor=slim&&L.hair==='hair-short'?'#251e27':dye(L.hair)
- const palette=[dye(L.body),'#ed8d78',hairColor,color(hairColor).multiplyScalar(1.29),'#222333','#fff5dc',dye(L.top),'#ffc359','#150f1b','#348892','#ffffff',dye(L.shoes),'#733833',dye(L.bottom),'#eae5d6'].map(color)
+ const palette=facePalette(slim,L)
  function addPart(parent,name,origin=parts[name].origin){
   const {g,ids}=parts[name],geo=new T.BufferGeometry()
   geo.setAttribute('position',g.attributes.position);geo.setAttribute('normal',g.attributes.normal)
@@ -206,11 +238,11 @@ function human(x,z,art,rot=0){
   geo.setAttribute('color',new T.BufferAttribute(cols,3))
   let m=obj(parent,geo,fabric,...origin);m.castShadow=true;return m
  }
- bones.head=addPart(body,'head')
- let hair=addPart(bones.head,L.hair==='hair-spiky'?'spiky':slim?L.hair==='hair-short'?'short':'bob':'crop',[0,0,0])
- if(L.headwear){
-  hair.scale.set(.966,L.hair==='hair-spiky'?.815:.896,.952)
-  hair.position.y=.012
+ const [base,...layers]=headLayers(slim,L)
+ bones.head=addPart(body,base.name)
+ for(const {name,scale=1,dy=0} of layers){
+  const layer=addPart(bones.head,name,[0,dy,0])
+  if(scale!==1)layer.scale.set(.966,scale,.952)
  }
  styleHead(bones.head,L)
  addPart(body,suit?'body':tank?'tank':'tee')
@@ -1009,7 +1041,7 @@ function hardware3D(){
  finally{gl.getExtension('WEBGL_lose_context')?.loseContext()}
 }
 async function init(){
- parse(await readAsset('cast.bin',851353))
+ (await Promise.all([readAsset('cast.bin',851353),readAsset('styles.bin',414820)])).forEach(parse)
  await Promise.all([markImage.decode(),document.querySelector('.brand-logo').decode()])
  // Fetch assets during the studio clip, but leave the main thread free for playback.
  await window.jDeaMouseBoot
@@ -1022,6 +1054,6 @@ async function init(){
  ambience=patter($('plazaMusicBtn'))
  controls();resize();preferences();loaded=true
 }
-return {ready:init(),draw,capture,get loaded(){return loaded},resize:()=>{if(floor)resize()},focus,overview,scale,get yaw(){return yaw},get map(){return mapMode}}
+return {ready:init(),draw,portrait:portraitHead,capture,get loaded(){return loaded},resize:()=>{if(floor)resize()},focus,overview,scale,get yaw(){return yaw},get map(){return mapMode}}
 
 }
