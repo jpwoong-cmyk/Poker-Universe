@@ -1406,7 +1406,8 @@ function updateLivePlayers(rows){
      else path.push(foot);
     }
     if(Math.hypot(n.x-x,n.y-y)>.025)path.push({x,y});
-    n.route=path;n.speed=Math.max(2.5,path.length/2.5);
+    n.route=path;const distance=path.reduce((sum,p,i)=>{const prev=path[i-1]||n;return sum+Math.hypot(p.x-prev.x,p.y-prev.y)},0);
+    n.speed=Math.max(3,distance/.48);
    }
    n.tx=x;n.ty=y;n.sit=seat;
   }
@@ -1432,16 +1433,23 @@ function liveScene(dt,t){
 let presenceTimer;
 function syncProducer(){
  const epoch=++producerEpoch;clearTimeout(producerTimer);clearTimeout(presenceTimer);removeProducer();livePlayers.clear();
+ let busyUntil=0;
  async function presence(){
+  const started=performance.now();let delay=3000;
   if(epoch!==producerEpoch||!isPlayerAccount())return;
   if(!document.hidden){
    try{
     const data=await window.PUCosmetics.request('presence',{x:stairWalk?retreat.doorX:player.x,y:player.y,facing:player.facing,walking:!!player.walk});
     if(epoch!==producerEpoch)return;
+    const moving=player.walk||data.players.some(p=>{const n=livePlayers.get(p.id);return p.walking||!n||n.tx!==p.x||n.ty!==p.y});
     updateLivePlayers(data.players);window.PUPhone.sync(data.counts,data.players);
+    if(data.players.length){
+     if(moving)busyUntil=performance.now()+2500;
+     delay=performance.now()<busyUntil?550:1000;
+    }
    }catch{/* Keep the last sample for at most the server's presence window. */}
   }
-  if(epoch===producerEpoch)presenceTimer=setTimeout(presence,3000);
+  if(epoch===producerEpoch)presenceTimer=setTimeout(presence,delay===3000?delay:Math.max(100,delay-(performance.now()-started)));
  }
  presence();
  if(identity.username.toLowerCase()==='jdeamouse')return;

@@ -120,7 +120,7 @@ function renderCrew(){
  $('roster').replaceChildren(...ride.riders.map(r=>{
   const me=r.seat===ride.seat,canMute=!me&&voice.active&&r.voice
   const label=me?'You':canMute?voice.label(r.voice):r.voice?'In voice':'Quiet'
-  const b=button(r.name+' · '+label,()=>voice.toggle(r.voice))
+  const b=button(r.name+' · '+label,()=>label==='Retry'?changeVoice(true):voice.toggle(r.voice))
   b.dataset.voice=r.voice||'';b.disabled=!canMute;return b
  }))
 }
@@ -141,7 +141,7 @@ async function sync(){
   ride=data;voice.sync(ride)
   if(change)renderCrew()
   if($('status').textContent.startsWith('Reconnecting'))notify('')
-  schedule(voice.active?(voice.connecting||ride.riders.some(r=>r.voice&&r.seat!==ride.seat&&voice.label(r.voice)==='Linking')?1450:3800):5500)
+  schedule(voice.active?(voice.connecting||ride.riders.some(r=>r.voice&&r.seat!==ride.seat&&voice.label(r.voice)==='Linking')?700:2400):5500)
  }catch(e){
   if(n!==seq)return
   if(e.status===401)return end('Session expired')
@@ -154,14 +154,14 @@ async function changeVoice(on){
  if(on&&(!window.RTCPeerConnection||!window.AudioContext))return notify('Voice is unavailable in this browser.')
  const ticket=ride.ticket
  pending=true
- if(on){try{voice.prepare()}catch{pending=false;return notify('Voice is unavailable in this browser.')}}else voice.close()
+ if(on){try{if(!voice.active)voice.prepare()}catch{pending=false;return notify('Voice is unavailable in this browser.')}}else voice.close()
  renderCrew()
  try{
   const res=await request('voice',{ticket,on})
   if(ticket!==ride?.ticket)return
   if(res.ended)return end('Seat released')
   if(on){voice.start(res.voice);$('roster').hidden=false}
-  notify(on?'Listening. Tap Mic off to speak.':'Left voice.')
+  notify(on?(voice.mic?'Reconnecting with mic on.':'Listening. Tap Mic off to speak.'):'Left voice.')
   sync()
  }catch{
   if(ticket===ride?.ticket){voice.close();notify('Voice unavailable. Please retry.')}
