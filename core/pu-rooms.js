@@ -1,5 +1,5 @@
-import * as duel from './duel-room.js?v=29';
-import * as classic from './classic-match.js?v=27';
+import * as duel from './duel-room.js?v=30';
+import * as classic from './classic-match.js?v=28';
 import {request,getSession,signInUrl,roomUrl,byId,element,button,poll} from "./pu-api.js?v=16";
 import {multiplayer} from "./multiplayer.js?v=classic-tables-1";
 import {mountPatio} from "./classics-patio.js?v=classic-tables-1";
@@ -226,8 +226,8 @@ function watch(r,focus=true){
   const view=epoch;
   stop=poll(async()=>{
     if(busy||leaving||!active)return;
-    const pending=multiplayer.room(r.id);syncing=pending;
-    try{const next=await pending;if(view===epoch&&active&&!leaving)renderRoom(next);}finally{if(syncing===pending)syncing=null;}
+    const previous=active,pending=multiplayer.room(r.id);syncing=pending;
+    try{const next=await pending;if(view===epoch&&active===previous&&!busy&&!leaving)renderRoom(next);}finally{if(syncing===pending)syncing=null;}
   },e=>{if(view===epoch)fail(e);},8000);
 }
 async function join(id){

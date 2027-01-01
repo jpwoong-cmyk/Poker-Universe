@@ -6,6 +6,11 @@ process.chdir(path.dirname(fileURLToPath(import.meta.url)))
 import { build } from 'esbuild'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
+// Regenerated binary assets must match the byte counts checked during download.
+for(const [src,file] of [['scene.js','cast.bin'],['software.js','soft.wasm']]){
+ const size=readFileSync('../'+file).byteLength
+ assert.ok(readFileSync(src,'utf8').includes(`readAsset('${file}',${size})`),`Update ${file} byte count in ${src} to ${size}`)
+}
 const ctx=new Proxy({}, {get:(t,k)=>t[k]||(()=>ctx)})
 ctx.canvas=ctx;ctx.measureText=()=>({width:180})
 Object.assign(globalThis,{window:{},matchMedia:()=>({matches:false}),document:{baseURI:'https://example.org/',getElementById:()=>ctx,createElement:()=>ctx,createElementNS:()=>ctx,querySelector:()=>ctx}, Image:class {},devicePixelRatio:2})

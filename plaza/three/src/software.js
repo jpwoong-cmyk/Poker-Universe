@@ -1,6 +1,7 @@
+import {readAsset} from './assets.js'
 import * as T from 'three'
 export async function renderer(canvas,scene,cam,flip,floor,vein){
- const lib=(await WebAssembly.instantiate(await (await fetch('plaza/three/soft.wasm')).arrayBuffer(),{env:{abort(){throw Error('Software renderer')}}})).instance.exports
+ const lib=(await WebAssembly.instantiate(await readAsset('soft.wasm',3090),{env:{abort(){throw Error('Software renderer')}}})).instance.exports
  const ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:true})
  const {memory}=lib,geoCache=new WeakMap(),textures=new WeakMap()
  // Reuse the packed vertices when a player switches clothes.

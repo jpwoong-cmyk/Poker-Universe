@@ -17,7 +17,7 @@ export function disconnect(){
 function controls(){
   $('waiting').classList.toggle('playing',playing());
   start.hidden=!room?.is_host||playing();
-  start.disabled=!!request||room.players.length!==room.capacity||room.players.some(p=>!p.ready);
+  start.disabled=(!!request&&!request.polling)||room.players.length!==room.capacity||room.players.some(p=>!p.ready);
   if(!playing()){
     $('seat-count').textContent=room.players.length+'/'+room.capacity+' players · '+room.players.filter(p=>p.ready).length+' ready';
     $('room-description').textContent='Gather your players and mark yourself ready.';

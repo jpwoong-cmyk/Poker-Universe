@@ -1,3 +1,4 @@
+import {readAsset} from './assets.js'
 import {renderer} from "./software.js";let software
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -673,7 +674,7 @@ function apply(value,automatic=false){
  if(!R)mode=value=value==='auto'?'auto':'performance'
  if(!automatic){level=value==='auto'?(!R?'performance':mobile?'balanced':'high'):value;autoScale=1}
  quality=presets[level];slow=elapsed=samples=0
- try{localStorage.setItem('fifty2.plaza.graphics',mode)}catch{}
+ if(!window.plazaRecovery?.software)try{localStorage.setItem('fifty2.plaza.graphics',mode)}catch{}
  if(R){
   const size=quality.shadow
   R.shadowMap.enabled=!!size;shadowPlane.visible=!!size;sun.castShadow=!!size
@@ -963,8 +964,14 @@ function controls(){
  }
  canvas.onpointercancel=canvas.onlostpointercapture=e=>{fingers.delete(e.pointerId);dragging=true}
  canvas.addEventListener('wheel',e=>{e.preventDefault();scale(e.deltaY<0?1.12:1/1.12)},{passive:false})
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();api.notice('Graphics paused. Waiting for the GPU…')})
- canvas.addEventListener('webglcontextrestored',()=>{apply(mode);api.notice('Graphics restored')})
+ let lostTimer
+ canvas.addEventListener('webglcontextlost',e=>{
+  e.preventDefault()
+  api.notice('Graphics paused. Waiting for the GPU…')
+  clearTimeout(lostTimer)
+  lostTimer=setTimeout(()=>window.plazaRecovery?.show('gpu'),8000)
+ })
+ canvas.addEventListener('webglcontextrestored',()=>{clearTimeout(lostTimer);apply(mode);window.plazaRecovery?.restored();api.notice('Graphics restored')})
 }
 function scale(f){if(mapMode)overview(false);zoom=min(1.6,max(.58,zoom/f))}
 let loaded=false
@@ -997,12 +1004,10 @@ function hardware3D(){
  finally{gl.getExtension('WEBGL_lose_context')?.loseContext()}
 }
 async function init(){
- const raw=await fetch('plaza/three/cast.bin')
- if(!raw.ok)throw Error('Model file unavailable')
- parse(await raw.arrayBuffer())
+ parse(await readAsset('cast.bin',851353))
  await Promise.all([markImage.decode(),document.querySelector('.brand-logo').decode()])
  // Decline software GL drivers before binding the main canvas. Use the local 3D rasterizer there.
- if(hardware3D()&&canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:true}))
+ if(!window.plazaRecovery?.software&&hardware3D()&&canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:true}))
   R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
  art();landmarks();booths();furnishings();bake(architecture);stone()
  scene.traverse(o=>{if(o.material?.isMeshBasicMaterial||o.isSprite)o.material.toneMapped=false})

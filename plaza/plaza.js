@@ -509,7 +509,7 @@ function render(t){
   if(rawDt>0 && !document.querySelector('dialog[open]'))frameRate=lastDraw3<0?0:frameRate===0?1/rawDt:.94*frameRate+.06/rawDt
   const model=frame3(dt,t)
   if(stairWalk || !document.querySelector('dialog[open]') || t-lastDraw3>350){
-   view3.draw(model,dt,t,rawDt);lastDraw3=t
+   try{view3.draw(model,dt,t,rawDt);lastDraw3=t}catch(error){clearMotion();window.plazaRecovery.show('render');console.error(error);return}
   }
   if(t-lastHUD>210){
    lastHUD=t;drawMiniMap()
@@ -1191,8 +1191,8 @@ view3=window.mountPlaza({objects,tiles,stations,zoneById,plazaTagline,CATALOG,po
 new ResizeObserver(resize).observe(world);resize()
 const spriteReadyPromise=Promise.all([initSprites(),view3.ready])
 spriteReadyPromise.then(()=>{
- initVisitors();last=performance.now();drawMiniMap();requestAnimationFrame(render)
-}).catch(e=>{notify('The Plaza could not load. Reload to try again.');console.error(e)})
+ initVisitors();last=performance.now();drawMiniMap();requestAnimationFrame(render);window.plazaRecovery.ready()
+}).catch(e=>{window.plazaRecovery.show('load');console.error(e)})
 
  // Returns use the same collision grid and existing game host sprites.
  function prepareGameReturn(game){

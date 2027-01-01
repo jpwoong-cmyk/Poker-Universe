@@ -17,6 +17,14 @@
  })();
 </script>
 <style>
+ #plazaRecovery{color:#f4eedc;background:#14251f;border:1px solid #beab79;padding:24px;width:min(410px,92vw);height:auto;max-height:90dvh;overflow:auto}
+ #plazaRecovery:not([open]){display:none}
+ #plazaRecovery[open]{display:block}
+ #plazaRecovery h2{font:28px Georgia;margin:0}
+ #plazaRecovery p{font-size:16px;margin:12px 0 20px}
+ #plazaRecovery button{padding:12px;margin:2px}
+ #plazaRecovery button[hidden]{display:none}
+ #plazaRecovery::backdrop{background:#06110ede}
  .entry-returning{display:none}
  .pu-plaza-return #puEntrance{background:#101b16}
  .pu-plaza-return #puCorridor,.pu-plaza-return .entry-film-shade,.pu-plaza-return .entry-top{visibility:hidden}
@@ -46,6 +54,38 @@
 <link rel="stylesheet" href="plaza/phone.css?v=32">
 <script type="module" src="core/fullscreen.js?v=1"></script><link rel="stylesheet" href="plaza/three/view.css?v=1"></head>
 <body class="pu-entry-active">
+<dialog class="dialog" id="plazaRecovery" aria-labelledby="recoveryTitle">
+ <h2 id="recoveryTitle">The Grand Plaza</h2>
+ <p role="alert" id="recoveryText"></p>
+ <button type="button" id="reloadPlaza" class="entry-primary">Try again</button>
+ <button type="button" id="safePlaza" class="entry-link">Try software 3D</button>
+</dialog>
+<script>
+ // Independent of the renderer so that a missing bundle also has a way out.
+ window.plazaRecovery=(()=>{
+  const dialog=document.getElementById('plazaRecovery'), button=document.getElementById('safePlaza');
+  const url=new URL(location.href), software=url.searchParams.get('graphics')==='software';
+  let issue;
+  button.hidden=software;
+  document.getElementById('reloadPlaza').onclick=()=>location.reload();
+  button.onclick=()=>{const next=new URL(location.href);next.searchParams.set('graphics','software');location.replace(next)};
+  dialog.oncancel=e=>e.preventDefault();
+  function show(reason){
+   if(issue && issue!=='slow' && issue!=='gpu')return;
+   issue=reason;
+   document.getElementById('recoveryText').textContent=reason==='slow'?'Still loading. You can wait here or retry.':
+    reason==='load'?'Some Plaza files could not load. Check your connection and try again.':
+    'The 3D view stopped responding. Reload to continue.';
+   if(!dialog.open)dialog.showModal();
+  }
+  const timer=setTimeout(()=>show('slow'),40000);
+  addEventListener('error',e=>{
+   if(e.target instanceof HTMLScriptElement && e.target.matches('[data-plaza-required]'))show('load');
+  },true);
+  return {show,software,ready(){clearTimeout(timer);if(issue==='slow'){issue=null;dialog.close()}},
+    restored(){if(issue==='gpu'){issue=null;dialog.close()}}};
+ })();
+</script>
 <script src="jDeaMouse-boot/boot.js?v=1" data-game="fifty2" data-skip-when=".pu-plaza-return,.pu-no-boot" data-focus="#entryStart"></script>
 <section id="puEntrance" class="pu-entrance" aria-label="Fifty 2 arrival">
  <canvas id="puCorridor" aria-hidden="true"></canvas>
@@ -144,9 +184,9 @@
 <button type="button" id="graphicsClose" class="close" aria-label="Close graphics">×</button>
 <h2 id="graphicsTitle">Graphics</h2><p id="graphicsInfo"></p><div id="graphicsOptions"></div><p id="graphicsCurrent"></p>
 <small>Skyline · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Tokyo_Tower,_Minato_City.jpg">Tokyo Tower, Minato City</a> by David Kernan · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small></dialog>
-<script defer src="plaza/three/view.js?v=3"></script>
-<script defer src="plaza/plaza.js?v=three1"></script>
-<script type="module" src="entrance/entrance.js?v=f52-sign1"></script>
+<script defer data-plaza-required src="plaza/three/view.js?v=rc1"></script>
+<script defer data-plaza-required src="plaza/plaza.js?v=rc1"></script>
+<script type="module" data-plaza-required src="entrance/entrance.js?v=f52-sign1"></script>
 </body>
 </html>
 

@@ -1,33 +1,37 @@
 import {duelRequest} from './verified-duels.js?v=29';
 const start=document.getElementById('duel-start'),error=document.getElementById('duel-error');
 const modal=document.getElementById('duel-screen');
-let room,match,timer,busy=false,ended=false,last=null;
+let room,match,timer,pending=null,ended=false,last=null;
 export const playing=()=>!!match&&!ended;
 function hide(){
   modal.close();modal.replaceChildren();match=null;ended=false;
 }
 export function disconnect(){
-  room=null;last=null;clearTimeout(timer);hide();start.hidden=true;error.textContent='';
+  pending=null;room=null;last=null;clearTimeout(timer);hide();start.hidden=true;error.textContent='';
 }
 function controls(){
   start.hidden=!room?.is_host||!!match;
-  start.disabled=busy||room?.players.length!==2||!room.players.every(p=>p.ready);
+  start.disabled=pending?.action==='start'||room?.players.length!==2||!room.players.every(p=>p.ready);
 }
 export function attach(r){
   if(!['war','black-or-red'].includes(r.game_id))return;
   const fresh=r.id!==room?.id;
+  if(fresh)disconnect();
   room=r;
   controls();
   if(fresh)sync();
   if(match&&r.players.length!==2&&!ended){hide();controls();sync();error.textContent='Opponent left. Match cancelled.'}
 }
 async function sync(action='sync'){
-  if(!room||busy||match)return;
+  if(!room||match||pending?.action==='start')return;
+  // A ready host can start during a background read. Ignore its late response.
+  if(pending && action==='sync')return;
   const {id,game_id:game}=room;
-  busy=true;controls();clearTimeout(timer);
+  const request=pending={action};
+  controls();clearTimeout(timer);
   try{
     const result=await duelRequest({game,action,room:id});
-    if(id!==room?.id)return;
+    if(pending!==request)return;
     if(result.waiting||result.id===last)return;
     if(result.done){
       error.textContent=result.state.receipt;last=result.id;return;
@@ -37,10 +41,12 @@ async function sync(action='sync'){
     frame.title=room.name;
     frame.src='../games/'+game+'/index.html?'+new URLSearchParams({duelRoom:id,duelId:match});
     modal.replaceChildren(frame);modal.showModal();
-  }catch(e){if(id===room?.id)error.textContent=e.message}
+  }catch(e){if(pending===request)error.textContent=e.message}
   finally{
-    busy=false;controls();
-    if(room&&!match)timer=setTimeout(()=>sync(),3500);
+    if(pending===request){
+      pending=null;controls();
+      if(room&&!match)timer=setTimeout(()=>sync(),3500);
+    }
   }
 }
 start.onclick=()=>sync('start');
