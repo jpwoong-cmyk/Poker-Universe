@@ -289,7 +289,7 @@ function art(){
  }
  put(scene,new T.DirectionalLight(0xcfe7fa,1.38),3,6,-9)
  for(let x of [14,34,54])put(scene,new T.PointLight(0xffdfa5,39,18,1.7),x,6.5,23)
- skyline(ceiling)
+ const city=skyline(ceiling)
  // Perimeter follows the original notch at Arrival and the stepped southwest corner.
  let outline=[[1,10],[11,10],[11,7],[15,7],[15,10],[17,10],[17,1],[63,1],[63,47],[7,47],[7,36],[6,36],[6,35],[5,35],[5,34],[4,34],[4,33],[3,33],[3,32],[2,32],[2,31],[1,31]]
  outline.forEach(([x,z],i)=>{
@@ -305,7 +305,7 @@ function art(){
  for(let y of [3.9,8.2,9.84])box(wall,dark,0,y,0,w,.078,.12)
  if(w>=10&&z!==10)for(let j=1;j<w;j+=8.3)pillar(group(wall,j-w/2,0,-.17))
  })
- weather=atrium({ceiling,box,obj,tex,wood,light,gpu:!!R})
+ weather=atrium({city,ceiling,box,obj,tex,wood,light,gpu:!!R})
  for(let x of [13,25,37,49,61]){
   for(let z of [12,24,36]){
    for(let side of [-1,1]){

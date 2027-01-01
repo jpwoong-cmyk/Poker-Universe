@@ -2,19 +2,39 @@ import * as T from 'three'
 
 // One continuous backdrop beyond the glazing. Use the existing Minato photo
 // (David Kernan, CC BY 4.0) once at full height, with lower districts in the distance.
+// Trace the skyline once in the source photo's 1152 x 648 reference space.
+// All panorama crops use the same contour, including the narrow tower spire.
+const roofline=[
+ [0,209],[17,209],[17,231],[46,231],[46,242],[72,242],[72,263],[114,263],
+ [114,237],[139,231],[160,236],[160,186],[205,178],[227,181],[227,169],
+ [238,169],[238,158],[244,162],[289,168],[305,160],[325,159],[325,137],
+ [349,139],[362,135],[380,136],[389,140],[401,137],[404,267],[442,267],
+ [442,277],[457,277],[457,269],[477,265],[506,273],[506,278],[545,278],
+ [545,287],[566,287],[571,225],[574,204],[576,148],[578,148],[581,204],
+ [584,225],[589,287],[615,281],[615,267],[629,261],[660,270],[674,281],
+ [703,267],[735,267],[735,244],[748,244],[748,234],[772,234],[772,244],
+ [779,244],[779,254],[818,254],[849,258],[849,269],[896,269],[896,295],
+ [935,295],[935,275],[953,275],[953,295],[989,295],[989,266],[1043,266],
+ [1043,241],[1089,241],[1089,289],[1152,289]
+]
 function wrapCity(photo){
  const canvas=document.createElement('canvas')
  canvas.width=4096;canvas.height=1024
  const g=canvas.getContext('2d')
- const sky=g.createLinearGradient(0,0,0,1024)
- for(const [y,c] of [[0,'#0a142c'],[.32,'#203c50'],[.51,'#435667'],[.79,'#102335'],[1,'#061222']])sky.addColorStop(y,c)
- g.fillStyle=sky;g.fillRect(0,0,4096,1024)
+ // Leave the upper area clear to see the common sky beyond the city.
+ const haze=g.createLinearGradient(0,472,0,1024)
+ for(const [y,c] of [[0,'#43566700'],[.11,'#435667'],[.6,'#102335'],[1,'#061222']])haze.addColorStop(y,c)
+ g.fillStyle=haze;g.fillRect(0,472,4096,552)
  // Fade each neighbouring crop into the same horizon. Only the main sector
  // includes the landmark at u=.50. The last sector straddles the UV seam.
  function district(x,w,u,v,h,opacity){
   const tile=document.createElement('canvas')
   tile.width=w;tile.height=h
   const c=tile.getContext('2d')
+  c.beginPath()
+  c.moveTo(0,h)
+  for(const [px,py] of roofline)c.lineTo((px/1152-u)*w/(v-u),py*h/648)
+  c.lineTo(w,h);c.closePath();c.clip()
   c.drawImage(photo,u*photo.width,0,(v-u)*photo.width,photo.height,0,0,w,h)
   c.globalCompositeOperation='destination-in'
   for(const vertical of [false,true]){
@@ -65,7 +85,9 @@ export function skyline(parent){
  const ring=new T.CylinderGeometry(92,92,148,96,1,true)
  // Face inward and keep the original photograph right-reading.
  ring.scale(-1,1,1)
- const city=new T.Mesh(ring,new T.MeshBasicMaterial({map:texture,color:0xb6dbff,fog:false}))
+ const city=new T.Mesh(ring,new T.MeshBasicMaterial({map:texture,color:0xb6dbff,alphaTest:.28,fog:false}))
  city.position.set(32,4,24);city.rotation.y=-Math.PI*.2
+ city.renderOrder=1
  parent.add(city)
+ return city
 }

@@ -7,7 +7,7 @@ export function shower(seconds){
  return Math.max(0,Math.min(1,(t-38)/9,(96-t)/13))
 }
 
-export function atrium({ceiling,box,obj,tex,wood,light,gpu}){
+export function atrium({city,ceiling,box,obj,tex,wood,light,gpu}){
  const panes=[],underside=new T.PlaneGeometry().rotateX(Math.PI/2)
  // Keep the timber roof and battens only between openings.
  function roof(a,b,c,d){
@@ -29,6 +29,13 @@ export function atrium({ceiling,box,obj,tex,wood,light,gpu}){
  roof(left,64.5,-.5,48.5)
  let seed=395
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ // The city and both kinds of window see one sky. Draw it last among
+ // opaque objects so the depth buffer rejects the interior and buildings.
+ const dome=new T.SphereGeometry(180,48,24)
+ dome.scale(-1,1,1)
+ const sky=new T.Mesh(dome,new T.MeshBasicMaterial({fog:false}))
+ sky.position.set(32,4,24);sky.renderOrder=2;sky.userData.dynamic=true
+ ceiling.add(sky)
  if(!gpu){
   // The software renderer uses one static sky texture instead of the GPU pass.
   const night=tex(1024,1024,g=>{
@@ -51,10 +58,14 @@ export function atrium({ceiling,box,obj,tex,wood,light,gpu}){
    glow(606,652,145,'#507eb1');glow(606,652,28,'#b4d9ff')
    g.beginPath();g.arc(606,652,6,0,Math.PI*2);g.fillStyle='#f2faff';g.fill()
   })
-  const sky=new T.Mesh(new T.PlaneGeometry(338,338),new T.MeshBasicMaterial({map:night,fog:false}))
-  sky.rotation.x=Math.PI/2;sky.position.set(32,77,24);sky.renderOrder=2;ceiling.add(sky)
+  const {position,uv}=dome.attributes
+  for(let i=0;i<position.count;i++){
+   const d=2.04*(180+Math.abs(position.getY(i)))
+   uv.setXY(i,.5+position.getX(i)/d,.5-position.getZ(i)/d)
+  }
+  sky.material.map=night
  }
- const mat=new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.22,color:'#527491',fog:false})
+ const mat=new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.08,color:'#527491',fog:false})
  const glass=new T.Mesh(mergeGeometries(panes),mat)
  ceiling.add(glass);panes.forEach(p=>p.dispose())
  if(!gpu)return ()=>{}
@@ -64,9 +75,9 @@ export function atrium({ceiling,box,obj,tex,wood,light,gpu}){
  noise.wrapS=noise.wrapT=T.RepeatWrapping
  noise.magFilter=noise.minFilter=T.LinearFilter;noise.needsUpdate=true
  const uniforms={mist:{value:noise},seconds:{value:0},wet:{value:0},detail:{value:0}}
- glass.material=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms,
+ sky.material=new T.ShaderMaterial({uniforms,
  vertexShader:`varying vec3 pane;
- void main(){pane=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
+ void main(){vec4 world=modelMatrix*vec4(position,1.);pane=world.xyz;gl_Position=projectionMatrix*viewMatrix*world;}`,
  fragmentShader:`varying vec3 pane;
  uniform sampler2D mist;
  uniform float seconds,wet,detail;
@@ -113,9 +124,26 @@ export function atrium({ceiling,box,obj,tex,wood,light,gpu}){
   tint+=vec3(.92,.99,1.)*(1.-smoothstep(.018,.021,moon));
   vec3 vapour=mix(vec3(.033,.066,.123),vec3(.27,.39,.54),light);
   tint=mix(tint,vapour,cloud*.84)*(1.-wet*.26);
+  // City light scatter obscures faint stars nearer the horizon.
+  float low=1.-smoothstep(.02,.46,ray.y);
+  tint=mix(tint,vec3(.018,.049,.089)*(1.-.18*wet),low*.93);
+  gl_FragColor=vec4(tint,1.);
+  #include <colorspace_fragment>
+ }`})
+ // Only local reflections and drops belong on the actual pane surface.
+ glass.material=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms,
+ vertexShader:`varying vec3 pane;
+ void main(){pane=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec3 pane;
+ uniform sampler2D mist;
+ uniform float seconds,wet,detail;
+ void main(){
+  vec3 ray=normalize(pane-cameraPosition);
+  vec3 tint=vec3(.008,.018,.032);
   float edge=pow(1.-abs(ray.y),3.);
   vec2 reflection=abs(fract((pane.xz+ray.xz*3.-vec2(1.,0.))/12.)-.5);
   tint+=edge*(vec3(.016,.029,.041)+vec3(.34,.18,.065)*(1.-smoothstep(.0,.026,reflection.x)));
+  float spec=0.;
   if(wet>.001){
    vec2 q=pane.xz*(4.+detail*1.8);
    vec4 seed=texture2D(mist,(floor(q)+.5)/128.);
@@ -125,12 +153,14 @@ export function atrium({ceiling,box,obj,tex,wood,light,gpu}){
    float ring=(1.-smoothstep(.003,.028,abs(r-.21*age)))*pow(1.-age,3.);
    float drop=(1.-smoothstep(.016,.053,r))*smoothstep(.53,.85,seed.a);
    float glint=drop*smoothstep(-.012,.026,d.x+d.y);
-   tint+=vec3(.21,.34,.46)*(ring+glint)*wet*smoothstep(.1,.5,abs(ray.y));
+   spec=(ring+glint)*wet*smoothstep(.1,.5,abs(ray.y));
+   tint+=vec3(.26,.42,.58)*spec;
   }
-  gl_FragColor=vec4(tint,smoothstep(.07,.32,abs(ray.y)));
+  gl_FragColor=vec4(tint,clamp(.045+.13*edge+.75*spec,0.,.86));
   #include <colorspace_fragment>
  }`})
  return (time,rain,quality)=>{
+  city.material.color.setHex(0xb6dbff).multiplyScalar(1-.13*rain)
   uniforms.seconds.value=time;uniforms.wet.value=rain;uniforms.detail.value=quality
  }
 }
