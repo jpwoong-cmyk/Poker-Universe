@@ -23,7 +23,7 @@ const box=(p,c,x,y,z,w,h,d,a)=>obj(p,cube,c,x,y,z,w,h,d,a),ball=(p,c,x,y,z,w,h,d
 function soft(p,c,x,y,z,w,h,d,r=.07){let id=[w,h,d,r].join();return obj(p,meshes[id]??=new RoundedBoxGeometry(w,h,d,1,r),c,x,y,z)}
 function ring(p,c,x,y,z,r,t,vertical=false){let o=obj(p,meshes[[r,t]]??=new T.TorusGeometry(r,t,6,56),c,x,y,z);if(!vertical)o.rotation.x=pi/2;return o}
 function rod(p,c,a,b,r=.025){let d=V(...b).sub(V(...a)),o=cyl(p,c,...V(...a).addScaledVector(d,.5).toArray(),r,d.length());o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return o}
-function tex(w,h,f){let c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+function tex(w,h,f){let c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d',{willReadFrequently:true}),w,h);let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
 const fade=tex(128,128,g=>{let a=g.createRadialGradient(64,64,0,64,64,64);[1,.58,.28,.12,.047,0].forEach((v,i)=>a.addColorStop(i/5,'rgba(255,255,255,'+v+')'));g.fillStyle=a;g.fillRect(0,0,128,128)})
 const haloM={}
 function halo(p,x,y,z,r,c='#ffb054',opacity=.39){let m=haloM[[c,opacity]]??=new T.SpriteMaterial({map:fade,color:c,transparent:true,blending:T.AdditiveBlending,opacity,depthWrite:false});let o=put(p,new T.Sprite(m),x,y,z);o.scale.setScalar(r)}
@@ -400,7 +400,7 @@ function landmarks(){
  pos.needsUpdate=true
  }
  if(cam.position.distanceTo(seal.position)<16&&tick%3===0){
- let g=med.image.getContext('2d');g.clearRect(0,0,960,600);drawFloorBase(g);drawFloorGlow(g,t*1000,true);med.needsUpdate=true
+ let g=med.image.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,960,600);drawFloorBase(g);drawFloorGlow(g,t*1000,true);med.needsUpdate=true
  }
  }
  // The nine treads retain the 0.53 tile run and 10/32 tile rise.
@@ -982,13 +982,27 @@ function capture(hosts){
  drop(actor);cast.delete(guest)
  return view
 }
+function hardware3D(){
+ // Some browsers accept the caveat flag even when GL runs entirely on the CPU.
+ // Probe locally before choosing a context type on the actual game canvas.
+ const test=document.createElement('canvas')
+ test.width=test.height=1
+ const gl=test.getContext('webgl2',{failIfMajorPerformanceCaveat:true,powerPreference:'high-performance'})
+ if(!gl)return false
+ try{
+  const ext=gl.getExtension('WEBGL_debug_renderer_info')
+  const driver=gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER)
+  return !/swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(driver)
+ }catch{return true}
+ finally{gl.getExtension('WEBGL_lose_context')?.loseContext()}
+}
 async function init(){
  const raw=await fetch('plaza/three/cast.bin')
  if(!raw.ok)throw Error('Model file unavailable')
  parse(await raw.arrayBuffer())
  await Promise.all([markImage.decode(),document.querySelector('.brand-logo').decode()])
  // Decline software GL drivers before binding the main canvas. Use the local 3D rasterizer there.
- if(canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:true}))
+ if(hardware3D()&&canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:true}))
   R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
  art();landmarks();booths();furnishings();bake(architecture);stone()
  scene.traverse(o=>{if(o.material?.isMeshBasicMaterial||o.isSprite)o.material.toneMapped=false})

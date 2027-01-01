@@ -12,7 +12,7 @@ window.PUAvatarCosmetics=(()=>{
  }
  function camoHat(atlas){
   const out=document.createElement('canvas');out.width=atlas.width;out.height=atlas.height;
-  const c=out.getContext('2d');c.drawImage(atlas,0,0);
+  const c=out.getContext('2d',{willReadFrequently:true});c.drawImage(atlas,0,0);
   const d=c.getImageData(0,288,out.width,72),p=d.data;
   for(let i=0;i<p.length;i+=4){
    if(!p[i+3]||p[i+1]<36)continue;
@@ -31,7 +31,7 @@ window.PUAvatarCosmetics=(()=>{
    if(!base)return null;
    if(!art.color&&!art.logo)return base;
    const out=document.createElement('canvas');out.width=base.width;out.height=base.height;
-   const c=out.getContext('2d');c.drawImage(base,0,0);
+   const c=out.getContext('2d',{willReadFrequently:true});c.drawImage(base,0,0);
    if(art.color){
     let d=c.getImageData(0,0,out.width,out.height),rgb=art.color.match(/[0-9a-f]{2}/gi).map(x=>parseInt(x,16));
     for(let j=0;j<d.data.length;j+=4){let p=d.data;if(!p[j+3])continue;const l=(p[j]*.2126+p[j+1]*.7152+p[j+2]*.0722)/255;

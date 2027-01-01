@@ -9,12 +9,12 @@ function text(c,t,x,y,size=12,color='#f0dfb3',align='center',font='600'){c.font=
 function rand(x,y){return ((Math.sin(x*127.1+y*311.7)*43758.5453)%1+1)%1}
 // Physical billboard: a scoped canvas recreation of the user's live gateway hero.
 const billboardArt=document.createElement('canvas');billboardArt.width=760;billboardArt.height=342;
-const bannerCtx=billboardArt.getContext('2d'),bannerStatic=document.createElement('canvas');bannerStatic.width=760;bannerStatic.height=342;
+const bannerCtx=billboardArt.getContext('2d',{willReadFrequently:true}),bannerStatic=document.createElement('canvas');bannerStatic.width=760;bannerStatic.height=342;
 const titleFont=88,titleSpacing=-5.2,titleX=30,titleY1=131,titleY2=206;
 let bannerGeom=null,boardLastFrame=-1,ballClock={start:null,last:0,x:0,y:0,vx:0,vy:0,stage:0,elapsed:0,doneAt:0};
 function spacedTitle(c,str,x,y,paint=true){c.font='normal '+titleFont+'px Georgia, serif';let edges=[];for(let i=0;i<str.length;i++){let ch=str[i],w=c.measureText(ch).width;edges.push({left:x,right:x+w});if(paint)c.fillText(ch,x,y);x+=w+titleSpacing}return {right:x-titleSpacing,edges}}
 function buildBannerStatic(){
- let c=bannerStatic.getContext('2d');c.fillStyle='#111210';c.fillRect(0,0,760,342);
+ let c=bannerStatic.getContext('2d',{willReadFrequently:true});c.fillStyle='#111210';c.fillRect(0,0,760,342);
  c.strokeStyle='#565040';c.lineWidth=1;c.strokeRect(10.5,10.5,739,321);c.fillStyle='#c4a66c';c.font='15px monospace';c.textAlign='left';c.textBaseline='alphabetic';c.fillText('THE STRATEGY ANTHOLOGY / VOL. 01',titleX,39);
  c.fillStyle='#eee8d9';const a=spacedTitle(c,'FIFTY',titleX,titleY1);
  const digitWidth=c.measureText('2').width;
@@ -42,7 +42,7 @@ function advanceBall(t){const g=bannerGeom,b=ballClock,scale=titleFont/140,G=850
 const fireMark=document.createElement('canvas'),markImage=new Image();
 markImage.onload=()=>{
  fireMark.width=256;fireMark.height=234;
- const ink=fireMark.getContext('2d');ink.drawImage(markImage,0,0,256,234);
+ const ink=fireMark.getContext('2d',{willReadFrequently:true});ink.drawImage(markImage,0,0,256,234);
  ink.globalCompositeOperation='source-in';ink.fillStyle='#000';ink.fillRect(0,0,256,234);
  boardLastFrame=-1; // Redraw once if reduced motion froze the sign before the logo loaded.
 };
@@ -66,7 +66,7 @@ let woodlandTile;
 function fieldPattern(c,x,y,w,d,z,opacity){
  if(!woodlandTile){
   woodlandTile=document.createElement('canvas');woodlandTile.width=96;woodlandTile.height=96;
-  const g=woodlandTile.getContext('2d');g.fillStyle='#56613e';g.fillRect(0,0,96,96);
+  const g=woodlandTile.getContext('2d',{willReadFrequently:true});g.fillStyle='#56613e';g.fillRect(0,0,96,96);
   for(let i=0;i<230;i++){
    const X=Math.floor(rand(i,3)*96),Y=Math.floor(rand(i,4)*96);
    g.fillStyle=['#202e25','#887552','#a8a278','#36492e','#6b7346'][i%5];
@@ -133,7 +133,7 @@ function classicMat(st){
 const creatorSignArt=document.createElement('canvas');creatorSignArt.width=720;creatorSignArt.height=190;
 let creatorSignKey=null;
 function drawCompanySign(c,o){
- const art=creatorSignArt,ac=art.getContext('2d'),logo=document.querySelector('.brand-logo'),ready=!!(logo&&logo.complete&&logo.naturalWidth);
+ const art=creatorSignArt,ac=art.getContext('2d',{willReadFrequently:true}),logo=document.querySelector('.brand-logo'),ready=!!(logo&&logo.complete&&logo.naturalWidth);
  if(creatorSignKey!==ready){creatorSignKey=ready;ac.fillStyle='#172a24';ac.fillRect(0,0,720,190);ac.strokeStyle='#d2b476';ac.lineWidth=3;ac.strokeRect(7,7,706,176);ac.strokeStyle='#9f8a53';ac.lineWidth=1;ac.strokeRect(14,14,692,162);
   if(ready){ac.save();ac.filter='invert(1)';let h=128,w=h*logo.naturalWidth/logo.naturalHeight;ac.drawImage(logo,24+(142-w)/2,31,w,h);ac.restore()}else{text(ac,'jDeaMouse',92,78,20,'#dfc58d')}
   ac.fillStyle='#f0e4c9';ac.font='38px Georgia,serif';ac.textAlign='left';ac.textBaseline='middle';ac.fillText('The Mouse Has Ideas.',184,59);

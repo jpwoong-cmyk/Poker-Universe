@@ -1,7 +1,7 @@
 import * as T from 'three'
 export async function renderer(canvas,scene,cam,flip,floor,vein){
  const lib=(await WebAssembly.instantiate(await (await fetch('plaza/three/soft.wasm')).arrayBuffer(),{env:{abort(){throw Error('Software renderer')}}})).instance.exports
- const ctx=canvas.getContext('2d',{alpha:false})
+ const ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:true})
  const {memory}=lib,geoCache=new WeakMap(),textures=new WeakMap()
  // Reuse the packed vertices when a player switches clothes.
  const available=new Map()
@@ -15,12 +15,12 @@ export async function renderer(canvas,scene,cam,flip,floor,vein){
  if(prev&&prev.version===tex.version)return prev
  let img=tex.image;if(!img?.width)return [0,0,0]
  let c=document.createElement('canvas'),w=c.width=Math.min(img.width,tex.colorSpace&&img.width>1800?2048:768),h=c.height=Math.ceil(img.height*w/img.width)
- let g=c.getContext('2d');g.drawImage(img,0,0,w,h)
+ let g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,w,h)
  let data=g.getImageData(0,0,w,h).data,entry=prev||[save(data),w,h]
  if(prev)new Uint8Array(memory.buffer,prev[0],data.length).set(data)
  entry.version=tex.version;textures.set(tex,entry);return entry
  }
- const texel=vein.image.data,ground=floor.material.uniforms.base.value.image.getContext('2d').getImageData(0,0,2048,1536).data
+ const texel=vein.image.data,ground=floor.material.uniforms.base.value.image.getContext('2d',{willReadFrequently:true}).getImageData(0,0,2048,1536).data
  for(let j=0;j<1536;j++)for(let i=0;i<2048;i++){
  let k=(j*2048+i)*4,id=4*((i&255)+256*(j&255)),t=texel[id]*.05+texel[id+2]*.018-7
  for(let c=0;c<3;c++)ground[k+c]+=t
